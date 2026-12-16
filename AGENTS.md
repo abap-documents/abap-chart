@@ -173,6 +173,16 @@ transpiler - not that a system activates it. Say which checks ran.
 - **Character widths** of `zabaputil_cl_util_chart_text`: the AFM files of Helvetica and
   Helvetica-Bold (Adobe Core 14), as `zabaputil_cl_util_pdf_font_std` of abap-pdf holds them;
   the characters 32 to 126. Notice in `LICENSES-THIRD-PARTY.txt`.
+- **The default palette** of `zabaputil_cl_util_chart_color`: the qualitative schemes of the
+  SRON technical note on colour schemes for data (SRON/EPS/TN/09-002) - "high contrast" for
+  the first three colours (`#004488`, `#DDAA33`, `#BB5566`: designed to stay apart for the
+  common forms of colour blindness and in greyscale print), then five of "muted" (`#88CCEE`,
+  `#117733`, `#882255`, `#999933`, `#AA4499`). Colour values only - no text or code of the
+  note. In greyscale (ITU-R BT.601 weights) the first three are 55, 172 and 117 - a unit
+  test keeps them 50 or more apart; from the fourth on series differ by colour alone, a line
+  chart adds the shape of its markers.
+- **Text on a fill**: light or dark by the contrast ratio of WCAG 2 (relative luminance with
+  the sRGB curve).
 
 ## Rules
 
@@ -237,5 +247,9 @@ Choices TODO.md left open, and what was taken.
   shown against zero (42 gives 0 to 50); nothing but zero gives 0 to 1. A quotient within
   10^-9 of a whole number counts as one when the domain is rounded outward. The bands have a
   padding of a fifth by default, half on each side.
+- **Colours (1.6)**: besides the palette, the colours of what is not data are fixed
+  constants (`ink`): background white, title `#222222`, text `#444444`, axis and zero line
+  `#666666`, grid `#DDDDDD`. A caller's palette replaces the default as a whole; it is used
+  as given, in its order, and repeated.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).

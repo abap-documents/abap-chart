@@ -146,7 +146,7 @@ with these.
   *Done when:* tests check the ticks of given ranges: 0 to 100, 0 to 7, -35 to 80, -80 to -10,
   0 to 0, one value (42), 0.001 to 0.009, 1.5 to 1.6, 0 to 1 000 000 000 000 and -2.5e-5 to
   2.5e-5; and the bands of 1, 3 and 12 categories.
-- [ ] **1.6 `zabaputil_cl_util_chart_color`.** The default palette: distinguishable for the
+- [x] **1.6 `zabaputil_cl_util_chart_color`.** The default palette: distinguishable for the
   common forms of colour blindness, and with the first three apart in greyscale (one dark, one
   light, one in between). `series( index palette )` gives the colour of a series, repeating the
   palette when there are more series; `on( fill )` the colour of a text on that fill (dark or
