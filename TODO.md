@@ -205,7 +205,7 @@ with these.
   band, a marker on every point - circle, square, triangle, diamond, by series, so that the
   series stay apart in greyscale. The value axis includes zero.
   *Done when:* expected files for one and four series, negative values, and a single category.
-- [ ] **2.5 `zabaputil_cl_util_chart_pie`.** The first series, one slice per category, clockwise
+- [x] **2.5 `zabaputil_cl_util_chart_pie`.** The first series, one slice per category, clockwise
   from the top; a percentage in a slice where it fits, in the text colour of `on( )`; the legend
   names every category with its percentage. Zero values are left out, negative values raise.
   *Done when:* expected files for 3 and 8 slices, one slice of 100 %, and very small slices;

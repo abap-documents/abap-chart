@@ -43,6 +43,13 @@ CLASS ltcl_samples DEFINITION FINAL
     TYPES ty_t_orders TYPE STANDARD TABLE OF ty_s_orders WITH EMPTY KEY.
 
     TYPES:
+      BEGIN OF ty_s_share,
+        name  TYPE string,
+        value TYPE p LENGTH 15 DECIMALS 2,
+      END OF ty_s_share.
+    TYPES ty_t_share TYPE STANDARD TABLE OF ty_s_share WITH EMPTY KEY.
+
+    TYPES:
       BEGIN OF ty_s_product,
         product TYPE string,
         units   TYPE i,
@@ -121,7 +128,11 @@ CLASS ltcl_samples IMPLEMENTATION.
                       ( `line-one-series` )
                       ( `line-four-series` )
                       ( `line-negative` )
-                      ( `line-single` ) ).
+                      ( `line-single` )
+                      ( `pie-three` )
+                      ( `pie-eight` )
+                      ( `pie-whole` )
+                      ( `pie-small` ) ).
 
   ENDMETHOD.
 
@@ -328,6 +339,50 @@ CLASS ltcl_samples IMPLEMENTATION.
                                                                  title    = `Revenue in the first quarter`
                                                                  y_title  = `EUR`
                                                                  format   = ls_euro ) ).
+      WHEN `pie-three`.
+        result = zabaputil_cl_util_chart=>svg(
+                     data   = VALUE ty_t_share( ( name = `ACME GmbH` value = 45 )
+                                                ( name = `Example AG` value = 35 )
+                                                ( name = `Sample Corp.` value = 20 ) )
+                     config = VALUE #( type     = zabaputil_cl_util_chart=>type-pie
+                                       category = `NAME`
+                                       t_series = VALUE #( ( field = `VALUE` label = `Market share` ) )
+                                       title    = `Market share` ) ).
+      WHEN `pie-eight`.
+        result = zabaputil_cl_util_chart=>svg(
+                     data   = VALUE ty_t_share( ( name = `Personnel` value = 4200 )
+                                                ( name = `Material` value = 3100 )
+                                                ( name = `Energy` value = 1250 )
+                                                ( name = `Rent` value = 980 )
+                                                ( name = `IT` value = 760 )
+                                                ( name = `Marketing` value = 610 )
+                                                ( name = `Travel` value = 420 )
+                                                ( name = `Other` value = 290 ) )
+                     config = VALUE #( type     = zabaputil_cl_util_chart=>type-pie
+                                       category = `NAME`
+                                       t_series = VALUE #( ( field = `VALUE` label = `Costs` ) )
+                                       title    = `Costs by type`
+                                       format   = ls_euro ) ).
+      WHEN `pie-whole`.
+        result = zabaputil_cl_util_chart=>svg(
+                     data   = VALUE ty_t_share( ( name = `Pumps` value = 1200 )
+                                                ( name = `Valves` value = 0 ) )
+                     config = VALUE #( type     = zabaputil_cl_util_chart=>type-pie
+                                       category = `NAME`
+                                       t_series = VALUE #( ( field = `VALUE` label = `Revenue` ) )
+                                       title    = `Revenue by product group` ) ).
+      WHEN `pie-small`.
+        result = zabaputil_cl_util_chart=>svg(
+                     data   = VALUE ty_t_share( ( name = `Germany` value = 960 )
+                                                ( name = `Austria` value = 25 )
+                                                ( name = `Switzerland` value = 8 )
+                                                ( name = `Liechtenstein` value = 4 )
+                                                ( name = `Luxembourg` value = 2 )
+                                                ( name = `Belgium` value = 1 ) )
+                     config = VALUE #( type     = zabaputil_cl_util_chart=>type-pie
+                                       category = `NAME`
+                                       t_series = VALUE #( ( field = `VALUE` label = `Customers` ) )
+                                       title    = `Customers by country` ) ).
       WHEN `bar-empty`.
         result = zabaputil_cl_util_chart=>svg( data   = lt_revenue
                                                config = VALUE #( type     = zabaputil_cl_util_chart=>type-bar
@@ -1073,6 +1128,107 @@ CLASS ltcl_samples IMPLEMENTATION.
         result = result && `<path d="M 334.61 146.53 L 341.41 146.53 L 341.41 153.33 L 334.61 153.33 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
         result = result && `="1"/>` && |\n|.
         result = result && `<path d="M 338.01 213.35 L 342.01 221.35 L 334.01 221.35 Z" fill="#BB5566" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `</svg>` && |\n|.
+      WHEN `pie-eight`.
+        result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.
+        result = result && `, Arial, sans-serif">` && |\n|.
+        result = result && `<title>Costs by type</title>` && |\n|.
+        result = result && `<desc>Pie chart: 8 categories from Personnel to Other, 1 series (Costs), values from 290 to 4.200.</desc>` && |\n|.
+        result = result && `<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>` && |\n|.
+        result = result && `<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Costs by type</text>` && |\n|.
+        result = result && `<rect x="68.62" y="361.4" width="10" height="10" fill="#004488"/>` && |\n|.
+        result = result && `<text x="84.62" y="370.71" font-size="12" fill="#444444">Personnel (36 %)</text>` && |\n|.
+        result = result && `<rect x="195.32" y="361.4" width="10" height="10" fill="#DDAA33"/>` && |\n|.
+        result = result && `<text x="211.32" y="370.71" font-size="12" fill="#444444">Material (27 %)</text>` && |\n|.
+        result = result && `<rect x="310.67" y="361.4" width="10" height="10" fill="#BB5566"/>` && |\n|.
+        result = result && `<text x="326.67" y="370.71" font-size="12" fill="#444444">Energy (11 %)</text>` && |\n|.
+        result = result && `<rect x="421.36" y="361.4" width="10" height="10" fill="#88CCEE"/>` && |\n|.
+        result = result && `<text x="437.36" y="370.71" font-size="12" fill="#444444">Rent (8 %)</text>` && |\n|.
+        result = result && `<rect x="512.71" y="361.4" width="10" height="10" fill="#117733"/>` && |\n|.
+        result = result && `<text x="528.71" y="370.71" font-size="12" fill="#444444">IT (7 %)</text>` && |\n|.
+        result = result && `<rect x="171.98" y="375.8" width="10" height="10" fill="#882255"/>` && |\n|.
+        result = result && `<text x="187.98" y="385.11" font-size="12" fill="#444444">Marketing (5 %)</text>` && |\n|.
+        result = result && `<rect x="290.66" y="375.8" width="10" height="10" fill="#999933"/>` && |\n|.
+        result = result && `<text x="306.66" y="385.11" font-size="12" fill="#444444">Travel (4 %)</text>` && |\n|.
+        result = result && `<rect x="390" y="375.8" width="10" height="10" fill="#AA4499"/>` && |\n|.
+        result = result && `<text x="406" y="385.11" font-size="12" fill="#444444">Other (2 %)</text>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 320 45.2 A 150 150 0 0 1 434.51 292.08 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 434.51 292.08 A 150 150 0 0 1 211.45 298.73 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 211.45 298.73 A 150 150 0 0 1 170.54 207.97 Z" fill="#BB5566" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 170.54 207.97 A 150 150 0 0 1 184.62 130.61 Z" fill="#88CCEE" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 184.62 130.61 A 150 150 0 0 1 221.73 81.87 Z" fill="#117733" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 221.73 81.87 A 150 150 0 0 1 263.77 56.14 Z" fill="#882255" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 263.77 56.14 A 150 150 0 0 1 296.55 47.04 Z" fill="#999933" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 296.55 47.04 A 150 150 0 0 1 320 45.2 Z" fill="#AA4499" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<text x="408.45" y="158.48" font-size="12" text-anchor="middle" fill="#FFFFFF">36 %</text>` && |\n|.
+        result = result && `<text x="322.9" y="296.96" font-size="12" text-anchor="middle" fill="#222222">27 %</text>` && |\n|.
+        result = result && `<text x="231.11" y="239.57" font-size="12" text-anchor="middle" fill="#FFFFFF">11 %</text>` && |\n|.
+        result = result && `<text x="224.07" y="182.06" font-size="12" text-anchor="middle" fill="#222222">8 %</text>` && |\n|.
+        result = result && `<text x="242.43" y="140.44" font-size="12" text-anchor="middle" fill="#FFFFFF">7 %</text>` && |\n|.
+        result = result && `<text x="269.1" y="116.35" font-size="12" text-anchor="middle" fill="#FFFFFF">5 %</text>` && |\n|.
+        result = result && `</svg>` && |\n|.
+      WHEN `pie-small`.
+        result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.
+        result = result && `, Arial, sans-serif">` && |\n|.
+        result = result && `<title>Customers by country</title>` && |\n|.
+        result = result && `<desc>Pie chart: 6 categories from Germany to Belgium, 1 series (Customers), values from 1 to 960.</desc>` && |\n|.
+        result = result && `<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>` && |\n|.
+        result = result && `<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Customers by country</text`.
+        result = result && `>` && |\n|.
+        result = result && `<rect x="80.45" y="361.4" width="10" height="10" fill="#004488"/>` && |\n|.
+        result = result && `<text x="96.45" y="370.71" font-size="12" fill="#444444">Germany (96 %)</text>` && |\n|.
+        result = result && `<rect x="202.47" y="361.4" width="10" height="10" fill="#DDAA33"/>` && |\n|.
+        result = result && `<text x="218.47" y="370.71" font-size="12" fill="#444444">Austria (3 %)</text>` && |\n|.
+        result = result && `<rect x="305.82" y="361.4" width="10" height="10" fill="#BB5566"/>` && |\n|.
+        result = result && `<text x="321.82" y="370.71" font-size="12" fill="#444444">Switzerland (1 %)</text>` && |\n|.
+        result = result && `<rect x="433.84" y="361.4" width="10" height="10" fill="#88CCEE"/>` && |\n|.
+        result = result && `<text x="449.84" y="370.71" font-size="12" fill="#444444">Liechtenstein (&lt;1 %)</text>` && |\n|.
+        result = result && `<rect x="200.97" y="375.8" width="10" height="10" fill="#117733"/>` && |\n|.
+        result = result && `<text x="216.97" y="385.11" font-size="12" fill="#444444">Luxembourg (&lt;1 %)</text>` && |\n|.
+        result = result && `<rect x="340.68" y="375.8" width="10" height="10" fill="#882255"/>` && |\n|.
+        result = result && `<text x="356.68" y="385.11" font-size="12" fill="#444444">Belgium (&lt;1 %)</text>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 320 45.2 A 150 150 0 1 1 282.7 49.91 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 282.7 49.91 A 150 150 0 0 1 305.88 45.87 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 305.88 45.87 A 150 150 0 0 1 313.4 45.35 Z" fill="#BB5566" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 313.4 45.35 A 150 150 0 0 1 317.17 45.23 Z" fill="#88CCEE" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 317.17 45.23 A 150 150 0 0 1 319.06 45.2 Z" fill="#117733" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 320 195.2 L 319.06 45.2 A 150 150 0 0 1 320 45.2 Z" fill="#882255" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<text x="332.22" y="296.24" font-size="12" text-anchor="middle" fill="#FFFFFF">96 %</text>` && |\n|.
+        result = result && `</svg>` && |\n|.
+      WHEN `pie-three`.
+        result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.
+        result = result && `, Arial, sans-serif">` && |\n|.
+        result = result && `<title>Market share</title>` && |\n|.
+        result = result && `<desc>Pie chart: 3 categories from ACME GmbH to Sample Corp., 1 series (Market share), values from 20 to 45.</desc>` && |\n|.
+        result = result && `<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>` && |\n|.
+        result = result && `<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Market share</text>` && |\n|.
+        result = result && `<rect x="113.29" y="375.8" width="10" height="10" fill="#004488"/>` && |\n|.
+        result = result && `<text x="129.29" y="385.11" font-size="12" fill="#444444">ACME GmbH (45 %)</text>` && |\n|.
+        result = result && `<rect x="258.64" y="375.8" width="10" height="10" fill="#DDAA33"/>` && |\n|.
+        result = result && `<text x="274.64" y="385.11" font-size="12" fill="#444444">Example AG (35 %)</text>` && |\n|.
+        result = result && `<rect x="398.67" y="375.8" width="10" height="10" fill="#BB5566"/>` && |\n|.
+        result = result && `<text x="414.67" y="385.11" font-size="12" fill="#444444">Sample Corp. (20 %)</text>` && |\n|.
+        result = result && `<path d="M 320 202.4 L 320 45.2 A 157.2 157.2 0 0 1 368.58 351.91 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 320 202.4 L 368.58 351.91 A 157.2 157.2 0 0 1 170.49 153.82 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="`.
+        result = result && `1"/>` && |\n|.
+        result = result && `<path d="M 320 202.4 L 170.49 153.82 A 157.2 157.2 0 0 1 320 45.2 Z" fill="#BB5566" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<text x="420.92" y="190.72" font-size="12" text-anchor="middle" fill="#FFFFFF">45 %</text>` && |\n|.
+        result = result && `<text x="247.75" y="278.96" font-size="12" text-anchor="middle" fill="#222222">35 %</text>` && |\n|.
+        result = result && `<text x="259.94" y="124.04" font-size="12" text-anchor="middle" fill="#FFFFFF">20 %</text>` && |\n|.
+        result = result && `</svg>` && |\n|.
+      WHEN `pie-whole`.
+        result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.
+        result = result && `, Arial, sans-serif">` && |\n|.
+        result = result && `<title>Revenue by product group</title>` && |\n|.
+        result = result && `<desc>Pie chart: 2 categories from Pumps to Valves, 1 series (Revenue), values from 0 to 1200.</desc>` && |\n|.
+        result = result && `<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>` && |\n|.
+        result = result && `<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Revenue by product group</`.
+        result = result && `text>` && |\n|.
+        result = result && `<rect x="270.65" y="375.8" width="10" height="10" fill="#004488"/>` && |\n|.
+        result = result && `<text x="286.65" y="385.11" font-size="12" fill="#444444">Pumps (100 %)</text>` && |\n|.
+        result = result && `<path d="M 320 45.2 A 157.2 157.2 0 0 1 320 359.6 A 157.2 157.2 0 0 1 320 45.2 Z" fill="#004488" stroke="#FFFFFF" stroke`.
+        result = result && `-width="1"/>` && |\n|.
+        result = result && `<text x="320" y="206.71" font-size="12" text-anchor="middle" fill="#FFFFFF">100 %</text>` && |\n|.
         result = result && `</svg>` && |\n|.
       WHEN OTHERS.
         CLEAR result.

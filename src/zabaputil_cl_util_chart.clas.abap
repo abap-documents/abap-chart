@@ -217,7 +217,7 @@ CLASS zabaputil_cl_util_chart IMPLEMENTATION.
     IF ls_config-height <= 0.
       ls_config-height = default_height.
     ENDIF.
-    IF ls_config-type <> type-bar AND ls_config-type <> type-line.
+    IF ls_config-type <> type-bar AND ls_config-type <> type-line AND ls_config-type <> type-pie.
       RAISE EXCEPTION TYPE zabaputil_cx_util_chart_error
         EXPORTING
           val = |Chart: the type { config-type } is not built|.
@@ -252,6 +252,11 @@ CLASS zabaputil_cl_util_chart IMPLEMENTATION.
                     style = VALUE #( fill      = zabaputil_cl_util_chart_color=>ink-text
                                      font_size = zabaputil_cl_util_chart_axis=>label_size
                                      anchor    = zabaputil_if_util_chart_draw=>anchor-middle ) ).
+    ELSEIF ls_config-type = type-pie.
+      zabaputil_cl_util_chart_pie=>draw( data   = ls_data
+                                         config = ls_config
+                                         canvas = canvas
+                                         font   = lo_font ).
     ELSEIF ls_config-type = type-line.
       zabaputil_cl_util_chart_line=>draw( data   = ls_data
                                           config = ls_config

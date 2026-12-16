@@ -288,5 +288,14 @@ Choices TODO.md left open, and what was taken.
   square, triangle, diamond by series, repeated from the fifth. The legend shows a short line
   with the marker for a line chart (`marker` of the legend entry). A single category gives
   markers only - a line needs two points.
+- **Pie chart (2.5)**: the first series only; a slice per category takes the colour of the
+  category's place in the palette (a pie has one series, so the colours go by category), with
+  a white outline that parts it from the next. A slice is a path of move, line, arc, close; a
+  slice of 100 % is a whole circle of two half arcs. The percentage (0 decimals, the caller's
+  decimal separator, `<1 %` below a half) stands at 65 % of the radius when the box of the
+  text, 2 pixels larger all round, lies inside the slice - within the circle and within its
+  angles; else only the legend has it. The legend names every slice as `Category (42 %)`.
+  Zero values are left out of slices and legend; a negative value raises with its category;
+  all zero gives `No data`. The radius is half the shorter side of the area less 4 pixels.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).
