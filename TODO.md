@@ -210,7 +210,7 @@ with these.
   names every category with its percentage. Zero values are left out, negative values raise.
   *Done when:* expected files for 3 and 8 slices, one slice of 100 %, and very small slices;
   a test checks the arc of a slice.
-- [ ] **2.6 The example of README** runs as a unit test, and its SVG is an expected file.
+- [x] **2.6 The example of README** runs as a unit test, and its SVG is an expected file.
 
 ## 3 - The check in a workflow
 

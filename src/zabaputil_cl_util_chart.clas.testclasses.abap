@@ -100,6 +100,11 @@ CLASS ltcl_samples DEFINITION FINAL
       RETURNING
         VALUE(result) TYPE ty_t_product.
 
+    "! The example of README.md, as it stands there
+    CLASS-METHODS readme
+      RETURNING
+        VALUE(result) TYPE string.
+
     "! The series of the revenue
     CLASS-METHODS companies
       RETURNING
@@ -132,7 +137,8 @@ CLASS ltcl_samples IMPLEMENTATION.
                       ( `pie-three` )
                       ( `pie-eight` )
                       ( `pie-whole` )
-                      ( `pie-small` ) ).
+                      ( `pie-small` )
+                      ( `readme` ) ).
 
   ENDMETHOD.
 
@@ -202,6 +208,35 @@ CLASS ltcl_samples IMPLEMENTATION.
                       ( product = `Motor M-1.5 kW three-phase`        units = 60 )
                       ( product = `Mounting bracket MB-2`             units = 275 )
                       ( product = `Service contract, one year`        units = 45 ) ).
+
+  ENDMETHOD.
+
+  METHOD readme.
+
+    TYPES: BEGIN OF ty_s_revenue,
+             quarter TYPE string,
+             acme    TYPE p LENGTH 15 DECIMALS 2,
+             example TYPE p LENGTH 15 DECIMALS 2,
+           END OF ty_s_revenue.
+    DATA lt_revenue TYPE STANDARD TABLE OF ty_s_revenue WITH EMPTY KEY.
+
+    lt_revenue = VALUE #( ( quarter = `Q1` acme = `1200.50` example = `980.00` )
+                          ( quarter = `Q2` acme = `1430.00` example = `1105.25` )
+                          ( quarter = `Q3` acme = `1310.75` example = `1240.00` )
+                          ( quarter = `Q4` acme = `1625.00` example = `1390.50` ) ).
+
+    " grouped bars, one series per company
+    DATA(lv_svg) = zabaputil_cl_util_chart=>svg(
+      data   = lt_revenue
+      config = VALUE #( type     = zabaputil_cl_util_chart=>type-bar
+                        category = `QUARTER`
+                        t_series = VALUE #( ( field = `ACME`    label = `ACME GmbH` )
+                                            ( field = `EXAMPLE` label = `Example AG` ) )
+                        title    = `Revenue per quarter`
+                        y_title  = `EUR`
+                        format   = VALUE #( group = `.` decimal = `,` ) ) ).
+
+    result = lv_svg.
 
   ENDMETHOD.
 
@@ -383,6 +418,8 @@ CLASS ltcl_samples IMPLEMENTATION.
                                        category = `NAME`
                                        t_series = VALUE #( ( field = `VALUE` label = `Customers` ) )
                                        title    = `Customers by country` ) ).
+      WHEN `readme`.
+        result = readme( ).
       WHEN `bar-empty`.
         result = zabaputil_cl_util_chart=>svg( data   = lt_revenue
                                                config = VALUE #( type     = zabaputil_cl_util_chart=>type-bar
@@ -1229,6 +1266,41 @@ CLASS ltcl_samples IMPLEMENTATION.
         result = result && `<path d="M 320 45.2 A 157.2 157.2 0 0 1 320 359.6 A 157.2 157.2 0 0 1 320 45.2 Z" fill="#004488" stroke="#FFFFFF" stroke`.
         result = result && `-width="1"/>` && |\n|.
         result = result && `<text x="320" y="206.71" font-size="12" text-anchor="middle" fill="#FFFFFF">100 %</text>` && |\n|.
+        result = result && `</svg>` && |\n|.
+      WHEN `readme`.
+        result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.
+        result = result && `, Arial, sans-serif">` && |\n|.
+        result = result && `<title>Revenue per quarter</title>` && |\n|.
+        result = result && `<desc>Bar chart: 4 categories from Q1 to Q4, 2 series (ACME GmbH, Example AG), values from 980 to 1.625.</desc>` && |\n|.
+        result = result && `<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>` && |\n|.
+        result = result && `<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Revenue per quarter</text>` && |\n|.
+        result = result && `<rect x="224.99" y="375.8" width="10" height="10" fill="#004488"/>` && |\n|.
+        result = result && `<text x="240.99" y="385.11" font-size="12" fill="#444444">ACME GmbH</text>` && |\n|.
+        result = result && `<rect x="331.66" y="375.8" width="10" height="10" fill="#DDAA33"/>` && |\n|.
+        result = result && `<text x="347.66" y="385.11" font-size="12" fill="#444444">Example AG</text>` && |\n|.
+        result = result && `<text x="12" y="49.82" font-size="12" font-weight="bold" fill="#444444">EUR</text>` && |\n|.
+        result = result && `<line x1="48.02" y1="275.97" x2="628" y2="275.97" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="48.02" y1="205.95" x2="628" y2="205.95" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="48.02" y1="135.93" x2="628" y2="135.93" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="48.02" y1="65.91" x2="628" y2="65.91" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<text x="42.02" y="350.29" font-size="12" text-anchor="end" fill="#444444">0</text>` && |\n|.
+        result = result && `<text x="42.02" y="280.27" font-size="12" text-anchor="end" fill="#444444">500</text>` && |\n|.
+        result = result && `<text x="42.02" y="210.25" font-size="12" text-anchor="end" fill="#444444">1.000</text>` && |\n|.
+        result = result && `<text x="42.02" y="140.24" font-size="12" text-anchor="end" fill="#444444">1.500</text>` && |\n|.
+        result = result && `<text x="42.02" y="70.22" font-size="12" text-anchor="end" fill="#444444">2.000</text>` && |\n|.
+        result = result && `<text x="120.52" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Q1</text>` && |\n|.
+        result = result && `<text x="265.52" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Q2</text>` && |\n|.
+        result = result && `<text x="410.51" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Q3</text>` && |\n|.
+        result = result && `<text x="555.5" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Q4</text>` && |\n|.
+        result = result && `<rect x="63.02" y="177.87" width="57" height="168.12" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="121.02" y="208.75" width="57" height="137.24" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="208.02" y="145.73" width="57" height="200.25" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="266.02" y="191.21" width="57" height="154.78" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="353.01" y="162.43" width="57" height="183.55" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="411.01" y="172.34" width="57" height="173.65" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="498.01" y="118.42" width="57" height="227.56" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="556" y="151.26" width="57" height="194.72" fill="#DDAA33"/>` && |\n|.
+        result = result && `<line x1="48.02" y1="345.98" x2="628" y2="345.98" stroke="#666666" stroke-width="1"/>` && |\n|.
         result = result && `</svg>` && |\n|.
       WHEN OTHERS.
         CLEAR result.
