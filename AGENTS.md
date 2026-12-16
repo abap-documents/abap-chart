@@ -149,6 +149,7 @@ npm run unit                  # the unit tests in Node.js
 npm test                      # all of the above, and the expected files in sync
 npm run samples               # after auto_transpile: the SVG of every sample into test/svg/
 npm run expected              # test/svg/*.svg into the test class of zabaputil_cl_util_chart
+npm run render                # after auto_transpile: every sample checked and rendered into output/render/
 npm run downport              # rewrites src/ to 7.02 syntax - never commit the result
 ```
 
@@ -161,6 +162,20 @@ them (abapGit installs `src/` only), so `npm run expected` writes them into
 fails when the two differ. A change of the classes that changes a chart: `npm run
 auto_transpile && npm run samples` writes the files anew - look at the pictures (see "The
 render check"), read the diff, then `npm run expected`.
+
+**The render check.** `npm run render` (`.github/scripts/chart-render.mjs <folder>`, after
+`npm run auto_transpile`) writes the SVG of every sample and checks it: parsed as XML (saxes,
+strict); within the subset of "The SVG subset" - elements, attributes, the form of every
+value, the way a tag is written, no character references (the script holds the subset as a
+table; a change of the subset changes both, in one commit); rendered by @resvg/resvg-js,
+the exact version of `package.json`, with Liberation Sans (metric-compatible with Helvetica
+and Arial): every text measured alone on its glyphs must lie inside the picture and no two
+texts may overlap; the shapes must lie inside the picture. It writes `<name>.png` beside each
+SVG and `report.txt`, and exits 1 on any finding. Every run first gives the checks four files
+broken on purpose (not well-formed, outside the subset, a text cut off, two texts on each
+other) and fails unless each is rejected for its reason. The fonts are those of the Debian
+package `fonts-liberation` (`/usr/share/fonts/truetype/liberation`, or `--fonts <dir>`).
+A green check is no proof of a good picture: look at the pictures when a chart changes.
 
 `npm run downport` rewrites `src/` in place: run it on a copy, or restore `src/` with git
 afterwards.
@@ -297,5 +312,12 @@ Choices TODO.md left open, and what was taken.
   angles; else only the legend has it. The legend names every slice as `Category (42 %)`.
   Zero values are left out of slices and legend; a negative value raises with its category;
   all zero gives `No data`. The radius is half the shorter side of the area less 4 pixels.
+- **The render check (3.1)**: the renderer is resvg (@resvg/resvg-js) - a library of
+  npm, pinned by its exact version and the integrity hash of `package-lock.json`, so the run
+  here and in the workflow is the same, and it measures the glyphs it draws (`getBBox( )`).
+  A text is measured alone, in an SVG of its own with the root's size and font family; two
+  texts overlap when their glyph boxes share more than half a pixel each way. XML is parsed
+  with saxes (strict XML 1.0, no undefined entities) - a dev dependency, as the renderer; no
+  ABAP depends on either.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).

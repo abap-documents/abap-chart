@@ -214,7 +214,7 @@ with these.
 
 ## 3 - The check in a workflow
 
-- [ ] **3.1 `.github/scripts/chart-render.mjs`** writes the SVG of every sample with the
+- [x] **3.1 `.github/scripts/chart-render.mjs`** writes the SVG of every sample with the
   transpiled classes into a folder and checks each file: parsed as XML; every element and
   attribute in the subset of `AGENTS.md`; rendered to PNG by one pinned renderer (an exact
   version in `package.json`) with a metric-compatible sans-serif font; every text inside the
