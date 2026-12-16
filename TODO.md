@@ -161,7 +161,7 @@ with these.
   not fit shows only every n-th label.
   *Done when:* tests with fixed text widths check the room, the tick count for a short and a long
   axis, and the three steps of a category axis with 3, 12 and 60 categories and long labels.
-- [ ] **1.8 `zabaputil_cl_util_chart_legend`.** Entries of a swatch and a label, side by side and
+- [x] **1.8 `zabaputil_cl_util_chart_legend`.** Entries of a swatch and a label, side by side and
   wrapped into rows by the width at hand, below the plot; a label too long for a row is
   shortened. `height( )` says the room it takes, `draw( )` draws it.
   *Done when:* tests check one row, two rows, and a single entry wider than the chart.
