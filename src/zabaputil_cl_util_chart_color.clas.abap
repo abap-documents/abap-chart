@@ -56,6 +56,17 @@ CLASS zabaputil_cl_util_chart_color DEFINITION
       RETURNING
         VALUE(result) TYPE string.
 
+    "! A lighter colour: the colour mixed with white, without transparency
+    "! - what an area is filled with
+    "! @parameter val   | #RRGGBB
+    "! @parameter share | how much white, 0 to 1
+    CLASS-METHODS tint
+      IMPORTING
+        val           TYPE string
+        share         TYPE f DEFAULT '0.6'
+      RETURNING
+        VALUE(result) TYPE string.
+
     "! The grey a colour prints as, 0 black to 255 white: 0.299 red,
     "! 0.587 green, 0.114 blue (ITU-R BT.601)
     "! @parameter val | #RRGGBB
@@ -172,6 +183,29 @@ CLASS zabaputil_cl_util_chart_color IMPLEMENTATION.
     result = ( nmax( val1 = one
                      val2 = other ) + '0.05' ) / ( nmin( val1 = one
                                                          val2 = other ) + '0.05' ).
+
+  ENDMETHOD.
+
+  METHOD tint.
+
+    DATA lv_value TYPE f.
+    DATA lv_byte  TYPE i.
+
+    result = `#`.
+    DO 3 TIMES.
+      lv_value = channel( val   = val
+                          index = sy-index ).
+      lv_value = lv_value + ( 255 - lv_value ) * nmax( val1 = 0
+                                                       val2 = nmin( val1 = 1
+                                                                    val2 = share ) ).
+      " rounded half up, written as two hexadecimal digits
+      lv_byte = trunc( lv_value + '0.5' ).
+      result = result && substring( val = `0123456789ABCDEF`
+                                    off = lv_byte DIV 16
+                                    len = 1 ) && substring( val = `0123456789ABCDEF`
+                                                            off = lv_byte MOD 16
+                                                            len = 1 ).
+    ENDDO.
 
   ENDMETHOD.
 

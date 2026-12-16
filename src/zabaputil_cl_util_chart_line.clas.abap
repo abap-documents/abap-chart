@@ -2,8 +2,12 @@
 "! Lines: a line per series through the centre of the band of each
 "! category, a marker on every point. The markers differ by series -
 "! circle, square, triangle, diamond - so that the series stay apart in
-"! greyscale print, where their colours may not. Called by
-"! zabaputil_cl_util_chart=>draw( ) for the type line.
+"! greyscale print, where their colours may not. An area chart fills the
+"! room between each line and zero in a lighter tint of its colour - no
+"! transparency, which abap-pdf and print lose - and with stacked set the
+"! series are stacked as stacked bars are: positive values up from zero,
+"! negative ones down. Called by zabaputil_cl_util_chart=>draw( ) for the
+"! types line and area.
 CLASS zabaputil_cl_util_chart_line DEFINITION
   PUBLIC
   FINAL
@@ -105,13 +109,18 @@ CLASS zabaputil_cl_util_chart_line IMPLEMENTATION.
     DATA lv_max  TYPE f.
     DATA lt_path TYPE zabaputil_if_util_chart_draw=>ty_t_segment.
 
-    LOOP AT data-t_series INTO DATA(ls_series).
-      LOOP AT ls_series-t_value INTO DATA(lv_value).
-        lv_min = nmin( val1 = lv_min
-                       val2 = lv_value ).
-        lv_max = nmax( val1 = lv_max
-                       val2 = lv_value ).
-      ENDLOOP.
+    " the values each point stands at: as they are, or stacked
+    DATA(lv_area) = xsdbool( to_upper( config-type ) = zabaputil_cl_util_chart=>type-area ).
+    DATA(lt_segment) = zabaputil_cl_util_chart_bar=>segments( data    = data
+                                                              stacked = xsdbool( lv_area = abap_true
+                                                                                 AND config-stacked = abap_true ) ).
+    LOOP AT lt_segment INTO DATA(ls_segment).
+      lv_min = nmin( val1 = lv_min
+                     val2 = nmin( val1 = ls_segment-from
+                                  val2 = ls_segment-to ) ).
+      lv_max = nmax( val1 = lv_max
+                     val2 = nmax( val1 = ls_segment-from
+                                  val2 = ls_segment-to ) ).
     ENDLOOP.
 
     DATA(lo_value) = zabaputil_cl_util_chart_axis=>value( min    = lv_min
@@ -141,18 +150,48 @@ CLASS zabaputil_cl_util_chart_line IMPLEMENTATION.
                          bottom_title = config-x_title ).
     lo_layout->plot( ).
     lo_layout->draw( canvas ).
+
+    DATA(lt_band) = lo_category->bands( ).
+
+    " the areas: the line of each series and back along where it starts
+    IF lv_area = abap_true AND lines( lt_band ) > 1.
+      LOOP AT data-t_series INTO DATA(ls_series).
+        DATA(lv_series) = sy-tabix.
+        CLEAR lt_path.
+        LOOP AT lt_segment INTO ls_segment WHERE series = lv_series.
+          INSERT VALUE #( command = COND #( WHEN lt_path IS INITIAL
+                                            THEN zabaputil_if_util_chart_draw=>command-move
+                                            ELSE zabaputil_if_util_chart_draw=>command-line )
+                          x       = lt_band[ ls_segment-category ]-center
+                          y       = lo_value->position( ls_segment-to ) ) INTO TABLE lt_path.
+        ENDLOOP.
+        DATA(lv_back) = lines( lt_segment ).
+        WHILE lv_back > 0.
+          ls_segment = lt_segment[ lv_back ].
+          IF ls_segment-series = lv_series.
+            INSERT VALUE #( command = zabaputil_if_util_chart_draw=>command-line
+                            x       = lt_band[ ls_segment-category ]-center
+                            y       = lo_value->position( ls_segment-from ) ) INTO TABLE lt_path.
+          ENDIF.
+          lv_back = lv_back - 1.
+        ENDWHILE.
+        INSERT VALUE #( command = zabaputil_if_util_chart_draw=>command-close ) INTO TABLE lt_path.
+        canvas->path( segments = lt_path
+                      style    = VALUE #( fill = zabaputil_cl_util_chart_color=>tint( ls_series-color ) ) ).
+      ENDLOOP.
+    ENDIF.
     lo_layout->draw_base( canvas ).
 
     " the lines first, then the markers on top of all of them
-    DATA(lt_band) = lo_category->bands( ).
     LOOP AT data-t_series INTO ls_series.
+      lv_series = sy-tabix.
       CLEAR lt_path.
-      LOOP AT ls_series-t_value INTO lv_value.
-        INSERT VALUE #( command = COND #( WHEN sy-tabix = 1
+      LOOP AT lt_segment INTO ls_segment WHERE series = lv_series.
+        INSERT VALUE #( command = COND #( WHEN lt_path IS INITIAL
                                           THEN zabaputil_if_util_chart_draw=>command-move
                                           ELSE zabaputil_if_util_chart_draw=>command-line )
-                        x       = lt_band[ sy-tabix ]-center
-                        y       = lo_value->position( lv_value ) ) INTO TABLE lt_path.
+                        x       = lt_band[ ls_segment-category ]-center
+                        y       = lo_value->position( ls_segment-to ) ) INTO TABLE lt_path.
       ENDLOOP.
       IF lines( lt_path ) > 1.
         canvas->path( segments = lt_path
@@ -161,10 +200,10 @@ CLASS zabaputil_cl_util_chart_line IMPLEMENTATION.
       ENDIF.
     ENDLOOP.
     LOOP AT data-t_series INTO ls_series.
-      DATA(lv_series) = sy-tabix.
-      LOOP AT ls_series-t_value INTO lv_value.
-        canvas->path( segments = marker( x      = lt_band[ sy-tabix ]-center
-                                         y      = lo_value->position( lv_value )
+      lv_series = sy-tabix.
+      LOOP AT lt_segment INTO ls_segment WHERE series = lv_series.
+        canvas->path( segments = marker( x      = lt_band[ ls_segment-category ]-center
+                                         y      = lo_value->position( ls_segment-to )
                                          series = lv_series )
                       style    = VALUE #( fill   = ls_series-color
                                           stroke = zabaputil_cl_util_chart_color=>ink-background ) ).

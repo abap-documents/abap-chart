@@ -232,7 +232,7 @@ with these.
 
 ## 4 - The remaining chart types
 
-- [ ] **4.1 Area.** `type-area` in `zabaputil_cl_util_chart_line`: the area between the line
+- [x] **4.1 Area.** `type-area` in `zabaputil_cl_util_chart_line`: the area between the line
   and zero filled in a lighter tint of the series colour (no transparency - abap-pdf and print
   both lose it), stacked when `stacked` is set.
   *Done when:* expected files for one series, three stacked series, negative values.

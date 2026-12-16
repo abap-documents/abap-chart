@@ -48,7 +48,7 @@ CLASS zabaputil_cl_util_chart DEFINITION
         line    TYPE string VALUE `LINE`,
         "! the first series as slices of a circle
         pie     TYPE string VALUE `PIE`,
-        "! lines with the area below them filled (phase 4)
+        "! lines with the area below them filled; stacked by the flag
         area    TYPE string VALUE `AREA`,
         "! a pie with a hole (phase 4)
         donut   TYPE string VALUE `DONUT`,
@@ -217,7 +217,8 @@ CLASS zabaputil_cl_util_chart IMPLEMENTATION.
     IF ls_config-height <= 0.
       ls_config-height = default_height.
     ENDIF.
-    IF ls_config-type <> type-bar AND ls_config-type <> type-line AND ls_config-type <> type-pie.
+    IF ls_config-type <> type-bar AND ls_config-type <> type-line AND ls_config-type <> type-pie
+        AND ls_config-type <> type-area.
       RAISE EXCEPTION TYPE zabaputil_cx_util_chart_error
         EXPORTING
           val = |Chart: the type { config-type } is not built|.
@@ -257,7 +258,7 @@ CLASS zabaputil_cl_util_chart IMPLEMENTATION.
                                          config = ls_config
                                          canvas = canvas
                                          font   = lo_font ).
-    ELSEIF ls_config-type = type-line.
+    ELSEIF ls_config-type = type-line OR ls_config-type = type-area.
       zabaputil_cl_util_chart_line=>draw( data   = ls_data
                                           config = ls_config
                                           canvas = canvas
