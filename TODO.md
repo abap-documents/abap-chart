@@ -106,7 +106,7 @@ with these.
 
 ## 1 - The core
 
-- [ ] **1.1 `zabaputil_if_util_chart_draw`.** The drawing interface: `begin( width height title
+- [x] **1.1 `zabaputil_if_util_chart_draw`.** The drawing interface: `begin( width height title
   description )`, `line( )`, `rect( )`, `path( )`, `text( )`, `end( )`. A style says fill,
   stroke, stroke width, font size, bold and the anchor of a text (`start`, `middle`, `end`); a
   colour is `#RRGGBB` or empty for none. A path is a table of segments: move, line, circular arc,

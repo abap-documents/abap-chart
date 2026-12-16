@@ -194,5 +194,10 @@ Choices TODO.md left open, and what was taken.
 - **The context copy (0.3)** is named `zabaputil_cl_util_chart_ctx`: the name
   `zabaputil_cl_util_chart_context` the plan first had is 31 characters long. It is taken over
   although the charts make no system call: the exception of the family needs it.
+- **The drawing interface (1.1)**: coordinates and sizes are `f`; a colour is `#RRGGBB` and
+  empty means none - for a fill as for a stroke, and for a text too (a text always gets its
+  colour). An arc is circular (one radius): slices, rings and markers need no more, and a
+  second writer has less to translate. The test double `ltd_canvas` in the test class of the
+  facade writes every call down as a line.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).
