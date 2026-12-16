@@ -232,17 +232,17 @@ with these.
 
 ## 4 - The remaining chart types
 
-- [ ] **4.1 Area.** `type-area` in `zabaputil_cl_util_chart_line`: the area between the line
+- [x] **4.1 Area.** `type-area` in `zabaputil_cl_util_chart_line`: the area between the line
   and zero filled in a lighter tint of the series colour (no transparency - abap-pdf and print
   both lose it), stacked when `stacked` is set.
   *Done when:* expected files for one series, three stacked series, negative values.
-- [ ] **4.2 Donut.** `type-donut` in `zabaputil_cl_util_chart_pie`: a ring of a width the
+- [x] **4.2 Donut.** `type-donut` in `zabaputil_cl_util_chart_pie`: a ring of a width the
   caller may set; the total in the middle, formatted.
   *Done when:* expected files for 3 and 8 slices; a test checks the path of a ring segment.
-- [ ] **4.3 `zabaputil_cl_util_chart_point`.** A scatter chart: the category component is a
+- [x] **4.3 `zabaputil_cl_util_chart_point`.** A scatter chart: the category component is a
   number too (x), each series a set of points (y); two value axes; markers by series as in 2.4.
   *Done when:* expected files for one and three series, negative values on both axes.
-- [ ] **4.4** The samples of phase 4 are in the check of 3.2 and looked at as in 3.3.
+- [x] **4.4** The samples of phase 4 are in the check of 3.2 and looked at as in 3.3.
 
 ## 5 - Combined charts
 
@@ -283,18 +283,18 @@ with these.
 
 ## 8 - Together with abap-pdf
 
-- [ ] **8.1 Every sample in a PDF.** A script outside `src/` checks out abap-pdf at a pinned
+- [x] **8.1 Every sample in a PDF.** A script outside `src/` checks out abap-pdf at a pinned
   commit, places the SVG of every sample on a page with `zabaputil_cl_util_pdf_svg`, and fails
   when `skipped( )` names anything. The PDF is rendered to PNG and uploaded beside the pictures
   of 3.2.
   *Done when:* the workflow is green, and a sample with an element outside the subset makes it
   red.
-- [ ] **8.2 README.** The few lines of ABAP that place a chart in a PDF.
+- [x] **8.2 README.** The few lines of ABAP that place a chart in a PDF.
 
 ## 9 - Documentation
 
-- [ ] **9.1 README.** Replace the plan by the documentation of what exists: the chart types, the
+- [x] **9.1 README.** Replace the plan by the documentation of what exists: the chart types, the
   configuration, the format of numbers, the palette, the use with abap-pdf, what is not
   supported.
-- [ ] **9.2 `zabaputil_cl_util_chart_demo`.** Sample data and one chart of every type, to try the
+- [x] **9.2 `zabaputil_cl_util_chart_demo`.** Sample data and one chart of every type, to try the
   classes with.

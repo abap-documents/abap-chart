@@ -22,13 +22,13 @@ code, comments, commit messages, documentation.
 | Legend | `zabaputil_cl_util_chart_legend` | The legend: room, rows, entries |
 | Layout | `zabaputil_cl_util_chart_layout` | Title, legend and axes take their room; the plot is what is left |
 | Bar chart | `zabaputil_cl_util_chart_bar` | Vertical and horizontal, grouped and stacked |
-| Line chart | `zabaputil_cl_util_chart_line` | Line, and area (phase 4) |
-| Pie chart | `zabaputil_cl_util_chart_pie` | Pie, and donut (phase 4) |
-| Scatter chart | `zabaputil_cl_util_chart_point` | Points by two values (phase 4) |
+| Line chart | `zabaputil_cl_util_chart_line` | Line and area |
+| Pie chart | `zabaputil_cl_util_chart_pie` | Pie and donut |
+| Scatter chart | `zabaputil_cl_util_chart_point` | Points by two values |
 | Combined chart | `zabaputil_cl_util_chart_combo` | Bars and lines in one plot, a second value axis (phase 5) |
 | Time axis | `zabaputil_cl_util_chart_time` | Dates on an axis (phase 6) |
 | Annotations | `zabaputil_cl_util_chart_note` | Value labels, reference lines, notes (phase 7) |
-| Demo | `zabaputil_cl_util_chart_demo` | Sample data and one chart of every type (phase 9) |
+| Demo | `zabaputil_cl_util_chart_demo` | Sample data and one chart of every type |
 | Context | `zabaputil_cl_util_chart_ctx` | Copy of the context class of abap-util/technical-api |
 | Exception | `zabaputil_cx_util_chart_error` | Copy of the exception of abap-util/technical-api |
 | System calls | `zabaputil_cl_util_chart_sys` | Only if a call is missing in technical-api |
@@ -177,6 +177,14 @@ other) and fails unless each is rejected for its reason. The fonts are those of 
 package `fonts-liberation` (`/usr/share/fonts/truetype/liberation`, or `--fonts <dir>`).
 A green check is no proof of a good picture: look at the pictures when a chart changes.
 
+**The PDF check.** `node .github/scripts/chart-pdf.mjs <abap-pdf checkout> <folder>` places
+every `<name>.svg` of the folder (what `npm run render` wrote) on an A4 page of its own with
+`zabaputil_cl_util_pdf_svg` of abap-pdf and writes `<name>.pdf` and `report-pdf.txt`. A chart
+fails when abap-pdf raises or `skipped( )` names anything - abap-pdf would leave a part of the
+picture out. Every run first gives it an SVG with a gradient, broken on purpose, and fails
+unless `skipped( )` names it. The abap-pdf checkout needs `npm ci && npm run auto_transpile`
+first; it is no dependency - nothing under `src/` names it.
+
 `npm run downport` rewrites `src/` in place: run it on a copy, or restore `src/` with git
 afterwards.
 
@@ -197,7 +205,11 @@ downloads the package `fonts-liberation` 1:2.1.5-3 from the Ubuntu archive, chec
 sha256 and unpacks the fonts from it (not those of the runner image), transpiles, runs
 `chart-render.mjs` and uploads the SVG and PNG files and `report.txt` as the artifact
 `chart-render`, also when the check fails. To move the font, change version, URL and sha256
-in the `env` of the workflow together and say so in the change. Locally the fonts of the
+in the `env` of the workflow together and say so in the change. After the render check the
+workflow checks out abap-pdf at `ABAP_PDF_COMMIT`, transpiles it, runs `chart-pdf.mjs` on the
+files of the render check and turns each PDF page into `<name>-pdf.png` with poppler's
+`pdftoppm` (the runner's, installed if missing - only the pictures depend on it, not the
+check). Locally the fonts of the
 same package version, installed, give the same glyphs.
 
 What runs without an SAP system proves that the code parses, lints and runs under the
@@ -332,5 +344,37 @@ Choices TODO.md left open, and what was taken.
   image and checked them by the sha256 of the files: `LiberationSans-Regular.ttf` of the image
   is not the one of the package, so the image's fonts are not used. The files broken on purpose are part of
   every run of the script, so the workflow needs no step of its own for them.
+- **Donut (4.2)**: in the pie class; `hole` of the configuration is the hole in per cent of
+  the radius (1 to 95, 55 when 0). A segment of the ring is one path: along the outer circle
+  clockwise, a line in, back along the inner circle; a whole ring is the outer circle
+  clockwise and the inner one the other way round - empty under the nonzero rule, which
+  abap-pdf fills by (it does not know the even-odd rule). The percentages stand in the middle
+  of the ring where they fit; in the hole the total of the series, bold in 16 and written in
+  the caller's format, with the label of the series below - left out where the hole is too
+  small for them.
+- **Scatter (4.3)**: `zabaputil_cl_util_chart_point`; the categories, read as text, are
+  turned back into numbers (`positions( )`) - one that is no number raises. Each series gives
+  one point per row. Both axes are value axes without zero forced in, each padded by 2 % of
+  the span beyond the outermost points before the ticks are rounded, so that no marker sits
+  on the edge of the plot. The line at zero (or the nearest end of a domain) is drawn on both
+  axes. The legend shows the marker alone (`points` of the legend entry). The description
+  counts points per series instead of naming a first and a last category.
+- **Every sample in a PDF (8.1)**: a step of `chart_render`, not a workflow of its own, so
+  the PDFs and their pictures land in the same artifact as the pictures of the render check.
+  abap-pdf is pinned to the commit the SVG subset was checked against
+  (`41e59886654559e1f7131d20531a8b9b1a75b2fb`). A page is A4 landscape, the chart 770 pt wide
+  at 36 pt from the top left. The case "broken on purpose" is a gradient - an element that
+  `skipped( )` names; an element abap-pdf does not know at all it ignores without a word, so
+  the subset check of the render check stays the first guard.
+- **README (9.1)**: the documentation of what exists replaces the plan - install, the example
+  (still `ltcl_samples=>readme( )`), the chart types with pictures from `test/svg/` (GitHub
+  shows an SVG of the repository as an image), the configuration and the number format as
+  tables, colours, how labels fit, PDF, other outputs, accessibility, the classes, what is not
+  supported, the checks. The phases and open questions of the plan live on in TODO.md.
+- **The demo (9.2)**: `zabaputil_cl_util_chart_demo` has its own made-up data (months,
+  shares, points), `chart( type )` - one chart of each type, its configuration the example of
+  how such a chart is asked for - and `charts( )`. It implements no console interface of the
+  system (that would be an SAP API in the classes). The six demo charts are samples too
+  (`demo-<type>`), so the expected files, the render check and the PDF check cover them.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).

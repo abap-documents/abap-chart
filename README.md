@@ -1,49 +1,30 @@
 # abap-chart
 
-Create charts purely in ABAP – bar, line and pie charts as SVG, ready for PDF and the browser.
+Create charts purely in ABAP – bar, line, area, pie, donut and scatter charts as SVG, ready for
+PDF and the browser.
 
-> **Status: phases 0 to 3 built.** What exists: the core (drawing interface, SVG writer, text
-> widths, number format, scales and ticks, colours, axes, legend, layout, reading the data),
-> bar charts (vertical and horizontal, grouped and stacked), line charts and pie charts, and
-> the check in a workflow that parses, checks and renders every sample chart. The rest of this
-> file is the plan: area, donut, scatter, combined charts, a time axis and annotations are not
-> built yet. [TODO.md](TODO.md) is the list of tasks it is built by, in their order.
+A report, a PDF form, an e-mail: sooner or later a program has to show numbers as a picture. A
+chart control of the GUI, a front-end library or a service outside the system cannot be used by
+a background job, a PDF or an e-mail attachment. This library computes the chart in plain ABAP
+and writes it as an SVG file: a text, small, sharp at every size, readable by every browser and
+by [abap-pdf](https://github.com/abap-util/abap-pdf). No add-on, no cloud service, no front end.
 
-## What it is for
+![Revenue per quarter: grouped bars of two companies](test/svg/readme.svg)
 
-A report, a PDF form, an e-mail: sooner or later a program has to show numbers as a picture.
-In ABAP that usually means a chart control of the GUI, a front-end library in the browser or a
-service outside the system - none of which a background job, a PDF or an e-mail attachment can
-use.
+## Install
 
-This repository computes the chart in plain ABAP and writes it as an SVG file: a text, small,
-sharp at every size, readable by every browser and by
-[abap-pdf](https://github.com/abap-util/abap-pdf). No add-on, no cloud service, no front end.
+Pull the repository with [abapGit](https://abapgit.org) into a package of your system:
 
-## What it does
+- **`main`** for ABAP Cloud and Standard ABAP from 7.50 on;
+- **`702`** for older releases down to 7.02 - generated from `main`, never changed by hand.
 
-- **The data is an internal table.** The caller says which component is the category and which
-  components are the values - one series per component.
-- **The chart comes back as SVG**, a string, to be put into a PDF, an e-mail, a document or a web
-  page.
-- **The work is done once, for every output format**: scales with "nice" ticks (0, 20, 40 ...,
-  not 0, 17.3, 34.6 ...), axes, grid lines, legend, title, labels that do not overlap. The core
-  computes the chart and draws it against a small drawing interface - line, rectangle, path,
-  text. The SVG writer implements that interface; a second writer can follow later without a
-  change to the core.
-- **Chart types**: bar (vertical and horizontal, grouped and stacked), line, area, pie and donut,
-  scatter. Several series per chart.
-- **Text width without a font at hand.** Labels can only be placed when their width is known, and
-  SVG has no font metrics at hand. The core uses a table of character widths of a sans-serif font
-  (Helvetica, the font a PDF has without embedding one) and aligns text with `text-anchor`; an
-  interface lets a caller supply real metrics.
-- **Into a PDF as it is.** abap-pdf imports SVG (`zabaputil_cl_util_pdf_svg`). The SVG writer
-  uses only the elements and attributes that class reads, so every chart can be placed in a PDF
-  unchanged. There is no dependency on abap-pdf for this - the subset is written down in
-  [AGENTS.md](AGENTS.md) and checked in a workflow.
-- **Readable for everyone**: one default palette that stays distinguishable for colour-blind
-  readers and in greyscale print, replaceable by the caller; `<title>` and `<desc>` in the SVG
-  for screen readers; numbers formatted as the caller asks (decimals, separators, unit).
+abapGit installs it alone: there is no dependency. The classes start with
+`zabaputil_cl_util_chart`; the prefix can be swapped as a whole for a namespace of your own.
+
+## A chart in a few lines
+
+The data is an internal table. The configuration says which component is the category and which
+components are the values - one series per component - and returns the chart as an SVG string:
 
 ```abap
 TYPES: BEGIN OF ty_s_revenue,
@@ -68,94 +49,174 @@ DATA(lv_svg) = zabaputil_cl_util_chart=>svg(
                     title    = `Revenue per quarter`
                     y_title  = `EUR`
                     format   = VALUE #( group = `.` decimal = `,` ) ) ).
-
-" the same chart in a PDF, with abap-pdf
-zabaputil_cl_util_pdf_svg=>create( lv_svg )->draw( pdf  = lo_pdf
-                                                   page = lo_page
-                                                   x    = 20
-                                                   y    = 40
-                                                   w    = 170 ).
 ```
 
-## How it is built
+This example runs as a unit test (`ltcl_samples=>readme( )` in the test class of
+`zabaputil_cl_util_chart`); the picture above is its SVG.
 
-### A core and a writer
+## The chart types
 
-| Part | Does |
+`type` is one of the constants `zabaputil_cl_util_chart=>type`:
+
+| Type | What it shows | Options |
+| --- | --- | --- |
+| `bar` | A band per category, a bar per series | `horizontal` - categories on the left; `stacked` - the series on top of each other, positive values up and negative ones down from zero |
+| `line` | A line per series through the categories, a marker on every point | |
+| `area` | Lines with the room below them filled in a lighter tint | `stacked` |
+| `pie` | The first series as slices, clockwise from the top; the percentage in a slice where it fits, every share in the legend | |
+| `donut` | A pie with a hole and the total in it | `hole` - per cent of the radius |
+| `scatter` | Points by two values: the category component is the number along the bottom | |
+
+| | | |
+| --- | --- | --- |
+| ![Stacked bars](test/svg/bar-stacked-negative.svg) | ![Horizontal bars](test/svg/bar-horizontal-grouped.svg) | ![Lines](test/svg/line-four-series.svg) |
+| ![Stacked areas](test/svg/area-stacked.svg) | ![Donut](test/svg/donut-eight.svg) | ![Scatter](test/svg/scatter-negative.svg) |
+
+Every sample chart of the tests is in [test/svg/](test/svg/). To try the classes on a system,
+`zabaputil_cl_util_chart_demo=>chart( type )` draws one chart of a type from sample data, and
+`charts( )` one of every type.
+
+## The configuration
+
+`zabaputil_cl_util_chart=>ty_s_config`, filled with `VALUE #( )`:
+
+| Field | Meaning | Default |
+| --- | --- | --- |
+| `type` | the chart type | - |
+| `category` | the component that holds the category of a row | the row numbers |
+| `t_series` | the series: `field` (the component), `label` (its name in the legend), `color` (`#RRGGBB`) | at least one; label = component, colour from the palette |
+| `title` | the title above the chart, and the title of the SVG | none |
+| `description` | what the chart shows, in words, for screen readers | written from the data |
+| `x_title`, `y_title` | the titles of the category and the value axis, wherever they stand | none |
+| `width`, `height` | the size in pixels | 640 x 400 |
+| `format` | how numbers are written, see below | |
+| `t_color` | the palette, `#RRGGBB` each | the default palette |
+| `no_legend` | no legend | a legend for more than one series, and for a pie |
+| `horizontal`, `stacked` | see the chart types | off |
+| `hole` | the hole of a donut, per cent of the radius | 55 |
+
+The component names are not case-sensitive. A value that is no number, or a component the row
+does not have, raises `zabaputil_cx_util_chart_error`; so does a negative value in a pie. A table
+without rows gives a chart that says "No data".
+
+### Numbers
+
+`format` (`ty_s_format`) decides how ticks, totals and the description write a number:
+
+| Field | Meaning | Default |
+| --- | --- | --- |
+| `decimals` with `fixed` | always so many decimals | an axis takes those its step needs, a value at most 2 |
+| `decimal` | the decimal separator | `.` |
+| `group` | the separator between thousands | none |
+| `prefix`, `suffix` | before and after the number: `$`, ` EUR`, ` %` | none |
+
+No setting of the user or the system is read - the separators come from the caller.
+
+### Colours
+
+The default palette takes the qualitative schemes of the SRON technical note on colour schemes:
+its first three colours stay apart for the common forms of colour blindness and in greyscale
+print (one dark, one light, one in between); line, area and scatter charts add a marker shape per
+series. A caller gives its own palette in `t_color`, or a colour per series. Nothing is
+transparent: an area is filled in a lighter tint of its colour.
+
+## How the labels fit
+
+The width of a text is taken from the font metrics of Helvetica - the font abap-pdf draws an SVG
+text in, close to Arial and the sans-serif fonts of a browser. With them the charts keep their
+labels apart:
+
+- a value axis takes fewer ticks until its labels fit, and its ticks are "nice" (0, 20, 40 ...);
+- a category axis along the bottom wraps a long label into two lines, shortens it with `...`,
+  and shows only every n-th label when even that leaves too little room;
+- the labels of horizontal bars take at most a third of the width;
+- no text is turned - abap-pdf would not turn it.
+
+A caller that has the real metrics of the font its charts are shown in passes them as an
+implementation of `zabaputil_if_util_chart_font` to `svg( )`.
+
+## Into a PDF
+
+[abap-pdf](https://github.com/abap-util/abap-pdf) places the SVG on a page as it is - lines,
+curves and texts, sharp at every size. abap-pdf is no dependency of this repository; these are
+its classes:
+
+```abap
+DATA(lo_pdf) = zabaputil_cl_util_pdf=>create( orientation = `L` ).   " A4 landscape, in points
+DATA(lo_page) = lo_pdf->add_page( ).
+
+zabaputil_cl_util_pdf_svg=>create( lv_svg )->draw( pdf  = lo_pdf
+                                                   page = lo_page
+                                                   x    = 36
+                                                   y    = 36
+                                                   w    = 770 ).   " the height follows
+
+DATA(lv_file) = lo_pdf->render( ).   " the PDF as an xstring
+```
+
+The SVG writer uses only the elements and attributes `zabaputil_cl_util_pdf_svg` reads - listed
+in [AGENTS.md](AGENTS.md) - so nothing of a chart is lost on the way. These are the calls the
+workflow `chart_render` makes for every sample chart, with abap-pdf at a pinned commit.
+
+## Other outputs
+
+The charts are computed once and drawn against `zabaputil_if_util_chart_draw` - lines,
+rectangles, paths of lines and circular arcs, texts. `zabaputil_cl_util_chart=>svg( )` draws on
+the SVG writer `zabaputil_cl_util_chart_svg`; `draw( data config canvas )` draws the same chart on
+any other implementation of the interface.
+
+## Accessibility
+
+Every SVG carries `role="img"`, a `<title>` (the title of the chart) and a `<desc>`: what the
+configuration says, or a sentence written from the data - the chart type, the categories, the
+series and the range of the values.
+
+## The classes
+
+| Class | Does |
 | --- | --- |
-| Data | Reads the internal table: the categories, one series per value component |
-| Scales | Map values to positions: "nice" ticks for a value axis, bands for categories |
-| Text | The width of a text in a font size, from a table of character widths - or from the caller |
-| Layout | Title, legend, axes and their labels take their room; what is left is the plot |
-| Charts | Bar, line, pie and the others: marks in the plot |
-| Drawing interface | Line, rectangle, path, text - all a chart draws with |
-| SVG writer | Implements the drawing interface; the subset abap-pdf reads |
+| `zabaputil_cl_util_chart` | The facade: `svg( )`, `draw( )`, `read( )`, `describe( )`, the types |
+| `zabaputil_cl_util_chart_bar`, `_line`, `_pie`, `_point` | The chart types |
+| `zabaputil_cl_util_chart_axis`, `_legend`, `_layout` | Axes, legend, the room of each part |
+| `zabaputil_cl_util_chart_scale`, `_format`, `_color`, `_text` | Ticks, numbers, colours, text widths |
+| `zabaputil_if_util_chart_draw`, `zabaputil_cl_util_chart_svg` | The drawing interface and the SVG writer |
+| `zabaputil_if_util_chart_font` | Text metrics of the caller |
+| `zabaputil_cl_util_chart_demo` | Sample data and one chart of every type |
+| `zabaputil_cl_util_chart_ctx`, `zabaputil_cx_util_chart_error` | Copies of the context class and the exception of [technical-api](https://github.com/abap-util/technical-api) |
 
-### No SAP API in the classes
+## Not supported
 
-The core is arithmetic and strings. What is system-specific goes through a copy of the context
-class of [abap-util/technical-api](https://github.com/abap-util/technical-api), trimmed to what
-is needed. abapGit installs this repository alone.
-
-### Releases
-
-`main` runs on ABAP Cloud and on Standard ABAP from 7.50 on; the branch `702` is generated from
-it.
+- **Interactive charts** (tooltips, zoom, clicks), **animations**, **3D**.
+- **Raster output** (PNG, JPEG): the SVG is the output; a browser or a PDF draws it.
+- **Not yet**: bars and lines in one chart, a second value axis, a time axis that places dates by
+  their distance, values written on the marks, reference lines and notes - the phases 5 to 7 of
+  [TODO.md](TODO.md).
+- **Missing values**: ABAP has no null, so an initial value is a zero, not a gap.
+- **Scripts without Latin letters** are measured with the width of a digit per character - give
+  real metrics for them.
 
 ## Checked without an SAP system
 
 - abaplint at 7.50, as ABAP Cloud and downported to 7.02; the ABAP Unit tests under the
-  transpiler. The tests check the numbers (the ticks of given ranges) and compare the SVG of
-  every chart with an expected file.
-- **Every SVG the tests write is checked in a workflow**: parsed as XML, checked against the
-  subset of elements and attributes abap-pdf reads, and rendered by one pinned renderer. Texts
-  that leave the picture or overlap each other fail the run. The pictures are uploaded with the
-  run, so a person can look at them.
+  transpiler, as `main` ships and after the downport. The tests check the numbers (the ticks of
+  given ranges, the width of texts, the paths of slices) and compare the SVG of every sample chart
+  with its file under `test/svg/`.
+- **Every sample chart is checked as a picture** in the workflow `chart_render`: parsed as XML,
+  checked against the subset abap-pdf reads, rendered by one pinned renderer with a font of the
+  metrics of Helvetica - no text may leave the picture or overlap another - and placed in a PDF
+  by abap-pdf, which must leave nothing out. The pictures are uploaded with the run and were
+  looked at.
 
-A green run proves that the SVG is well-formed, within the subset and drawn by that renderer as
-the checks expect - not that a system activates the classes, nor that every viewer shows the
-chart alike.
+A green run proves that the classes parse, lint and run under the transpiler and that the SVG is
+drawn as the checks expect - not that a system activates the classes, nor that every viewer
+shows a chart alike.
 
-## Not in scope
+## Contributing
 
-- **Interactive charts**: tooltips, zoom, clicks.
-- **Animations.**
-- **Raster output** (PNG, JPEG): the SVG is the output; a browser or a PDF draws it.
-- **3D charts.**
-- **The PDF itself**: that is abap-pdf.
-
-## Phases
-
-The numbers are those of the phases in [TODO.md](TODO.md).
-
-| Phase | What |
-| --- | --- |
-| 0 | **The repository**: build setup, workflows, the copies of technical-api, the licences, the rules |
-| 1 | **The core**: the drawing interface, the SVG writer, text widths, number format, scales and ticks, colours, axes, legend, title and layout, reading the data |
-| 2 | **The first charts**: bar (vertical, horizontal, grouped, stacked), line, pie |
-| 3 | **The check in a workflow**: every SVG parsed, checked against the subset, rendered and looked at |
-| 4 | **The remaining chart types**: area, donut, scatter |
-| 5 | **Combined charts**: bars and a line in one chart, a second value axis |
-| 6 | **A time axis**: dates as categories, ticks at days, months, quarters, years |
-| 7 | **Annotations**: values on the marks, reference lines (a target, an average), notes |
-| 8 | **With abap-pdf**: every chart placed in a PDF in a workflow, with nothing skipped |
-| 9 | **Documentation**: README for what exists, a demo class |
-
-## Open questions
-
-- **Missing values**: ABAP has no null. Is an initial value a zero or a gap in a line? A flag per
-  series, a second component that says "no value", or a value that stands for none?
-- **Text widths**: the table is that of Helvetica, the font abap-pdf draws with. A browser
-  without Helvetica takes Arial or another sans-serif - close, not equal. How much room is left
-  for that, and how are scripts without Latin letters measured?
-- **Numbers by the user's settings**: decimal and group separators come from the caller. Should
-  the defaults follow the user's settings in the system, which needs a system call?
-- **Rotated labels**: abap-pdf places a text at the transformed point but does not turn it, so
-  every text stays horizontal. Long category labels are wrapped, shortened or thinned out instead
-  - is that enough, or should abap-pdf learn to turn text?
-- **A second writer**: which one is worth it - drawing straight onto a page of abap-pdf, or HTML
-  with the SVG inline?
+[AGENTS.md](AGENTS.md) holds the rules, the decisions and how to build and check;
+[TODO.md](TODO.md) the tasks, done and to come.
 
 ## License
 
-MIT - see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE). The work of others in this repository is listed in
+[LICENSES-THIRD-PARTY.txt](LICENSES-THIRD-PARTY.txt).

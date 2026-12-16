@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica, Arial, sans-serif">
+<title>Units sold by price</title>
+<desc>Scatter chart: 10 points per series, 1 series (Units sold), values from 95 to 520.</desc>
+<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>
+<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Units sold by price</text>
+<text x="12" y="49.82" font-size="12" font-weight="bold" fill="#444444">Units</text>
+<text x="329.67" y="382.22" font-size="12" font-weight="bold" text-anchor="middle" fill="#444444">Price in EUR</text>
+<line x1="38.02" y1="302.64" x2="621.33" y2="302.64" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="38.02" y1="255.29" x2="621.33" y2="255.29" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="38.02" y1="207.95" x2="621.33" y2="207.95" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="38.02" y1="160.6" x2="621.33" y2="160.6" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="38.02" y1="113.25" x2="621.33" y2="113.25" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="38.02" y1="65.91" x2="621.33" y2="65.91" stroke="#DDDDDD" stroke-width="1"/>
+<text x="32.02" y="354.29" font-size="12" text-anchor="end" fill="#444444">0</text>
+<text x="32.02" y="306.95" font-size="12" text-anchor="end" fill="#444444">100</text>
+<text x="32.02" y="259.6" font-size="12" text-anchor="end" fill="#444444">200</text>
+<text x="32.02" y="212.25" font-size="12" text-anchor="end" fill="#444444">300</text>
+<text x="32.02" y="164.91" font-size="12" text-anchor="end" fill="#444444">400</text>
+<text x="32.02" y="117.56" font-size="12" text-anchor="end" fill="#444444">500</text>
+<text x="32.02" y="70.22" font-size="12" text-anchor="end" fill="#444444">600</text>
+<line x1="110.93" y1="65.91" x2="110.93" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="183.84" y1="65.91" x2="183.84" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="256.76" y1="65.91" x2="256.76" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="329.67" y1="65.91" x2="329.67" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="402.59" y1="65.91" x2="402.59" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="475.5" y1="65.91" x2="475.5" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="548.41" y1="65.91" x2="548.41" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="621.33" y1="65.91" x2="621.33" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<text x="38.02" y="364.6" font-size="12" text-anchor="middle" fill="#444444">5</text>
+<text x="110.93" y="364.6" font-size="12" text-anchor="middle" fill="#444444">10</text>
+<text x="183.84" y="364.6" font-size="12" text-anchor="middle" fill="#444444">15</text>
+<text x="256.76" y="364.6" font-size="12" text-anchor="middle" fill="#444444">20</text>
+<text x="329.67" y="364.6" font-size="12" text-anchor="middle" fill="#444444">25</text>
+<text x="402.59" y="364.6" font-size="12" text-anchor="middle" fill="#444444">30</text>
+<text x="475.5" y="364.6" font-size="12" text-anchor="middle" fill="#444444">35</text>
+<text x="548.41" y="364.6" font-size="12" text-anchor="middle" fill="#444444">40</text>
+<text x="621.33" y="364.6" font-size="12" text-anchor="middle" fill="#444444">45</text>
+<line x1="38.02" y1="349.98" x2="621.33" y2="349.98" stroke="#666666" stroke-width="1"/>
+<line x1="38.02" y1="65.91" x2="38.02" y2="349.98" stroke="#666666" stroke-width="1"/>
+<path d="M 143.39 189.01 A 4 4 0 0 1 151.39 189.01 A 4 4 0 0 1 143.39 189.01 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 223.59 217.42 A 4 4 0 0 1 231.59 217.42 A 4 4 0 0 1 223.59 217.42 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 281.92 250.56 A 4 4 0 0 1 289.92 250.56 A 4 4 0 0 1 281.92 250.56 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 105.47 136.93 A 4 4 0 0 1 113.47 136.93 A 4 4 0 0 1 105.47 136.93 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 471.5 293.17 A 4 4 0 0 1 479.5 293.17 A 4 4 0 0 1 471.5 293.17 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 362.13 274.23 A 4 4 0 0 1 370.13 274.23 A 4 4 0 0 1 362.13 274.23 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 179.84 207.95 A 4 4 0 0 1 187.84 207.95 A 4 4 0 0 1 179.84 207.95 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 544.41 305.01 A 4 4 0 0 1 552.41 305.01 A 4 4 0 0 1 544.41 305.01 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 55.89 103.78 A 4 4 0 0 1 63.89 103.78 A 4 4 0 0 1 55.89 103.78 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 398.59 278.97 A 4 4 0 0 1 406.59 278.97 A 4 4 0 0 1 398.59 278.97 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+</svg>

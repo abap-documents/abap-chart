@@ -8,6 +8,7 @@ CLASS ltcl_color DEFINITION FINAL
     METHODS grey FOR TESTING.
     METHODS greyscale_apart FOR TESTING.
     METHODS luminance FOR TESTING.
+    METHODS tint FOR TESTING.
 
 ENDCLASS.
 
@@ -93,6 +94,20 @@ CLASS ltcl_color IMPLEMENTATION.
                                                AND abs( lv_second - lv_third ) >= 50 ) ).
     " and none of them is close to the white of the background
     cl_abap_unit_assert=>assert_true( xsdbool( lv_second <= 205 ) ).
+
+  ENDMETHOD.
+
+  METHOD tint.
+
+    " 60 % white: 0 becomes 153, 0x44 = 68 becomes 180
+    cl_abap_unit_assert=>assert_equals( exp = `#99B4CF`
+                                        act = zabaputil_cl_util_chart_color=>tint( `#004488` ) ).
+    cl_abap_unit_assert=>assert_equals( exp = `#004488`
+                                        act = zabaputil_cl_util_chart_color=>tint( val   = `#004488`
+                                                                                   share = 0 ) ).
+    cl_abap_unit_assert=>assert_equals( exp = `#FFFFFF`
+                                        act = zabaputil_cl_util_chart_color=>tint( val   = `#004488`
+                                                                                   share = 1 ) ).
 
   ENDMETHOD.
 

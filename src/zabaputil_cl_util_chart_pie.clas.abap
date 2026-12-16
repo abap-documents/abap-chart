@@ -4,8 +4,10 @@
 "! from the next by a white line. The percentage stands in a slice where
 "! it fits; the legend names every category with its percentage, so that
 "! no share is lost when a slice is too narrow for its text. Zero values
-"! are left out, negative values raise - a pie cannot show them. Called by
-"! zabaputil_cl_util_chart=>draw( ) for the type pie.
+"! are left out, negative values raise - a pie cannot show them. A donut
+"! is the same with a hole - its size by the configuration (hole, per cent
+"! of the radius) - and the total in the middle. Called by
+"! zabaputil_cl_util_chart=>draw( ) for the types pie and donut.
 CLASS zabaputil_cl_util_chart_pie DEFINITION
   PUBLIC
   FINAL
@@ -22,6 +24,13 @@ CLASS zabaputil_cl_util_chart_pie DEFINITION
     CONSTANTS pi TYPE f VALUE '3.14159265358979'.
 
     CONSTANTS half TYPE f VALUE '0.5'.
+
+    "! The hole of a donut when the configuration gives none, per cent of
+    "! the radius
+    CONSTANTS default_hole TYPE i VALUE 55.
+
+    "! The font size of the total in a donut
+    CONSTANTS total_size TYPE f VALUE 16.
 
     TYPES:
       "! A slice
@@ -63,12 +72,17 @@ CLASS zabaputil_cl_util_chart_pie DEFINITION
         VALUE(result) TYPE ty_t_slice.
 
     "! The path of a slice: from the centre to the circle, along it
-    "! clockwise, back to the centre; a whole circle without the lines
+    "! clockwise, back to the centre; a whole circle without the lines.
+    "! With an inner radius a segment of a ring: along the outer circle
+    "! clockwise, back along the inner one; a whole ring is the outer
+    "! circle clockwise and the inner one the other way round, so that it
+    "! stays empty under the nonzero rule
     "! @parameter cx     | the centre
     "! @parameter cy     | the centre
     "! @parameter radius | the radius
     "! @parameter from   | where it starts, a share of the circle from the top
     "! @parameter to     | where it ends
+    "! @parameter inner  | the radius of the hole; 0 for a slice of a pie
     CLASS-METHODS path
       IMPORTING
         cx            TYPE f
@@ -76,6 +90,7 @@ CLASS zabaputil_cl_util_chart_pie DEFINITION
         radius        TYPE f
         from          TYPE f
         !to           TYPE f
+        inner         TYPE f DEFAULT 0
       RETURNING
         VALUE(result) TYPE zabaputil_if_util_chart_draw=>ty_t_segment.
 
@@ -102,13 +117,14 @@ CLASS zabaputil_cl_util_chart_pie DEFINITION
 
   PRIVATE SECTION.
 
-    "! A text box lies inside a slice: its corners within the circle and
-    "! within the angles of the slice
+    "! A text box lies inside a slice: its corners within the circle, out
+    "! of the hole and within the angles of the slice
     CLASS-METHODS inside
       IMPORTING
         cx            TYPE f
         cy            TYPE f
         radius        TYPE f
+        inner         TYPE f
         slice         TYPE ty_s_slice
         x             TYPE f
         y             TYPE f
@@ -176,9 +192,13 @@ CLASS zabaputil_cl_util_chart_pie IMPLEMENTATION.
 
     DATA lv_x1   TYPE f.
     DATA lv_y1   TYPE f.
+    DATA lv_x2   TYPE f.
+    DATA lv_y2   TYPE f.
+    DATA lv_x3   TYPE f.
+    DATA lv_y3   TYPE f.
+    DATA lv_x4   TYPE f.
+    DATA lv_y4   TYPE f.
     DATA lv_span TYPE f.
-    DATA lv_x2 TYPE f.
-    DATA lv_y2 TYPE f.
 
     " a whole circle: two halves, no line to the centre
     lv_span = to - from.
@@ -189,6 +209,13 @@ CLASS zabaputil_cl_util_chart_pie IMPLEMENTATION.
                         ( command = zabaputil_if_util_chart_draw=>command-arc  x = cx y = cy - radius
                           radius  = radius sweep = abap_true )
                         ( command = zabaputil_if_util_chart_draw=>command-close ) ).
+      IF inner > 0.
+        INSERT LINES OF VALUE zabaputil_if_util_chart_draw=>ty_t_segment(
+            ( command = zabaputil_if_util_chart_draw=>command-move x = cx y = cy - inner )
+            ( command = zabaputil_if_util_chart_draw=>command-arc  x = cx y = cy + inner radius = inner )
+            ( command = zabaputil_if_util_chart_draw=>command-arc  x = cx y = cy - inner radius = inner )
+            ( command = zabaputil_if_util_chart_draw=>command-close ) ) INTO TABLE result.
+      ENDIF.
       RETURN.
     ENDIF.
 
@@ -204,12 +231,38 @@ CLASS zabaputil_cl_util_chart_pie IMPLEMENTATION.
                      share  = to
            IMPORTING x      = lv_x2
                      y      = lv_y2 ).
-    result = VALUE #( ( command = zabaputil_if_util_chart_draw=>command-move x = cx y = cy )
-                      ( command = zabaputil_if_util_chart_draw=>command-line x = lv_x1 y = lv_y1 )
+    IF inner <= 0.
+      result = VALUE #( ( command = zabaputil_if_util_chart_draw=>command-move x = cx y = cy )
+                        ( command = zabaputil_if_util_chart_draw=>command-line x = lv_x1 y = lv_y1 )
+                        ( command = zabaputil_if_util_chart_draw=>command-arc  x = lv_x2 y = lv_y2
+                          radius  = radius
+                          large   = xsdbool( lv_span > half )
+                          sweep   = abap_true )
+                        ( command = zabaputil_if_util_chart_draw=>command-close ) ).
+      RETURN.
+    ENDIF.
+
+    point( EXPORTING cx     = cx
+                     cy     = cy
+                     radius = inner
+                     share  = to
+           IMPORTING x      = lv_x3
+                     y      = lv_y3 ).
+    point( EXPORTING cx     = cx
+                     cy     = cy
+                     radius = inner
+                     share  = from
+           IMPORTING x      = lv_x4
+                     y      = lv_y4 ).
+    result = VALUE #( ( command = zabaputil_if_util_chart_draw=>command-move x = lv_x1 y = lv_y1 )
                       ( command = zabaputil_if_util_chart_draw=>command-arc  x = lv_x2 y = lv_y2
                         radius  = radius
                         large   = xsdbool( lv_span > half )
                         sweep   = abap_true )
+                      ( command = zabaputil_if_util_chart_draw=>command-line x = lv_x3 y = lv_y3 )
+                      ( command = zabaputil_if_util_chart_draw=>command-arc  x = lv_x4 y = lv_y4
+                        radius  = inner
+                        large   = xsdbool( lv_span > half ) )
                       ( command = zabaputil_if_util_chart_draw=>command-close ) ).
 
   ENDMETHOD.
@@ -260,8 +313,9 @@ CLASS zabaputil_cl_util_chart_pie IMPLEMENTATION.
     DO 4 TIMES.
       lv_dx = x - cx + COND f( WHEN sy-index = 1 OR sy-index = 4 THEN 0 - width / 2 ELSE width / 2 ).
       lv_dy = y - cy + COND f( WHEN sy-index <= 2 THEN 0 - height / 2 ELSE height / 2 ).
-      " within the circle, a little away from its edge
-      IF sqrt( lv_dx * lv_dx + lv_dy * lv_dy ) > radius - 2.
+      " within the circle and out of the hole, a little away from the edges
+      DATA(lv_distance) = sqrt( lv_dx * lv_dx + lv_dy * lv_dy ).
+      IF lv_distance > radius - 2 OR ( inner > 0 AND lv_distance < inner + 2 ).
         result = abap_false.
         RETURN.
       ENDIF.
@@ -283,8 +337,10 @@ CLASS zabaputil_cl_util_chart_pie IMPLEMENTATION.
 
   METHOD draw.
 
-    DATA lv_x TYPE f.
-    DATA lv_y TYPE f.
+    DATA lv_x     TYPE f.
+    DATA lv_y     TYPE f.
+    DATA lv_inner TYPE f.
+    DATA lv_total TYPE f.
 
     DATA(lt_value) = data-t_series[ 1 ]-t_value.
     DATA(lt_slice) = slices( values     = lt_value
@@ -313,6 +369,13 @@ CLASS zabaputil_cl_util_chart_pie IMPLEMENTATION.
     DATA(lv_radius) = nmax( val1 = 1
                             val2 = nmin( val1 = ls_area-width
                                          val2 = ls_area-height ) / 2 - 4 ).
+    IF to_upper( config-type ) = zabaputil_cl_util_chart=>type-donut.
+      lv_inner = lv_radius * nmax( val1 = 0
+                                   val2 = nmin( val1 = 95
+                                                val2 = COND i( WHEN config-hole > 0
+                                                               THEN config-hole
+                                                               ELSE default_hole ) ) ) / 100.
+    ENDIF.
 
     IF lt_slice IS INITIAL.
       canvas->text( x     = lv_cx
@@ -329,7 +392,8 @@ CLASS zabaputil_cl_util_chart_pie IMPLEMENTATION.
                                      cy     = lv_cy
                                      radius = lv_radius
                                      from   = ls_slice-from
-                                     to     = ls_slice-to )
+                                     to     = ls_slice-to
+                                     inner  = lv_inner )
                     style    = VALUE #( fill   = zabaputil_cl_util_chart_color=>series( index   = ls_slice-category
                                                                                         palette = config-t_color )
                                         stroke = zabaputil_cl_util_chart_color=>ink-background ) ).
@@ -342,13 +406,16 @@ CLASS zabaputil_cl_util_chart_pie IMPLEMENTATION.
       DATA(lv_width) = font->width( val  = lv_text
                                     size = label_size ).
       DATA(lv_cap) = label_size * zabaputil_cl_util_chart_text=>cap_height.
-      IF ls_slice-to - ls_slice-from >= 1.
+      IF ls_slice-to - ls_slice-from >= 1 AND lv_inner <= 0.
         lv_x = lv_cx.
         lv_y = lv_cy.
       ELSE.
+        " in a pie at two thirds of the radius, in a ring in its middle
         point( EXPORTING cx     = lv_cx
                          cy     = lv_cy
-                         radius = lv_radius * label_radius
+                         radius = COND #( WHEN lv_inner > 0
+                                          THEN ( lv_radius + lv_inner ) / 2
+                                          ELSE lv_radius * label_radius )
                          share  = ( ls_slice-from + ls_slice-to ) / 2
                IMPORTING x      = lv_x
                          y      = lv_y ).
@@ -356,6 +423,7 @@ CLASS zabaputil_cl_util_chart_pie IMPLEMENTATION.
       IF inside( cx     = lv_cx
                  cy     = lv_cy
                  radius = lv_radius
+                 inner  = lv_inner
                  slice  = ls_slice
                  x      = lv_x
                  y      = lv_y
@@ -372,6 +440,45 @@ CLASS zabaputil_cl_util_chart_pie IMPLEMENTATION.
                                      font_size = label_size
                                      anchor    = zabaputil_if_util_chart_draw=>anchor-middle ) ).
     ENDLOOP.
+
+    " a donut: the total in the middle, the name of the series below it -
+    " each only where it fits the hole
+    IF lv_inner <= 0.
+      RETURN.
+    ENDIF.
+    LOOP AT lt_value INTO DATA(lv_value).
+      lv_total = lv_total + lv_value.
+    ENDLOOP.
+    DATA(lv_room) = lv_inner * '1.6'.
+    DATA(lv_sum) = zabaputil_cl_util_chart_format=>number( val    = lv_total
+                                                          format = config-format ).
+    DATA(lv_name) = zabaputil_cl_util_chart_text=>fit( font  = font
+                                                       val   = data-t_series[ 1 ]-label
+                                                       width = lv_room
+                                                       size  = label_size ).
+    IF font->width( val  = lv_sum
+                    size = total_size
+                    bold = abap_true ) > lv_room
+        OR lv_inner < total_size + label_size.
+      RETURN.
+    ENDIF.
+    DATA(lv_top) = lv_cy + total_size * zabaputil_cl_util_chart_text=>cap_height / 2.
+    IF lv_name IS NOT INITIAL.
+      lv_top = lv_cy - 3.
+      canvas->text( x     = lv_cx
+                    y     = lv_cy + 5 + label_size * zabaputil_cl_util_chart_text=>cap_height
+                    val   = lv_name
+                    style = VALUE #( fill      = zabaputil_cl_util_chart_color=>ink-text
+                                     font_size = label_size
+                                     anchor    = zabaputil_if_util_chart_draw=>anchor-middle ) ).
+    ENDIF.
+    canvas->text( x     = lv_cx
+                  y     = lv_top
+                  val   = lv_sum
+                  style = VALUE #( fill      = zabaputil_cl_util_chart_color=>ink-title
+                                   font_size = total_size
+                                   bold      = abap_true
+                                   anchor    = zabaputil_if_util_chart_draw=>anchor-middle ) ).
 
   ENDMETHOD.
 

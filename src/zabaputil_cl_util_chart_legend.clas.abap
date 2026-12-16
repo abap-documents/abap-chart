@@ -35,6 +35,8 @@ CLASS zabaputil_cl_util_chart_legend DEFINITION
         "! a line with the marker of this series (zabaputil_cl_util_chart_line);
         "! 0 for a square
         marker TYPE i,
+        "! the marker alone, without the line - points of a scatter chart
+        points TYPE abap_bool,
       END OF ty_s_entry.
     TYPES ty_t_entry TYPE STANDARD TABLE OF ty_s_entry WITH EMPTY KEY.
 
@@ -154,7 +156,7 @@ CLASS zabaputil_cl_util_chart_legend IMPLEMENTATION.
 
   METHOD swatch_width.
 
-    result = COND #( WHEN entry-marker > 0 THEN line_swatch ELSE swatch ).
+    result = COND #( WHEN entry-marker > 0 AND entry-points = abap_false THEN line_swatch ELSE swatch ).
 
   ENDMETHOD.
 
@@ -190,7 +192,13 @@ CLASS zabaputil_cl_util_chart_legend IMPLEMENTATION.
       DATA(lv_left) = box-x + ( box-width - row_width( ls_placed-row ) ) / 2 + ls_placed-x.
       DATA(lv_middle) = box-y + ( ls_placed-row - 1 ) * lv_line + lv_line / 2.
       DATA(ls_entry) = mt_entry[ ls_placed-index ].
-      IF ls_entry-marker > 0.
+      IF ls_entry-marker > 0 AND ls_entry-points = abap_true.
+        canvas->path( segments = zabaputil_cl_util_chart_line=>marker( x      = lv_left + swatch / 2
+                                                                       y      = lv_middle
+                                                                       series = ls_entry-marker )
+                      style    = VALUE #( fill   = ls_entry-color
+                                          stroke = zabaputil_cl_util_chart_color=>ink-background ) ).
+      ELSEIF ls_entry-marker > 0.
         canvas->line( x1    = lv_left
                       y1    = lv_middle
                       x2    = lv_left + line_swatch
