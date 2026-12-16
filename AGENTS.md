@@ -225,5 +225,11 @@ Choices TODO.md left open, and what was taken.
   rounded apart, each as a whole number of at most 16 digits - the transpiler holds a packed
   number as a JavaScript number, which is exact up to 2^53 only; a number of 10^21 or more
   raises. A rounding at the ninth decimal comes first, so `1.005` is `1.01`.
+- **Scales (1.5)**: the step is the one of 1, 2 or 5 times a power of ten nearest to the raw
+  step on a logarithmic scale (bounds at the square roots of 2, 10 and 50), so the number of
+  ticks is near the count wanted, not at most that. A single value, or all values equal, is
+  shown against zero (42 gives 0 to 50); nothing but zero gives 0 to 1. A quotient within
+  10^-9 of a whole number counts as one when the domain is rounded outward. The bands have a
+  padding of a fifth by default, half on each side.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).

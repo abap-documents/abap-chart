@@ -137,7 +137,7 @@ with these.
   needs. No system call: the separators come from the caller, the defaults are `.` and none.
   *Done when:* tests cover 0, negative numbers, rounding half away from zero, group separators
   for millions, prefix and suffix, numbers up to 10^15 and down to 10^-6.
-- [ ] **1.5 `zabaputil_cl_util_chart_scale`.** A linear scale: from a minimum, a maximum and a
+- [x] **1.5 `zabaputil_cl_util_chart_scale`.** A linear scale: from a minimum, a maximum and a
   number of ticks wanted, the "nice" step (1, 2 or 5 times a power of ten), the domain rounded
   outward to it, the ticks, and `position( value )` in pixels. Options: the domain includes
   zero (bars do); a single value or all values equal still give a domain of two or more ticks.
