@@ -282,5 +282,11 @@ Choices TODO.md left open, and what was taken.
   description, when the caller gives none: the type, the number of categories with the first
   and the last, the series by label, the smallest and the largest value in the caller's
   format.
+- **Line chart (2.4)**: lines 2 pixels wide through the centres of the bands; the value axis
+  includes zero, as for bars. All lines are drawn first, then all markers, so no line covers a
+  marker. A marker is a path filled in the colour of its series with a white outline: circle,
+  square, triangle, diamond by series, repeated from the fifth. The legend shows a short line
+  with the marker for a line chart (`marker` of the legend entry). A single category gives
+  markers only - a line needs two points.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).

@@ -201,7 +201,7 @@ with these.
 - [x] **2.3 Horizontal bars.** Categories on the left, values along the bottom - grouped and
   stacked; long category labels shortened to at most a third of the chart.
   *Done when:* expected files for grouped and stacked horizontal bars with long labels.
-- [ ] **2.4 `zabaputil_cl_util_chart_line`.** A line per series through the centre of each
+- [x] **2.4 `zabaputil_cl_util_chart_line`.** A line per series through the centre of each
   band, a marker on every point - circle, square, triangle, diamond, by series, so that the
   series stay apart in greyscale. The value axis includes zero.
   *Done when:* expected files for one and four series, negative values, and a single category.

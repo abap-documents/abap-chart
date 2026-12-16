@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica, Arial, sans-serif">
+<title>Profit per month</title>
+<desc>Line chart: 6 categories from January to June, 2 series (ACME GmbH, Example AG), values from -110 to 150.</desc>
+<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>
+<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Profit per month</text>
+<line x1="214.99" y1="380.8" x2="234.99" y2="380.8" stroke="#004488" stroke-width="2"/>
+<path d="M 220.99 380.8 A 4 4 0 0 1 228.99 380.8 A 4 4 0 0 1 220.99 380.8 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<text x="240.99" y="385.11" font-size="12" fill="#444444">ACME GmbH</text>
+<line x1="331.66" y1="380.8" x2="351.66" y2="380.8" stroke="#DDAA33" stroke-width="2"/>
+<path d="M 338.26 377.4 L 345.06 377.4 L 345.06 384.2 L 338.26 384.2 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"/>
+<text x="357.66" y="385.11" font-size="12" fill="#444444">Example AG</text>
+<text x="12" y="49.82" font-size="12" font-weight="bold" fill="#444444">EUR thousand</text>
+<line x1="42.01" y1="345.98" x2="628" y2="345.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="42.01" y1="299.3" x2="628" y2="299.3" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="42.01" y1="252.63" x2="628" y2="252.63" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="42.01" y1="159.27" x2="628" y2="159.27" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="42.01" y1="112.59" x2="628" y2="112.59" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="42.01" y1="65.91" x2="628" y2="65.91" stroke="#DDDDDD" stroke-width="1"/>
+<text x="36.01" y="350.29" font-size="12" text-anchor="end" fill="#444444">-150</text>
+<text x="36.01" y="303.61" font-size="12" text-anchor="end" fill="#444444">-100</text>
+<text x="36.01" y="256.93" font-size="12" text-anchor="end" fill="#444444">-50</text>
+<text x="36.01" y="210.25" font-size="12" text-anchor="end" fill="#444444">0</text>
+<text x="36.01" y="163.57" font-size="12" text-anchor="end" fill="#444444">50</text>
+<text x="36.01" y="116.9" font-size="12" text-anchor="end" fill="#444444">100</text>
+<text x="36.01" y="70.22" font-size="12" text-anchor="end" fill="#444444">150</text>
+<text x="90.84" y="360.6" font-size="12" text-anchor="middle" fill="#444444">January</text>
+<text x="188.51" y="360.6" font-size="12" text-anchor="middle" fill="#444444">February</text>
+<text x="286.17" y="360.6" font-size="12" text-anchor="middle" fill="#444444">March</text>
+<text x="383.84" y="360.6" font-size="12" text-anchor="middle" fill="#444444">April</text>
+<text x="481.5" y="360.6" font-size="12" text-anchor="middle" fill="#444444">May</text>
+<text x="579.17" y="360.6" font-size="12" text-anchor="middle" fill="#444444">June</text>
+<line x1="42.01" y1="205.95" x2="628" y2="205.95" stroke="#666666" stroke-width="1"/>
+<path d="M 90.84 93.92 L 188.51 247.96 L 286.17 131.26 L 383.84 308.64 L 481.5 149.93 L 579.17 65.91" fill="none" stroke="#004488" stroke-width="2"/>
+<path d="M 90.84 121.92 L 188.51 177.94 L 286.17 261.96 L 383.84 224.62 L 481.5 103.25 L 579.17 117.26" fill="none" stroke="#DDAA33" stroke-width="2"/>
+<path d="M 86.84 93.92 A 4 4 0 0 1 94.84 93.92 A 4 4 0 0 1 86.84 93.92 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 184.51 247.96 A 4 4 0 0 1 192.51 247.96 A 4 4 0 0 1 184.51 247.96 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 282.17 131.26 A 4 4 0 0 1 290.17 131.26 A 4 4 0 0 1 282.17 131.26 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 379.84 308.64 A 4 4 0 0 1 387.84 308.64 A 4 4 0 0 1 379.84 308.64 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 477.5 149.93 A 4 4 0 0 1 485.5 149.93 A 4 4 0 0 1 477.5 149.93 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 575.17 65.91 A 4 4 0 0 1 583.17 65.91 A 4 4 0 0 1 575.17 65.91 Z" fill="#004488" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 87.44 118.52 L 94.24 118.52 L 94.24 125.32 L 87.44 125.32 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 185.11 174.54 L 191.91 174.54 L 191.91 181.34 L 185.11 181.34 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 282.77 258.56 L 289.57 258.56 L 289.57 265.36 L 282.77 265.36 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 380.44 221.22 L 387.24 221.22 L 387.24 228.02 L 380.44 228.02 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 478.1 99.85 L 484.9 99.85 L 484.9 106.65 L 478.1 106.65 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"/>
+<path d="M 575.77 113.86 L 582.57 113.86 L 582.57 120.66 L 575.77 120.66 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"/>
+</svg>
