@@ -1,0 +1,392 @@
+"! <p class="shorttext synchronized">chart - charts as SVG</p>
+"! Charts computed in plain ABAP: the data is an internal table, the
+"! chart comes back as SVG.
+"!
+"!   DATA(lv_svg) = zabaputil_cl_util_chart=>svg(
+"!     data   = lt_revenue
+"!     config = VALUE #( type     = zabaputil_cl_util_chart=>type-bar
+"!                       category = `QUARTER`
+"!                       t_series = VALUE #( ( field = `ACME` label = `ACME GmbH` ) )
+"!                       title    = `Revenue per quarter` ) ).
+"!
+"! draw( ) draws the same chart on any implementation of
+"! zabaputil_if_util_chart_draw; read( ) is what the charts see of the table.
+CLASS zabaputil_cl_util_chart DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC.
+
+  PUBLIC SECTION.
+
+    "! The name of the package, for a caller that asks what is installed
+    CONSTANTS product TYPE string VALUE `abap-chart`.
+
+    TYPES:
+      "! How a number is written - on an axis, in a label, in the legend
+      BEGIN OF ty_s_format,
+        "! the number of decimals when fixed is set, 0 to 9
+        decimals TYPE i,
+        "! always the decimals above; else an axis takes those its step
+        "! needs, a value at most 2 without trailing zeros
+        fixed    TYPE abap_bool,
+        "! the decimal separator; empty: a dot
+        decimal  TYPE string,
+        "! the separator between thousands; empty: none
+        group    TYPE string,
+        "! before the number, after its sign: $
+        prefix   TYPE string,
+        "! after the number: ` EUR`, ` %`
+        suffix   TYPE string,
+      END OF ty_s_format.
+
+    CONSTANTS:
+      "! The chart types
+      BEGIN OF type,
+        "! bars; horizontal and stacked by the flags of the configuration
+        bar     TYPE string VALUE `BAR`,
+        "! a line per series
+        line    TYPE string VALUE `LINE`,
+        "! the first series as slices of a circle
+        pie     TYPE string VALUE `PIE`,
+        "! lines with the area below them filled (phase 4)
+        area    TYPE string VALUE `AREA`,
+        "! a pie with a hole (phase 4)
+        donut   TYPE string VALUE `DONUT`,
+        "! points by two values (phase 4)
+        scatter TYPE string VALUE `SCATTER`,
+      END OF type.
+
+    TYPES:
+      "! A series of the chart: a value component of the table
+      BEGIN OF ty_s_series,
+        "! the name of the component, as in the table; case does not matter
+        field TYPE string,
+        "! its name in the legend; empty: the name of the component
+        label TYPE string,
+        "! its colour, #RRGGBB; empty: from the palette
+        color TYPE string,
+      END OF ty_s_series.
+    TYPES ty_t_series TYPE STANDARD TABLE OF ty_s_series WITH EMPTY KEY.
+
+    TYPES:
+      "! What the chart is to show and how
+      BEGIN OF ty_s_config,
+        "! the chart type, one of the constants type
+        type        TYPE string,
+        "! the component that holds the category of a row; empty: the
+        "! categories are the row numbers
+        category    TYPE string,
+        "! the series, one per value component, at least one
+        t_series    TYPE ty_t_series,
+        "! the title above the chart, and the title of the SVG
+        title       TYPE string,
+        "! what the chart shows, in words, for screen readers; empty: a
+        "! description is written from the data
+        description TYPE string,
+        "! the title of the category axis - along the bottom, or on the
+        "! left for horizontal bars
+        x_title     TYPE string,
+        "! the title of the value axis - on the left, or along the bottom
+        "! for horizontal bars
+        y_title     TYPE string,
+        "! the width in pixels; 0: 640
+        width       TYPE i,
+        "! the height in pixels; 0: 400
+        height      TYPE i,
+        "! how numbers are written
+        format      TYPE ty_s_format,
+        "! the palette, #RRGGBB each; empty: the default palette
+        t_color     TYPE string_table,
+        "! no legend; by default a chart with more than one series, and a
+        "! pie, has one
+        no_legend   TYPE abap_bool,
+        "! bars from the left, categories one below the other
+        horizontal  TYPE abap_bool,
+        "! the series of a category on top of each other
+        stacked     TYPE abap_bool,
+      END OF ty_s_config.
+
+    TYPES ty_t_value TYPE STANDARD TABLE OF f WITH EMPTY KEY.
+
+    TYPES:
+      "! A series as read from the table
+      BEGIN OF ty_s_data_series,
+        label   TYPE string,
+        "! #RRGGBB
+        color   TYPE string,
+        "! a value per category
+        t_value TYPE ty_t_value,
+      END OF ty_s_data_series.
+    TYPES ty_t_data_series TYPE STANDARD TABLE OF ty_s_data_series WITH EMPTY KEY.
+
+    TYPES:
+      "! The table as a chart sees it
+      BEGIN OF ty_s_data,
+        "! a category per row, as text
+        t_category TYPE string_table,
+        "! the series, in the order of the configuration
+        t_series   TYPE ty_t_data_series,
+      END OF ty_s_data.
+
+    "! The default width of a chart in pixels
+    CONSTANTS default_width TYPE i VALUE 640.
+
+    "! The default height of a chart in pixels
+    CONSTANTS default_height TYPE i VALUE 400.
+
+    "! The chart as SVG - only what abap-pdf reads, so that it can be placed
+    "! in a PDF as it is
+    "! @parameter data   | any internal table with a structured row
+    "! @parameter config | what the chart shows and how
+    "! @parameter font   | the text metrics; not bound: those of Helvetica
+    "! @raising zabaputil_cx_util_chart_error | see read( ); a type not
+    "!                                          built
+    CLASS-METHODS svg
+      IMPORTING
+        data          TYPE ANY TABLE
+        config        TYPE ty_s_config
+        font          TYPE REF TO zabaputil_if_util_chart_font OPTIONAL
+      RETURNING
+        VALUE(result) TYPE string.
+
+    "! Draws the chart on a canvas: begin( ), the chart, end( )
+    "! @parameter data   | any internal table with a structured row
+    "! @parameter config | what the chart shows and how
+    "! @parameter canvas | where it is drawn
+    "! @parameter font   | the text metrics; not bound: those of Helvetica
+    "! @raising zabaputil_cx_util_chart_error | see read( ); a type not
+    "!                                          built
+    CLASS-METHODS draw
+      IMPORTING
+        data   TYPE ANY TABLE
+        config TYPE ty_s_config
+        canvas TYPE REF TO zabaputil_if_util_chart_draw
+        font   TYPE REF TO zabaputil_if_util_chart_font OPTIONAL.
+
+    "! What a chart shows, in words - the description of the SVG when the
+    "! configuration has none
+    "! @parameter data   | the data, read
+    "! @parameter config | the configuration
+    CLASS-METHODS describe
+      IMPORTING
+        data          TYPE ty_s_data
+        config        TYPE ty_s_config
+      RETURNING
+        VALUE(result) TYPE string.
+
+    "! Reads an internal table: a category per row, the values of each
+    "! series as numbers; the label and the colour of each series
+    "! @parameter data   | any internal table with a structured row
+    "! @parameter config | which component is the category and which are
+    "!                     the series
+    "! @raising zabaputil_cx_util_chart_error | no series, a component the
+    "!                                          row does not have, a value
+    "!                                          that is no number
+    CLASS-METHODS read
+      IMPORTING
+        data          TYPE ANY TABLE
+        config        TYPE ty_s_config
+      RETURNING
+        VALUE(result) TYPE ty_s_data.
+
+ENDCLASS.
+
+
+CLASS zabaputil_cl_util_chart IMPLEMENTATION.
+
+  METHOD svg.
+
+    DATA(lo_svg) = NEW zabaputil_cl_util_chart_svg( ).
+    draw( data   = data
+          config = config
+          canvas = lo_svg
+          font   = font ).
+    result = lo_svg->result( ).
+
+  ENDMETHOD.
+
+  METHOD draw.
+
+    DATA lo_font TYPE REF TO zabaputil_if_util_chart_font.
+
+    DATA(ls_config) = config.
+    ls_config-type = to_upper( ls_config-type ).
+    IF ls_config-width <= 0.
+      ls_config-width = default_width.
+    ENDIF.
+    IF ls_config-height <= 0.
+      ls_config-height = default_height.
+    ENDIF.
+    IF ls_config-type <> type-bar AND ls_config-type <> type-line AND ls_config-type <> type-pie.
+      RAISE EXCEPTION TYPE zabaputil_cx_util_chart_error
+        EXPORTING
+          val = |Chart: the type { config-type } is not built|.
+    ENDIF.
+    lo_font = font.
+    IF lo_font IS NOT BOUND.
+      lo_font = NEW zabaputil_cl_util_chart_text( ).
+    ENDIF.
+
+    DATA(ls_data) = read( data   = data
+                          config = ls_config ).
+
+    canvas->begin( width       = CONV f( ls_config-width )
+                   height      = CONV f( ls_config-height )
+                   title       = ls_config-title
+                   description = COND #( WHEN ls_config-description IS INITIAL
+                                         THEN describe( data   = ls_data
+                                                        config = ls_config )
+                                         ELSE ls_config-description ) ).
+
+    IF ls_data-t_category IS INITIAL.
+      " a chart without data says so
+      DATA(lo_layout) = zabaputil_cl_util_chart_layout=>create( width  = CONV f( ls_config-width )
+                                                                height = CONV f( ls_config-height )
+                                                                font   = lo_font
+                                                                title  = ls_config-title ).
+      lo_layout->draw( canvas ).
+      DATA(ls_area) = lo_layout->area( ).
+      canvas->text( x     = ls_area-x + ls_area-width / 2
+                    y     = ls_area-y + ls_area-height / 2
+                    val   = `No data`
+                    style = VALUE #( fill      = zabaputil_cl_util_chart_color=>ink-text
+                                     font_size = zabaputil_cl_util_chart_axis=>label_size
+                                     anchor    = zabaputil_if_util_chart_draw=>anchor-middle ) ).
+    ELSEIF ls_config-type = type-pie.
+      zabaputil_cl_util_chart_pie=>draw( data   = ls_data
+                                         config = ls_config
+                                         canvas = canvas
+                                         font   = lo_font ).
+    ELSEIF ls_config-type = type-line.
+      zabaputil_cl_util_chart_line=>draw( data   = ls_data
+                                          config = ls_config
+                                          canvas = canvas
+                                          font   = lo_font ).
+    ELSE.
+      zabaputil_cl_util_chart_bar=>draw( data   = ls_data
+                                         config = ls_config
+                                         canvas = canvas
+                                         font   = lo_font ).
+    ENDIF.
+
+    canvas->end( ).
+
+  ENDMETHOD.
+
+  METHOD describe.
+
+    DATA lv_min TYPE f.
+    DATA lv_max TYPE f.
+    DATA lv_any TYPE abap_bool.
+
+    result = SWITCH #( to_upper( config-type )
+                       WHEN type-bar THEN COND #( WHEN config-stacked = abap_true AND config-horizontal = abap_true
+                                                  THEN `Stacked horizontal bar chart`
+                                                  WHEN config-stacked = abap_true
+                                                  THEN `Stacked bar chart`
+                                                  WHEN config-horizontal = abap_true
+                                                  THEN `Horizontal bar chart`
+                                                  ELSE `Bar chart` )
+                       WHEN type-line THEN `Line chart`
+                       WHEN type-pie THEN `Pie chart`
+                       WHEN type-area THEN `Area chart`
+                       WHEN type-donut THEN `Donut chart`
+                       WHEN type-scatter THEN `Scatter chart`
+                       ELSE `Chart` ).
+    DATA(lv_count) = lines( data-t_category ).
+    IF lv_count = 0.
+      result = |{ result } without data.|.
+      RETURN.
+    ENDIF.
+
+    result = |{ result }: { lv_count } { COND #( WHEN lv_count = 1 THEN `category` ELSE `categories` ) }|.
+    IF lv_count = 1.
+      result = |{ result } ({ data-t_category[ 1 ] })|.
+    ELSE.
+      result = |{ result } from { data-t_category[ 1 ] } to { data-t_category[ lv_count ] }|.
+    ENDIF.
+    result = |{ result }, { lines( data-t_series ) } series (|
+          && concat_lines_of( table = VALUE string_table( FOR ls_series IN data-t_series ( ls_series-label ) )
+                              sep   = `, ` ) && `)`.
+
+    LOOP AT data-t_series INTO DATA(ls_values).
+      LOOP AT ls_values-t_value INTO DATA(lv_value).
+        IF lv_any = abap_false OR lv_value < lv_min.
+          lv_min = lv_value.
+        ENDIF.
+        IF lv_any = abap_false OR lv_value > lv_max.
+          lv_max = lv_value.
+        ENDIF.
+        lv_any = abap_true.
+      ENDLOOP.
+    ENDLOOP.
+    result = |{ result }, values from { zabaputil_cl_util_chart_format=>number( val    = lv_min
+                                                                                 format = config-format )
+             } to { zabaputil_cl_util_chart_format=>number( val    = lv_max
+                                                            format = config-format ) }.|.
+
+  ENDMETHOD.
+
+  METHOD read.
+
+    FIELD-SYMBOLS <row>      TYPE any.
+    FIELD-SYMBOLS <category> TYPE any.
+    FIELD-SYMBOLS <value>    TYPE any.
+
+    DATA lv_value TYPE f.
+
+    IF config-t_series IS INITIAL.
+      RAISE EXCEPTION TYPE zabaputil_cx_util_chart_error
+        EXPORTING
+          val = `Chart: no series - name at least one value component in t_series`.
+    ENDIF.
+
+    LOOP AT config-t_series INTO DATA(ls_series).
+      INSERT VALUE #( label = COND #( WHEN ls_series-label IS INITIAL THEN ls_series-field ELSE ls_series-label )
+                      color = to_upper( COND #( WHEN ls_series-color IS INITIAL
+                                                THEN zabaputil_cl_util_chart_color=>series( index   = sy-tabix
+                                                                                            palette = config-t_color )
+                                                ELSE ls_series-color ) ) ) INTO TABLE result-t_series.
+    ENDLOOP.
+
+    LOOP AT data ASSIGNING <row>.
+      DATA(lv_row) = sy-tabix.
+
+      IF config-category IS INITIAL.
+        INSERT |{ lv_row }| INTO TABLE result-t_category.
+      ELSE.
+        UNASSIGN <category>.
+        ASSIGN COMPONENT to_upper( config-category ) OF STRUCTURE <row> TO <category>.
+        IF <category> IS NOT ASSIGNED.
+          RAISE EXCEPTION TYPE zabaputil_cx_util_chart_error
+            EXPORTING
+              val = |Chart: the rows have no component { config-category } for the category|.
+        ENDIF.
+        INSERT |{ <category> }| INTO TABLE result-t_category.
+      ENDIF.
+
+      LOOP AT config-t_series INTO ls_series.
+        DATA(lv_series) = sy-tabix.
+        UNASSIGN <value>.
+        ASSIGN COMPONENT to_upper( ls_series-field ) OF STRUCTURE <row> TO <value>.
+        IF <value> IS NOT ASSIGNED.
+          RAISE EXCEPTION TYPE zabaputil_cx_util_chart_error
+            EXPORTING
+              val = |Chart: the rows have no component { ls_series-field } for a series|.
+        ENDIF.
+        TRY.
+            lv_value = <value>.
+          CATCH cx_sy_conversion_error INTO DATA(lx_conversion).
+            RAISE EXCEPTION TYPE zabaputil_cx_util_chart_error
+              EXPORTING
+                val      = |Chart: the value of { ls_series-field } in row { lv_row } is no number: { <value> }|
+                previous = lx_conversion.
+        ENDTRY.
+        ASSIGN result-t_series[ lv_series ] TO FIELD-SYMBOL(<series>).
+        INSERT lv_value INTO TABLE <series>-t_value.
+      ENDLOOP.
+    ENDLOOP.
+
+  ENDMETHOD.
+
+ENDCLASS.

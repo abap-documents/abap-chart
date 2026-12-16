@@ -1,0 +1,57 @@
+name: chart_render
+
+# Every sample chart written by the transpiled classes, checked as a file
+# and as a picture (.github/scripts/chart-render.mjs): parsed as XML, within
+# the SVG subset abap-pdf reads, rendered by @resvg/resvg-js (the exact
+# version of package.json) with Liberation Sans - no text cut off, no two
+# texts on each other. Every run also gives the checks four files broken on
+# purpose and fails unless all of them are rejected. The SVG and PNG files
+# and the report are the artifact chart-render: look at them when a chart
+# changes.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chart_render-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Liberation Sans 2.1.5 as the Debian/Ubuntu package fonts-liberation
+  # 1:2.1.5-3 has it: the glyphs the texts are measured on. Downloaded and
+  # checked by its sha256, not taken from the runner image, whose fonts may
+  # differ. To move the font, change version, URL and sha256 together and say
+  # so in the change.
+  FONTS_DEB_URL: 'http://archive.ubuntu.com/ubuntu/pool/main/f/fonts-liberation/fonts-liberation_2.1.5-3_all.deb'
+  FONTS_DEB_SHA256: '065c2ab1abc9108b17d401016dc594b79750904390f095845c93bb06e1153acc'
+
+jobs:
+  chart_render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: '22'
+    - name: The font, by its checksum
+      run: |
+        deb="$RUNNER_TEMP/fonts-liberation.deb"
+        curl -sSfL --retry 4 -o "$deb" "$FONTS_DEB_URL"
+        echo "$FONTS_DEB_SHA256  $deb" | sha256sum -c -
+        dpkg-deb -x "$deb" "$RUNNER_TEMP/fonts"
+        echo "FONT_DIR=$RUNNER_TEMP/fonts/usr/share/fonts/truetype/liberation" >> "$GITHUB_ENV"
+    - run: npm ci
+    - run: npm run auto_transpile
+    - name: Check and render every sample
+      run: node .github/scripts/chart-render.mjs "$RUNNER_TEMP/chart-render" --fonts "$FONT_DIR"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: always()
+      with:
+        name: chart-render
+        path: ${{ runner.temp }}/chart-render

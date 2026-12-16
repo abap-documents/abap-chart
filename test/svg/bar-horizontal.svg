@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica, Arial, sans-serif">
+<title>Units sold per product</title>
+<desc>Horizontal bar chart: 12 categories from Centrifugal pump CP-100 stainless to Service contract, one year, 1 series (Units), values from 45 to 710.</desc>
+<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>
+<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Units sold per product</text>
+<text x="410.7" y="382.22" font-size="12" font-weight="bold" text-anchor="middle" fill="#444444">Units</text>
+<text x="197.4" y="58.37" font-size="12" text-anchor="end" fill="#444444">Centrifugal pump CP-100 stainless</text>
+<text x="197.4" y="84.11" font-size="12" text-anchor="end" fill="#444444">Submersible pump SP-20</text>
+<text x="197.4" y="109.84" font-size="12" text-anchor="end" fill="#444444">Valve block VB-7 with sensor</text>
+<text x="197.4" y="135.57" font-size="12" text-anchor="end" fill="#444444">Pressure gauge PG-1</text>
+<text x="197.4" y="161.3" font-size="12" text-anchor="end" fill="#444444">Flow meter FM-300 digital</text>
+<text x="197.4" y="187.03" font-size="12" text-anchor="end" fill="#444444">Pipe fitting set, 24 parts</text>
+<text x="197.4" y="212.77" font-size="12" text-anchor="end" fill="#444444">Control unit CU-5 with display</text>
+<text x="197.4" y="238.5" font-size="12" text-anchor="end" fill="#444444">Seal kit SK-12</text>
+<text x="197.4" y="264.23" font-size="12" text-anchor="end" fill="#444444">Filter cartridge FC-80 fine</text>
+<text x="197.4" y="289.96" font-size="12" text-anchor="end" fill="#444444">Motor M-1.5 kW three-phase</text>
+<text x="197.4" y="315.69" font-size="12" text-anchor="end" fill="#444444">Mounting bracket MB-2</text>
+<text x="197.4" y="341.43" font-size="12" text-anchor="end" fill="#444444">Service contract, one year</text>
+<line x1="255.22" y1="41.2" x2="255.22" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="307.05" y1="41.2" x2="307.05" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="358.87" y1="41.2" x2="358.87" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="410.7" y1="41.2" x2="410.7" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="462.52" y1="41.2" x2="462.52" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="514.34" y1="41.2" x2="514.34" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="566.17" y1="41.2" x2="566.17" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="617.99" y1="41.2" x2="617.99" y2="349.98" stroke="#DDDDDD" stroke-width="1"/>
+<text x="203.4" y="364.6" font-size="12" text-anchor="middle" fill="#444444">0</text>
+<text x="255.22" y="364.6" font-size="12" text-anchor="middle" fill="#444444">100</text>
+<text x="307.05" y="364.6" font-size="12" text-anchor="middle" fill="#444444">200</text>
+<text x="358.87" y="364.6" font-size="12" text-anchor="middle" fill="#444444">300</text>
+<text x="410.7" y="364.6" font-size="12" text-anchor="middle" fill="#444444">400</text>
+<text x="462.52" y="364.6" font-size="12" text-anchor="middle" fill="#444444">500</text>
+<text x="514.34" y="364.6" font-size="12" text-anchor="middle" fill="#444444">600</text>
+<text x="566.17" y="364.6" font-size="12" text-anchor="middle" fill="#444444">700</text>
+<text x="617.99" y="364.6" font-size="12" text-anchor="middle" fill="#444444">800</text>
+<rect x="203.4" y="43.77" width="176.2" height="20.59" fill="#004488"/>
+<rect x="203.4" y="69.51" width="64.78" height="20.59" fill="#004488"/>
+<rect x="203.4" y="95.24" width="108.83" height="20.59" fill="#004488"/>
+<rect x="203.4" y="120.97" width="248.76" height="20.59" fill="#004488"/>
+<rect x="203.4" y="146.7" width="49.23" height="20.59" fill="#004488"/>
+<rect x="203.4" y="172.43" width="321.31" height="20.59" fill="#004488"/>
+<rect x="203.4" y="198.17" width="77.74" height="20.59" fill="#004488"/>
+<rect x="203.4" y="223.9" width="367.95" height="20.59" fill="#004488"/>
+<rect x="203.4" y="249.63" width="202.11" height="20.59" fill="#004488"/>
+<rect x="203.4" y="275.36" width="31.09" height="20.59" fill="#004488"/>
+<rect x="203.4" y="301.09" width="142.52" height="20.59" fill="#004488"/>
+<rect x="203.4" y="326.83" width="23.32" height="20.59" fill="#004488"/>
+<line x1="203.4" y1="41.2" x2="203.4" y2="349.98" stroke="#666666" stroke-width="1"/>
+</svg>

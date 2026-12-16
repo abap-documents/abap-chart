@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica, Arial, sans-serif">
+<title>Units sold per product</title>
+<desc>Bar chart: 12 categories from Centrifugal pump CP-100 stainless to Service contract, one year, 1 series (Units), values from 45 to 710.</desc>
+<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>
+<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Units sold per product</text>
+<text x="12" y="49.82" font-size="12" font-weight="bold" fill="#444444">Units</text>
+<text x="333.01" y="382.22" font-size="12" font-weight="bold" text-anchor="middle" fill="#444444">Product</text>
+<line x1="38.02" y1="268.17" x2="628" y2="268.17" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="38.02" y1="200.75" x2="628" y2="200.75" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="38.02" y1="133.33" x2="628" y2="133.33" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="38.02" y1="65.91" x2="628" y2="65.91" stroke="#DDDDDD" stroke-width="1"/>
+<text x="32.02" y="339.89" font-size="12" text-anchor="end" fill="#444444">0</text>
+<text x="32.02" y="272.47" font-size="12" text-anchor="end" fill="#444444">200</text>
+<text x="32.02" y="205.05" font-size="12" text-anchor="end" fill="#444444">400</text>
+<text x="32.02" y="137.64" font-size="12" text-anchor="end" fill="#444444">600</text>
+<text x="32.02" y="70.22" font-size="12" text-anchor="end" fill="#444444">800</text>
+<text x="62.6" y="350.2" font-size="12" text-anchor="middle" fill="#444444">Centri...</text>
+<text x="62.6" y="364.6" font-size="12" text-anchor="middle" fill="#444444">pump...</text>
+<text x="111.76" y="350.2" font-size="12" text-anchor="middle" fill="#444444">Subm...</text>
+<text x="111.76" y="364.6" font-size="12" text-anchor="middle" fill="#444444">pump...</text>
+<text x="160.93" y="350.2" font-size="12" text-anchor="middle" fill="#444444">Valve</text>
+<text x="160.93" y="364.6" font-size="12" text-anchor="middle" fill="#444444">block...</text>
+<text x="210.09" y="350.2" font-size="12" text-anchor="middle" fill="#444444">Press...</text>
+<text x="210.09" y="364.6" font-size="12" text-anchor="middle" fill="#444444">gaug...</text>
+<text x="259.26" y="350.2" font-size="12" text-anchor="middle" fill="#444444">Flow</text>
+<text x="259.26" y="364.6" font-size="12" text-anchor="middle" fill="#444444">meter...</text>
+<text x="308.43" y="350.2" font-size="12" text-anchor="middle" fill="#444444">Pipe</text>
+<text x="308.43" y="364.6" font-size="12" text-anchor="middle" fill="#444444">fitting...</text>
+<text x="357.59" y="350.2" font-size="12" text-anchor="middle" fill="#444444">Control</text>
+<text x="357.59" y="364.6" font-size="12" text-anchor="middle" fill="#444444">unit C...</text>
+<text x="406.76" y="350.2" font-size="12" text-anchor="middle" fill="#444444">Seal kit</text>
+<text x="406.76" y="364.6" font-size="12" text-anchor="middle" fill="#444444">SK-12</text>
+<text x="455.92" y="350.2" font-size="12" text-anchor="middle" fill="#444444">Filter</text>
+<text x="455.92" y="364.6" font-size="12" text-anchor="middle" fill="#444444">cartri...</text>
+<text x="505.09" y="350.2" font-size="12" text-anchor="middle" fill="#444444">Motor</text>
+<text x="505.09" y="364.6" font-size="12" text-anchor="middle" fill="#444444">M-1.5...</text>
+<text x="554.25" y="350.2" font-size="12" text-anchor="middle" fill="#444444">Moun...</text>
+<text x="554.25" y="364.6" font-size="12" text-anchor="middle" fill="#444444">brack...</text>
+<text x="603.42" y="350.2" font-size="12" text-anchor="middle" fill="#444444">Service</text>
+<text x="603.42" y="364.6" font-size="12" text-anchor="middle" fill="#444444">contr...</text>
+<rect x="42.93" y="220.97" width="39.33" height="114.61" fill="#004488"/>
+<rect x="92.1" y="293.45" width="39.33" height="42.14" fill="#004488"/>
+<rect x="141.26" y="264.79" width="39.33" height="70.79" fill="#004488"/>
+<rect x="190.43" y="173.78" width="39.33" height="161.81" fill="#004488"/>
+<rect x="239.59" y="303.56" width="39.33" height="32.02" fill="#004488"/>
+<rect x="288.76" y="126.59" width="39.33" height="209" fill="#004488"/>
+<rect x="337.92" y="285.02" width="39.33" height="50.56" fill="#004488"/>
+<rect x="387.09" y="96.25" width="39.33" height="239.34" fill="#004488"/>
+<rect x="436.26" y="204.12" width="39.33" height="131.47" fill="#004488"/>
+<rect x="485.42" y="315.36" width="39.33" height="20.23" fill="#004488"/>
+<rect x="534.59" y="242.88" width="39.33" height="92.7" fill="#004488"/>
+<rect x="583.75" y="320.41" width="39.33" height="15.17" fill="#004488"/>
+<line x1="38.02" y1="335.58" x2="628" y2="335.58" stroke="#666666" stroke-width="1"/>
+</svg>

@@ -1,0 +1,220 @@
+"! <p class="shorttext synchronized">chart - legend</p>
+"! The legend of a chart: an entry per series (per category of a pie),
+"! a swatch in its colour and its label, side by side and wrapped into
+"! rows by the width at hand, each row centred. A label too long for a
+"! row of its own is shortened with .... The entry of a line is a short
+"! line with the marker of its series.
+CLASS zabaputil_cl_util_chart_legend DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PRIVATE.
+
+  PUBLIC SECTION.
+
+    "! The font size of the labels
+    CONSTANTS label_size TYPE f VALUE 12.
+
+    "! The width and height of a swatch
+    CONSTANTS swatch TYPE f VALUE 10.
+
+    "! The room between a swatch and its label
+    CONSTANTS spacing TYPE f VALUE 6.
+
+    "! The room between two entries of a row
+    CONSTANTS gap TYPE f VALUE 18.
+
+    "! The width of the line of an entry with a marker
+    CONSTANTS line_swatch TYPE f VALUE 20.
+
+    TYPES:
+      "! An entry
+      BEGIN OF ty_s_entry,
+        label TYPE string,
+        "! #RRGGBB
+        color  TYPE string,
+        "! a line with the marker of this series (zabaputil_cl_util_chart_line);
+        "! 0 for a square
+        marker TYPE i,
+      END OF ty_s_entry.
+    TYPES ty_t_entry TYPE STANDARD TABLE OF ty_s_entry WITH EMPTY KEY.
+
+    TYPES:
+      "! An entry as it is placed
+      BEGIN OF ty_s_placed,
+        "! the entry, from 1
+        index TYPE i,
+        "! the row, from 1
+        row   TYPE i,
+        "! where the swatch starts, from the left of the row
+        x     TYPE f,
+        "! the label, shortened where needed
+        label TYPE string,
+        "! swatch, spacing and label
+        width TYPE f,
+      END OF ty_s_placed.
+    TYPES ty_t_placed TYPE STANDARD TABLE OF ty_s_placed WITH EMPTY KEY.
+
+    "! A legend
+    "! @parameter entries | the entries, in their order
+    "! @parameter font    | the text metrics
+    CLASS-METHODS create
+      IMPORTING
+        entries       TYPE ty_t_entry
+        font          TYPE REF TO zabaputil_if_util_chart_font
+      RETURNING
+        VALUE(result) TYPE REF TO zabaputil_cl_util_chart_legend.
+
+    "! Places the entries in rows of a width
+    METHODS fit
+      IMPORTING
+        width TYPE f.
+
+    "! The height the rows take; 0 without entries
+    METHODS height
+      RETURNING
+        VALUE(result) TYPE f.
+
+    "! The entries as fit( ) placed them
+    METHODS placed
+      RETURNING
+        VALUE(result) TYPE ty_t_placed.
+
+    "! Draws the legend into a box: the rows from its top, each centred
+    METHODS draw
+      IMPORTING
+        canvas TYPE REF TO zabaputil_if_util_chart_draw
+        box    TYPE zabaputil_if_util_chart_draw=>ty_s_box.
+
+  PROTECTED SECTION.
+
+  PRIVATE SECTION.
+
+    DATA mt_entry  TYPE ty_t_entry.
+    DATA mo_font   TYPE REF TO zabaputil_if_util_chart_font.
+    DATA mt_placed TYPE ty_t_placed.
+
+    "! The width of the swatch of an entry
+    CLASS-METHODS swatch_width
+      IMPORTING
+        entry         TYPE ty_s_entry
+      RETURNING
+        VALUE(result) TYPE f.
+
+    "! The width of a row: from the first swatch to the end of the last
+    "! label
+    METHODS row_width
+      IMPORTING
+        !row          TYPE i
+      RETURNING
+        VALUE(result) TYPE f.
+
+ENDCLASS.
+
+
+CLASS zabaputil_cl_util_chart_legend IMPLEMENTATION.
+
+  METHOD create.
+
+    result = NEW #( ).
+    result->mt_entry = entries.
+    result->mo_font = font.
+
+  ENDMETHOD.
+
+  METHOD fit.
+
+    DATA lv_x   TYPE f.
+    DATA lv_row TYPE i VALUE 1.
+
+    CLEAR mt_placed.
+    LOOP AT mt_entry INTO DATA(ls_entry).
+      DATA(ls_placed) = VALUE ty_s_placed( index = sy-tabix
+                                           label = zabaputil_cl_util_chart_text=>fit(
+                                                       font  = mo_font
+                                                       val   = ls_entry-label
+                                                       width = width - swatch_width( ls_entry ) - spacing
+                                                       size  = label_size ) ).
+      ls_placed-width = swatch_width( ls_entry ) + spacing + mo_font->width( val  = ls_placed-label
+                                                                             size = label_size ).
+      " a new row when the entry does not fit behind the last one
+      IF lv_x > 0 AND lv_x + gap + ls_placed-width > width.
+        lv_row = lv_row + 1.
+        lv_x = 0.
+      ENDIF.
+      IF lv_x > 0.
+        lv_x = lv_x + gap.
+      ENDIF.
+      ls_placed-row = lv_row.
+      ls_placed-x = lv_x.
+      lv_x = lv_x + ls_placed-width.
+      INSERT ls_placed INTO TABLE mt_placed.
+    ENDLOOP.
+
+  ENDMETHOD.
+
+  METHOD swatch_width.
+
+    result = COND #( WHEN entry-marker > 0 THEN line_swatch ELSE swatch ).
+
+  ENDMETHOD.
+
+  METHOD height.
+
+    IF mt_placed IS INITIAL.
+      RETURN.
+    ENDIF.
+    result = mt_placed[ lines( mt_placed ) ]-row * mo_font->height( label_size ).
+
+  ENDMETHOD.
+
+  METHOD placed.
+
+    result = mt_placed.
+
+  ENDMETHOD.
+
+  METHOD row_width.
+
+    LOOP AT mt_placed INTO DATA(ls_placed) WHERE row = row.
+      result = ls_placed-x + ls_placed-width.
+    ENDLOOP.
+
+  ENDMETHOD.
+
+  METHOD draw.
+
+    DATA(lv_line) = mo_font->height( label_size ).
+    DATA(ls_text) = VALUE zabaputil_if_util_chart_draw=>ty_s_style( fill      = zabaputil_cl_util_chart_color=>ink-text
+                                                                    font_size = label_size ).
+    LOOP AT mt_placed INTO DATA(ls_placed).
+      DATA(lv_left) = box-x + ( box-width - row_width( ls_placed-row ) ) / 2 + ls_placed-x.
+      DATA(lv_middle) = box-y + ( ls_placed-row - 1 ) * lv_line + lv_line / 2.
+      DATA(ls_entry) = mt_entry[ ls_placed-index ].
+      IF ls_entry-marker > 0.
+        canvas->line( x1    = lv_left
+                      y1    = lv_middle
+                      x2    = lv_left + line_swatch
+                      y2    = lv_middle
+                      style = VALUE #( stroke       = ls_entry-color
+                                       stroke_width = zabaputil_cl_util_chart_line=>line_width ) ).
+        canvas->path( segments = zabaputil_cl_util_chart_line=>marker( x      = lv_left + line_swatch / 2
+                                                                       y      = lv_middle
+                                                                       series = ls_entry-marker )
+                      style    = VALUE #( fill   = ls_entry-color
+                                          stroke = zabaputil_cl_util_chart_color=>ink-background ) ).
+      ELSE.
+        canvas->rect( x      = lv_left
+                      y      = lv_middle - swatch / 2
+                      width  = swatch
+                      height = swatch
+                      style  = VALUE #( fill = ls_entry-color ) ).
+      ENDIF.
+      canvas->text( x     = lv_left + swatch_width( ls_entry ) + spacing
+                    y     = lv_middle + label_size * zabaputil_cl_util_chart_text=>cap_height / 2
+                    val   = ls_placed-label
+                    style = ls_text ).
+    ENDLOOP.
+
+  ENDMETHOD.
+
+ENDCLASS.
