@@ -153,6 +153,12 @@ npm run downport              # rewrites src/ to 7.02 syntax - never commit the 
 `npm run downport` rewrites `src/` in place: run it on a copy, or restore `src/` with git
 afterwards.
 
+**The downport and conditions.** The downport computes an expression of a condition that
+needs a helper variable (`sqrt( CONV f( 10 ) )`) in a statement before the condition - for an
+`ELSEIF` that is the end of the branch before, so the value is not there when the `ELSEIF` is
+reached. Compute such a value before the `IF`. `test_unit (702)` runs the unit tests after
+the downport and catches it.
+
 CI on every pull request and push to `main`: the lints for Standard ABAP and ABAP Cloud
 (`ABAP_STANDARD`, `ABAP_CLOUD`), the rename check (`test_rename`), the transpiled unit tests
 twice (`test_unit`: as `main` ships and after the downport, linted at v702) and `sync`.

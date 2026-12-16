@@ -134,6 +134,9 @@ CLASS zabaputil_cl_util_chart_scale IMPLEMENTATION.
     DATA lv_mantissa TYPE i.
     DATA lv_first    TYPE i.
     DATA lv_last     TYPE i.
+    DATA lv_bound_10 TYPE f VALUE 50.
+    DATA lv_bound_5  TYPE f VALUE 10.
+    DATA lv_bound_2  TYPE f VALUE 2.
 
     result = NEW #( ).
 
@@ -159,12 +162,17 @@ CLASS zabaputil_cl_util_chart_scale IMPLEMENTATION.
                                           val2 = count ).
     lv_exponent = floor( log10( lv_raw ) + epsilon ).
     lv_error = lv_raw / power( lv_exponent ).
-    IF lv_error >= sqrt( CONV f( 50 ) ).
+    " no expression in an ELSEIF: the downport would compute it in the
+    " branch before
+    lv_bound_10 = sqrt( lv_bound_10 ).
+    lv_bound_5 = sqrt( lv_bound_5 ).
+    lv_bound_2 = sqrt( lv_bound_2 ).
+    IF lv_error >= lv_bound_10.
       lv_mantissa = 1.
       lv_exponent = lv_exponent + 1.
-    ELSEIF lv_error >= sqrt( CONV f( 10 ) ).
+    ELSEIF lv_error >= lv_bound_5.
       lv_mantissa = 5.
-    ELSEIF lv_error >= sqrt( CONV f( 2 ) ).
+    ELSEIF lv_error >= lv_bound_2.
       lv_mantissa = 2.
     ELSE.
       lv_mantissa = 1.
