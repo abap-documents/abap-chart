@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica, Arial, sans-serif">
+<title>Revenue per quarter</title>
+<desc>Bar chart without data.</desc>
+<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>
+<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Revenue per quarter</text>
+<text x="320" y="214.6" font-size="12" text-anchor="middle" fill="#444444">No data</text>
+</svg>

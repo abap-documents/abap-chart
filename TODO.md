@@ -182,7 +182,7 @@ with these.
 
 ## 2 - The first charts
 
-- [ ] **2.1 Bar chart, vertical and grouped.** `zabaputil_cl_util_chart=>svg( data config font )`
+- [x] **2.1 Bar chart, vertical and grouped.** `zabaputil_cl_util_chart=>svg( data config font )`
   returns the SVG, `draw( data config canvas font )` draws on any implementation of the drawing
   interface; the facade dispatches by type and raises for a type not built yet.
   `zabaputil_cl_util_chart_bar` draws a band per category and a bar per series in it, from the

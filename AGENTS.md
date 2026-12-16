@@ -146,9 +146,21 @@ npm run lint:cloud            # ABAP Cloud
 npm run rename                # the prefix swap: zabaputil_<type>_util_ -> znamespace_<type>_, 0 issues
 npm run auto_transpile        # ABAP -> JS
 npm run unit                  # the unit tests in Node.js
-npm test                      # all of the above
+npm test                      # all of the above, and the expected files in sync
+npm run samples               # after auto_transpile: the SVG of every sample into test/svg/
+npm run expected              # test/svg/*.svg into the test class of zabaputil_cl_util_chart
 npm run downport              # rewrites src/ to 7.02 syntax - never commit the result
 ```
+
+**Samples and expected files.** The sample charts are in `ltcl_samples` of the test class of
+`zabaputil_cl_util_chart`: `names( )` lists them, `svg( name )` draws one - one place for the
+unit tests and the scripts. A new sample is added there, and nowhere else. The unit test
+compares the SVG of every sample with `test/svg/<name>.svg`. An ABAP unit test cannot read
+them (abapGit installs `src/` only), so `npm run expected` writes them into
+`ltcl_samples=>expected( )`, between `" BEGIN GENERATED` and `" END GENERATED`; `npm test`
+fails when the two differ. A change of the classes that changes a chart: `npm run
+auto_transpile && npm run samples` writes the files anew - look at the pictures (see "The
+render check"), read the diff, then `npm run expected`.
 
 `npm run downport` rewrites `src/` in place: run it on a copy, or restore `src/` with git
 afterwards.
@@ -260,5 +272,15 @@ Choices TODO.md left open, and what was taken.
   room of one changes the length of the other - and once more to the final plot. A plot never
   gets a width or height below 1; in a very small picture labels may then crowd, but nothing
   leaves the picture. The background is a white rectangle over the whole picture.
+- **Bar chart and facade (2.1)**: `svg( )` draws on a new `zabaputil_cl_util_chart_svg`,
+  `draw( )` does the work on any canvas: the defaults (640 x 400, the type in upper case, the
+  text widths of Helvetica), `read( )`, `begin( )` with the description, the chart, `end( )`.
+  A type that is not built raises before anything is drawn. A table without rows gives the
+  background, the title and `No data` in the middle. The value axis of bars always includes
+  zero. A bar of zero is not drawn; bars of a group stand a pixel apart when they are wider
+  than 4. The legend is shown for more than one series unless `no_legend` is set. The
+  description, when the caller gives none: the type, the number of categories with the first
+  and the last, the series by label, the smallest and the largest value in the caller's
+  format.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).
