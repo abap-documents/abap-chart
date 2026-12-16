@@ -195,7 +195,7 @@ with these.
   run expected` writes the files into the test class, and `npm test` fails when the two differ.
   The samples are in one place - a local test class of the facade - for the unit tests and the
   scripts.
-- [ ] **2.2 Stacked bars.** Positive values stacked up from zero, negative values down from
+- [x] **2.2 Stacked bars.** Positive values stacked up from zero, negative values down from
   zero, per category.
   *Done when:* expected files for a stack of three series, and one with negative values.
 - [ ] **2.3 Horizontal bars.** Categories on the left, values along the bottom - grouped and

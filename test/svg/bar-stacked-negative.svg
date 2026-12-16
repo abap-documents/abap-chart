@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica, Arial, sans-serif">
+<title>Profit per month, both companies</title>
+<desc>Stacked bar chart: 6 categories from January to June, 2 series (ACME GmbH, Example AG), values from -110 to 150.</desc>
+<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>
+<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Profit per month, both companies</text>
+<rect x="224.99" y="375.8" width="10" height="10" fill="#004488"/>
+<text x="240.99" y="385.11" font-size="12" fill="#444444">ACME GmbH</text>
+<rect x="331.66" y="375.8" width="10" height="10" fill="#DDAA33"/>
+<text x="347.66" y="385.11" font-size="12" fill="#444444">Example AG</text>
+<text x="12" y="49.82" font-size="12" font-weight="bold" fill="#444444">EUR thousand</text>
+<line x1="42.01" y1="345.98" x2="628" y2="345.98" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="42.01" y1="289.97" x2="628" y2="289.97" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="42.01" y1="177.94" x2="628" y2="177.94" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="42.01" y1="121.92" x2="628" y2="121.92" stroke="#DDDDDD" stroke-width="1"/>
+<line x1="42.01" y1="65.91" x2="628" y2="65.91" stroke="#DDDDDD" stroke-width="1"/>
+<text x="36.01" y="350.29" font-size="12" text-anchor="end" fill="#444444">-200</text>
+<text x="36.01" y="294.28" font-size="12" text-anchor="end" fill="#444444">-100</text>
+<text x="36.01" y="238.26" font-size="12" text-anchor="end" fill="#444444">0</text>
+<text x="36.01" y="182.25" font-size="12" text-anchor="end" fill="#444444">100</text>
+<text x="36.01" y="126.23" font-size="12" text-anchor="end" fill="#444444">200</text>
+<text x="36.01" y="70.22" font-size="12" text-anchor="end" fill="#444444">300</text>
+<text x="90.84" y="360.6" font-size="12" text-anchor="middle" fill="#444444">January</text>
+<text x="188.51" y="360.6" font-size="12" text-anchor="middle" fill="#444444">February</text>
+<text x="286.17" y="360.6" font-size="12" text-anchor="middle" fill="#444444">March</text>
+<text x="383.84" y="360.6" font-size="12" text-anchor="middle" fill="#444444">April</text>
+<text x="481.5" y="360.6" font-size="12" text-anchor="middle" fill="#444444">May</text>
+<text x="579.17" y="360.6" font-size="12" text-anchor="middle" fill="#444444">June</text>
+<rect x="51.78" y="166.74" width="78.13" height="67.22" fill="#004488"/>
+<rect x="51.78" y="116.32" width="78.13" height="50.41" fill="#DDAA33"/>
+<rect x="149.44" y="233.95" width="78.13" height="25.21" fill="#004488"/>
+<rect x="149.44" y="217.15" width="78.13" height="16.8" fill="#DDAA33"/>
+<rect x="247.11" y="189.14" width="78.13" height="44.81" fill="#004488"/>
+<rect x="247.11" y="233.95" width="78.13" height="33.61" fill="#DDAA33"/>
+<rect x="344.77" y="233.95" width="78.13" height="61.62" fill="#004488"/>
+<rect x="344.77" y="295.57" width="78.13" height="11.2" fill="#DDAA33"/>
+<rect x="442.44" y="200.34" width="78.13" height="33.61" fill="#004488"/>
+<rect x="442.44" y="138.73" width="78.13" height="61.62" fill="#DDAA33"/>
+<rect x="540.1" y="149.93" width="78.13" height="84.02" fill="#004488"/>
+<rect x="540.1" y="96.72" width="78.13" height="53.21" fill="#DDAA33"/>
+<line x1="42.01" y1="233.95" x2="628" y2="233.95" stroke="#666666" stroke-width="1"/>
+</svg>

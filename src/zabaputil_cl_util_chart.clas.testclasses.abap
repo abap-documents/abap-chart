@@ -83,7 +83,9 @@ CLASS ltcl_samples IMPLEMENTATION.
                       ( `bar-three-series` )
                       ( `bar-negative` )
                       ( `bar-long-labels` )
-                      ( `bar-empty` ) ).
+                      ( `bar-empty` )
+                      ( `bar-stacked` )
+                      ( `bar-stacked-negative` ) ).
 
   ENDMETHOD.
 
@@ -173,6 +175,25 @@ CLASS ltcl_samples IMPLEMENTATION.
                                                                  title    = `Units sold per product`
                                                                  x_title  = `Product`
                                                                  y_title  = `Units` ) ).
+      WHEN `bar-stacked`.
+        result = zabaputil_cl_util_chart=>svg( data   = revenue( )
+                                               config = VALUE #( type     = zabaputil_cl_util_chart=>type-bar
+                                                                 stacked  = abap_true
+                                                                 category = `QUARTER`
+                                                                 t_series = companies( )
+                                                                 title    = `Revenue per quarter, all companies`
+                                                                 y_title  = `EUR`
+                                                                 format   = ls_euro ) ).
+      WHEN `bar-stacked-negative`.
+        result = zabaputil_cl_util_chart=>svg(
+                     data   = profit( )
+                     config = VALUE #( type     = zabaputil_cl_util_chart=>type-bar
+                                       stacked  = abap_true
+                                       category = `MONTH`
+                                       t_series = VALUE #( ( field = `ACME` label = `ACME GmbH` )
+                                                           ( field = `EXAMPLE` label = `Example AG` ) )
+                                       title    = `Profit per month, both companies`
+                                       y_title  = `EUR thousand` ) ).
       WHEN `bar-empty`.
         result = zabaputil_cl_util_chart=>svg( data   = lt_revenue
                                                config = VALUE #( type     = zabaputil_cl_util_chart=>type-bar
@@ -336,6 +357,94 @@ CLASS ltcl_samples IMPLEMENTATION.
         result = result && `<rect x="352.51" y="148.67" width="116" height="221.72" fill="#004488"/>` && |\n|.
         result = result && `<rect x="497.51" y="95.51" width="116" height="274.87" fill="#004488"/>` && |\n|.
         result = result && `<line x1="48.02" y1="370.38" x2="628" y2="370.38" stroke="#666666" stroke-width="1"/>` && |\n|.
+        result = result && `</svg>` && |\n|.
+      WHEN `bar-stacked-negative`.
+        result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.
+        result = result && `, Arial, sans-serif">` && |\n|.
+        result = result && `<title>Profit per month, both companies</title>` && |\n|.
+        result = result && `<desc>Stacked bar chart: 6 categories from January to June, 2 series (ACME GmbH, Example AG), values from -110 to 150.</`.
+        result = result && `desc>` && |\n|.
+        result = result && `<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>` && |\n|.
+        result = result && `<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Profit per month, both com`.
+        result = result && `panies</text>` && |\n|.
+        result = result && `<rect x="224.99" y="375.8" width="10" height="10" fill="#004488"/>` && |\n|.
+        result = result && `<text x="240.99" y="385.11" font-size="12" fill="#444444">ACME GmbH</text>` && |\n|.
+        result = result && `<rect x="331.66" y="375.8" width="10" height="10" fill="#DDAA33"/>` && |\n|.
+        result = result && `<text x="347.66" y="385.11" font-size="12" fill="#444444">Example AG</text>` && |\n|.
+        result = result && `<text x="12" y="49.82" font-size="12" font-weight="bold" fill="#444444">EUR thousand</text>` && |\n|.
+        result = result && `<line x1="42.01" y1="345.98" x2="628" y2="345.98" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="42.01" y1="289.97" x2="628" y2="289.97" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="42.01" y1="177.94" x2="628" y2="177.94" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="42.01" y1="121.92" x2="628" y2="121.92" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="42.01" y1="65.91" x2="628" y2="65.91" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<text x="36.01" y="350.29" font-size="12" text-anchor="end" fill="#444444">-200</text>` && |\n|.
+        result = result && `<text x="36.01" y="294.28" font-size="12" text-anchor="end" fill="#444444">-100</text>` && |\n|.
+        result = result && `<text x="36.01" y="238.26" font-size="12" text-anchor="end" fill="#444444">0</text>` && |\n|.
+        result = result && `<text x="36.01" y="182.25" font-size="12" text-anchor="end" fill="#444444">100</text>` && |\n|.
+        result = result && `<text x="36.01" y="126.23" font-size="12" text-anchor="end" fill="#444444">200</text>` && |\n|.
+        result = result && `<text x="36.01" y="70.22" font-size="12" text-anchor="end" fill="#444444">300</text>` && |\n|.
+        result = result && `<text x="90.84" y="360.6" font-size="12" text-anchor="middle" fill="#444444">January</text>` && |\n|.
+        result = result && `<text x="188.51" y="360.6" font-size="12" text-anchor="middle" fill="#444444">February</text>` && |\n|.
+        result = result && `<text x="286.17" y="360.6" font-size="12" text-anchor="middle" fill="#444444">March</text>` && |\n|.
+        result = result && `<text x="383.84" y="360.6" font-size="12" text-anchor="middle" fill="#444444">April</text>` && |\n|.
+        result = result && `<text x="481.5" y="360.6" font-size="12" text-anchor="middle" fill="#444444">May</text>` && |\n|.
+        result = result && `<text x="579.17" y="360.6" font-size="12" text-anchor="middle" fill="#444444">June</text>` && |\n|.
+        result = result && `<rect x="51.78" y="166.74" width="78.13" height="67.22" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="51.78" y="116.32" width="78.13" height="50.41" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="149.44" y="233.95" width="78.13" height="25.21" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="149.44" y="217.15" width="78.13" height="16.8" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="247.11" y="189.14" width="78.13" height="44.81" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="247.11" y="233.95" width="78.13" height="33.61" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="344.77" y="233.95" width="78.13" height="61.62" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="344.77" y="295.57" width="78.13" height="11.2" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="442.44" y="200.34" width="78.13" height="33.61" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="442.44" y="138.73" width="78.13" height="61.62" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="540.1" y="149.93" width="78.13" height="84.02" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="540.1" y="96.72" width="78.13" height="53.21" fill="#DDAA33"/>` && |\n|.
+        result = result && `<line x1="42.01" y1="233.95" x2="628" y2="233.95" stroke="#666666" stroke-width="1"/>` && |\n|.
+        result = result && `</svg>` && |\n|.
+      WHEN `bar-stacked`.
+        result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.
+        result = result && `, Arial, sans-serif">` && |\n|.
+        result = result && `<title>Revenue per quarter, all companies</title>` && |\n|.
+        result = result && `<desc>Stacked bar chart: 4 categories from Q1 to Q4, 3 series (ACME GmbH, Example AG, Sample Corp.), values from 640 to `.
+        result = result && `1.625.</desc>` && |\n|.
+        result = result && `<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>` && |\n|.
+        result = result && `<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Revenue per quarter, all c`.
+        result = result && `ompanies</text>` && |\n|.
+        result = result && `<rect x="171.31" y="375.8" width="10" height="10" fill="#004488"/>` && |\n|.
+        result = result && `<text x="187.31" y="385.11" font-size="12" fill="#444444">ACME GmbH</text>` && |\n|.
+        result = result && `<rect x="277.98" y="375.8" width="10" height="10" fill="#DDAA33"/>` && |\n|.
+        result = result && `<text x="293.98" y="385.11" font-size="12" fill="#444444">Example AG</text>` && |\n|.
+        result = result && `<rect x="379.34" y="375.8" width="10" height="10" fill="#BB5566"/>` && |\n|.
+        result = result && `<text x="395.34" y="385.11" font-size="12" fill="#444444">Sample Corp.</text>` && |\n|.
+        result = result && `<text x="12" y="49.82" font-size="12" font-weight="bold" fill="#444444">EUR</text>` && |\n|.
+        result = result && `<line x1="48.02" y1="275.97" x2="628" y2="275.97" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="48.02" y1="205.95" x2="628" y2="205.95" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="48.02" y1="135.93" x2="628" y2="135.93" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="48.02" y1="65.91" x2="628" y2="65.91" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<text x="42.02" y="350.29" font-size="12" text-anchor="end" fill="#444444">0</text>` && |\n|.
+        result = result && `<text x="42.02" y="280.27" font-size="12" text-anchor="end" fill="#444444">1.000</text>` && |\n|.
+        result = result && `<text x="42.02" y="210.25" font-size="12" text-anchor="end" fill="#444444">2.000</text>` && |\n|.
+        result = result && `<text x="42.02" y="140.24" font-size="12" text-anchor="end" fill="#444444">3.000</text>` && |\n|.
+        result = result && `<text x="42.02" y="70.22" font-size="12" text-anchor="end" fill="#444444">4.000</text>` && |\n|.
+        result = result && `<text x="120.52" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Q1</text>` && |\n|.
+        result = result && `<text x="265.52" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Q2</text>` && |\n|.
+        result = result && `<text x="410.51" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Q3</text>` && |\n|.
+        result = result && `<text x="555.5" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Q4</text>` && |\n|.
+        result = result && `<rect x="62.52" y="261.93" width="116" height="84.06" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="62.52" y="193.31" width="116" height="68.62" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="62.52" y="148.5" width="116" height="44.81" fill="#BB5566"/>` && |\n|.
+        result = result && `<rect x="207.52" y="245.86" width="116" height="100.13" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="207.52" y="168.47" width="116" height="77.39" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="207.52" y="118.02" width="116" height="50.45" fill="#BB5566"/>` && |\n|.
+        result = result && `<rect x="352.51" y="254.21" width="116" height="91.78" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="352.51" y="167.38" width="116" height="86.82" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="352.51" y="119.07" width="116" height="48.31" fill="#BB5566"/>` && |\n|.
+        result = result && `<rect x="497.51" y="232.2" width="116" height="113.78" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="497.51" y="134.84" width="116" height="97.36" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="497.51" y="78.11" width="116" height="56.73" fill="#BB5566"/>` && |\n|.
+        result = result && `<line x1="48.02" y1="345.98" x2="628" y2="345.98" stroke="#666666" stroke-width="1"/>` && |\n|.
         result = result && `</svg>` && |\n|.
       WHEN `bar-three-series`.
         result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.
