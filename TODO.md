@@ -242,7 +242,7 @@ with these.
 - [x] **4.3 `zabaputil_cl_util_chart_point`.** A scatter chart: the category component is a
   number too (x), each series a set of points (y); two value axes; markers by series as in 2.4.
   *Done when:* expected files for one and three series, negative values on both axes.
-- [ ] **4.4** The samples of phase 4 are in the check of 3.2 and looked at as in 3.3.
+- [x] **4.4** The samples of phase 4 are in the check of 3.2 and looked at as in 3.3.
 
 ## 5 - Combined charts
 
