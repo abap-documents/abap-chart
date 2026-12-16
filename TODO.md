@@ -165,7 +165,7 @@ with these.
   wrapped into rows by the width at hand, below the plot; a label too long for a row is
   shortened. `height( )` says the room it takes, `draw( )` draws it.
   *Done when:* tests check one row, two rows, and a single entry wider than the chart.
-- [ ] **1.9 `zabaputil_cl_util_chart_layout`.** The chart as boxes: a white background, the
+- [x] **1.9 `zabaputil_cl_util_chart_layout`.** The chart as boxes: a white background, the
   title on top (bold, shortened to the width), the legend below, the axes and their titles; the
   plot is what is left. Axis titles stand horizontally: the title of the value axis above it,
   that of the category axis below its labels.

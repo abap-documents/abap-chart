@@ -251,5 +251,14 @@ Choices TODO.md left open, and what was taken.
   constants (`ink`): background white, title `#222222`, text `#444444`, axis and zero line
   `#666666`, grid `#DDDDDD`. A caller's palette replaces the default as a whole; it is used
   as given, in its order, and repeated.
+- **Layout (1.9)**: a margin of 12 all round; the title bold in 16 pixels, centred, a line
+  and a gap of 10 below it; the legend at the bottom with a gap of 10 above; the title of the
+  left axis bold in 12 at the left margin above the plot, that of the bottom axis centred
+  under the plot below the labels - both shortened to the width. The plot leaves room for the
+  labels of both axes and for what they reach beyond its ends (the top label of a value axis,
+  the last label of a bottom value axis). The axes are fitted three times to the plot - the
+  room of one changes the length of the other - and once more to the final plot. A plot never
+  gets a width or height below 1; in a very small picture labels may then crowd, but nothing
+  leaves the picture. The background is a white rectangle over the whole picture.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).
