@@ -154,7 +154,7 @@ with these.
   *Done when:* tests check the cycle, a caller's palette, the text colour on dark and light
   fills, and the greyscale values of the first three default colours are 50 or more apart; the
   source of the colours is named in `AGENTS.md`.
-- [ ] **1.7 `zabaputil_cl_util_chart_axis`.** A value axis (left or bottom) and a category axis
+- [x] **1.7 `zabaputil_cl_util_chart_axis`.** A value axis (left or bottom) and a category axis
   (bottom or left): the room its labels need, the ticks, the labels, the grid lines, the zero
   line. Labels never overlap: a value axis takes fewer ticks until its labels fit; a category
   axis wraps a label at blanks into two lines, shortens it with `...`, and when even that does

@@ -46,6 +46,17 @@ INTERFACE zabaputil_if_util_chart_draw
     END OF ty_s_segment.
   TYPES ty_t_segment TYPE STANDARD TABLE OF ty_s_segment WITH EMPTY KEY.
 
+  TYPES:
+    "! A rectangle of the picture: the plot, the room of a legend
+    BEGIN OF ty_s_box,
+      "! the left edge
+      x      TYPE f,
+      "! the top edge
+      y      TYPE f,
+      width  TYPE f,
+      height TYPE f,
+    END OF ty_s_box.
+
   CONSTANTS:
     "! The commands of a path segment
     BEGIN OF command,
