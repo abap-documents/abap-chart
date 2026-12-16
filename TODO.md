@@ -98,7 +98,7 @@ with these.
   *Done when:* the script reproduces the copies, and the sync check fails for a change made
   only here.
 - [x] **0.4 `LICENSES-THIRD-PARTY.txt`.** The notice and licence of technical-api for the copies.
-- [ ] **0.5 `AGENTS.md` and `CLAUDE.md`.** `AGENTS.md` is the single source of truth: what the
+- [x] **0.5 `AGENTS.md` and `CLAUDE.md`.** `AGENTS.md` is the single source of truth: what the
   repository is, the classes, the rules above, the SVG subset abap-pdf reads, build and
   checks, the decisions taken. `CLAUDE.md` only points to it.
   *Done when:* the SVG subset in `AGENTS.md` names, for every element and attribute, where
