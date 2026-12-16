@@ -220,7 +220,7 @@ with these.
   version in `package.json`) with a metric-compatible sans-serif font; every text inside the
   picture and no two texts overlapping, measured by that renderer.
   *Done when:* the script runs with `npm run render` and fails for a file broken on purpose.
-- [ ] **3.2 Workflow `chart_render.yaml`** runs the script on every pull request and push to
+- [x] **3.2 Workflow `chart_render.yaml`** runs the script on every pull request and push to
   `main` and uploads the SVG and PNG files as the artifact `chart-render`. Every run also gives
   the checks files broken on purpose (not well-formed, outside the subset, a text cut off, two
   texts on each other) and fails unless all of them are rejected.
