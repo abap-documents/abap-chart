@@ -283,7 +283,7 @@ with these.
 
 ## 8 - Together with abap-pdf
 
-- [ ] **8.1 Every sample in a PDF.** A script outside `src/` checks out abap-pdf at a pinned
+- [x] **8.1 Every sample in a PDF.** A script outside `src/` checks out abap-pdf at a pinned
   commit, places the SVG of every sample on a page with `zabaputil_cl_util_pdf_svg`, and fails
   when `skipped( )` names anything. The PDF is rendered to PNG and uploaded beside the pictures
   of 3.2.

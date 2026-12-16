@@ -177,6 +177,14 @@ other) and fails unless each is rejected for its reason. The fonts are those of 
 package `fonts-liberation` (`/usr/share/fonts/truetype/liberation`, or `--fonts <dir>`).
 A green check is no proof of a good picture: look at the pictures when a chart changes.
 
+**The PDF check.** `node .github/scripts/chart-pdf.mjs <abap-pdf checkout> <folder>` places
+every `<name>.svg` of the folder (what `npm run render` wrote) on an A4 page of its own with
+`zabaputil_cl_util_pdf_svg` of abap-pdf and writes `<name>.pdf` and `report-pdf.txt`. A chart
+fails when abap-pdf raises or `skipped( )` names anything - abap-pdf would leave a part of the
+picture out. Every run first gives it an SVG with a gradient, broken on purpose, and fails
+unless `skipped( )` names it. The abap-pdf checkout needs `npm ci && npm run auto_transpile`
+first; it is no dependency - nothing under `src/` names it.
+
 `npm run downport` rewrites `src/` in place: run it on a copy, or restore `src/` with git
 afterwards.
 
@@ -197,7 +205,11 @@ downloads the package `fonts-liberation` 1:2.1.5-3 from the Ubuntu archive, chec
 sha256 and unpacks the fonts from it (not those of the runner image), transpiles, runs
 `chart-render.mjs` and uploads the SVG and PNG files and `report.txt` as the artifact
 `chart-render`, also when the check fails. To move the font, change version, URL and sha256
-in the `env` of the workflow together and say so in the change. Locally the fonts of the
+in the `env` of the workflow together and say so in the change. After the render check the
+workflow checks out abap-pdf at `ABAP_PDF_COMMIT`, transpiles it, runs `chart-pdf.mjs` on the
+files of the render check and turns each PDF page into `<name>-pdf.png` with poppler's
+`pdftoppm` (the runner's, installed if missing - only the pictures depend on it, not the
+check). Locally the fonts of the
 same package version, installed, give the same glyphs.
 
 What runs without an SAP system proves that the code parses, lints and runs under the
@@ -347,5 +359,12 @@ Choices TODO.md left open, and what was taken.
   on the edge of the plot. The line at zero (or the nearest end of a domain) is drawn on both
   axes. The legend shows the marker alone (`points` of the legend entry). The description
   counts points per series instead of naming a first and a last category.
+- **Every sample in a PDF (8.1)**: a step of `chart_render`, not a workflow of its own, so
+  the PDFs and their pictures land in the same artifact as the pictures of the render check.
+  abap-pdf is pinned to the commit the SVG subset was checked against
+  (`41e59886654559e1f7131d20531a8b9b1a75b2fb`). A page is A4 landscape, the chart 770 pt wide
+  at 36 pt from the top left. The case "broken on purpose" is a gradient - an element that
+  `skipped( )` names; an element abap-pdf does not know at all it ignores without a word, so
+  the subset check of the render check stays the first guard.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).
