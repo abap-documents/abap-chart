@@ -171,7 +171,7 @@ with these.
   that of the category axis below its labels.
   *Done when:* tests check the plot box with and without title, legend and axis titles, and that
   nothing is placed outside the chart for a chart of 200 x 120 pixels.
-- [ ] **1.10 The data.** `ty_s_config` in the facade: chart type, category component, series
+- [x] **1.10 The data.** `ty_s_config` in the facade: chart type, category component, series
   (component, label, colour), title, description, axis titles, width and height (default 640 x
   400), number format, palette, legend on or off, the flags `horizontal` and `stacked`.
   `zabaputil_cl_util_chart=>read( data config )` reads any internal table into `ty_s_data`: the

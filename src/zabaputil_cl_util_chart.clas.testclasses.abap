@@ -85,8 +85,26 @@ CLASS ltcl_chart DEFINITION FINAL
   FOR TESTING RISK LEVEL HARMLESS DURATION SHORT.
 
   PRIVATE SECTION.
+    TYPES:
+      BEGIN OF ty_s_revenue,
+        quarter TYPE string,
+        acme    TYPE p LENGTH 15 DECIMALS 2,
+        example TYPE i,
+        other   TYPE f,
+        text    TYPE c LENGTH 10,
+      END OF ty_s_revenue.
+    TYPES ty_t_revenue TYPE STANDARD TABLE OF ty_s_revenue WITH EMPTY KEY.
+
     METHODS product FOR TESTING.
     METHODS canvas_records FOR TESTING.
+    METHODS read FOR TESTING.
+    METHODS read_label_and_color FOR TESTING.
+    METHODS read_row_numbers FOR TESTING.
+    METHODS read_empty FOR TESTING.
+    METHODS read_hashed FOR TESTING.
+    METHODS read_no_series FOR TESTING.
+    METHODS read_unknown_component FOR TESTING.
+    METHODS read_no_number FOR TESTING.
 
 ENDCLASS.
 
@@ -97,6 +115,138 @@ CLASS ltcl_chart IMPLEMENTATION.
 
     cl_abap_unit_assert=>assert_equals( exp = `abap-chart`
                                         act = zabaputil_cl_util_chart=>product ).
+
+  ENDMETHOD.
+
+  METHOD read.
+
+    DATA(lt_revenue) = VALUE ty_t_revenue( ( quarter = `Q1` acme = '1200.50' example = 980 other = '0.5' text = `12.5` )
+                                           ( quarter = `Q2` acme = '-30.25' example = -5 other = 3 text = `-7` ) ).
+    DATA(ls_data) = zabaputil_cl_util_chart=>read(
+                        data   = lt_revenue
+                        config = VALUE #( category = `quarter`
+                                          t_series = VALUE #( ( field = `ACME` ) ( field = `example` )
+                                                              ( field = `OTHER` ) ( field = `TEXT` ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `Q1` ) ( `Q2` ) )
+                                        act = ls_data-t_category ).
+    cl_abap_unit_assert=>assert_equals( exp = 4
+                                        act = lines( ls_data-t_series ) ).
+    cl_abap_unit_assert=>assert_equals(
+        exp = VALUE zabaputil_cl_util_chart=>ty_t_data_series(
+                  ( label = `ACME`    color = `#004488` t_value = VALUE #( ( '1200.5' ) ( '-30.25' ) ) )
+                  ( label = `example` color = `#DDAA33` t_value = VALUE #( ( '980' ) ( '-5' ) ) )
+                  ( label = `OTHER`   color = `#BB5566` t_value = VALUE #( ( '0.5' ) ( '3' ) ) )
+                  ( label = `TEXT`    color = `#88CCEE` t_value = VALUE #( ( '12.5' ) ( '-7' ) ) ) )
+        act = ls_data-t_series ).
+
+  ENDMETHOD.
+
+  METHOD read_label_and_color.
+
+    DATA(lt_revenue) = VALUE ty_t_revenue( ( quarter = `Q1` acme = 1 example = 2 ) ).
+    DATA(ls_data) = zabaputil_cl_util_chart=>read(
+                        data   = lt_revenue
+                        config = VALUE #( category = `QUARTER`
+                                          t_series = VALUE #( ( field = `ACME` label = `ACME GmbH` color = `#00ff00` )
+                                                              ( field = `EXAMPLE` label = `Example AG` ) )
+                                          t_color  = VALUE #( ( `#111111` ) ( `#222222` ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = `ACME GmbH`
+                                        act = ls_data-t_series[ 1 ]-label ).
+    cl_abap_unit_assert=>assert_equals( exp = `#00FF00`
+                                        act = ls_data-t_series[ 1 ]-color ).
+    " the second series takes the second colour of the caller's palette
+    cl_abap_unit_assert=>assert_equals( exp = `#222222`
+                                        act = ls_data-t_series[ 2 ]-color ).
+
+  ENDMETHOD.
+
+  METHOD read_row_numbers.
+
+    DATA(lt_revenue) = VALUE ty_t_revenue( ( acme = 1 ) ( acme = 2 ) ( acme = 3 ) ).
+    DATA(ls_data) = zabaputil_cl_util_chart=>read( data   = lt_revenue
+                                                   config = VALUE #( t_series = VALUE #( ( field = `ACME` ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `1` ) ( `2` ) ( `3` ) )
+                                        act = ls_data-t_category ).
+
+  ENDMETHOD.
+
+  METHOD read_empty.
+
+    DATA lt_revenue TYPE ty_t_revenue.
+
+    DATA(ls_data) = zabaputil_cl_util_chart=>read( data   = lt_revenue
+                                                   config = VALUE #( category = `QUARTER`
+                                                                     t_series = VALUE #( ( field = `ACME` ) ) ) ).
+    cl_abap_unit_assert=>assert_initial( ls_data-t_category ).
+    cl_abap_unit_assert=>assert_equals( exp = 1
+                                        act = lines( ls_data-t_series ) ).
+    cl_abap_unit_assert=>assert_initial( ls_data-t_series[ 1 ]-t_value ).
+
+  ENDMETHOD.
+
+  METHOD read_hashed.
+
+    DATA lt_revenue TYPE HASHED TABLE OF ty_s_revenue WITH UNIQUE KEY quarter.
+
+    INSERT VALUE #( quarter = `Q1` acme = 5 ) INTO TABLE lt_revenue.
+    DATA(ls_data) = zabaputil_cl_util_chart=>read( data   = lt_revenue
+                                                   config = VALUE #( category = `QUARTER`
+                                                                     t_series = VALUE #( ( field = `ACME` ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE zabaputil_cl_util_chart=>ty_t_value( ( '5' ) )
+                                        act = ls_data-t_series[ 1 ]-t_value ).
+
+  ENDMETHOD.
+
+  METHOD read_no_series.
+
+    DATA(lt_revenue) = VALUE ty_t_revenue( ( quarter = `Q1` ) ).
+    TRY.
+        zabaputil_cl_util_chart=>read( data   = lt_revenue
+                                       config = VALUE #( category = `QUARTER` ) ).
+        cl_abap_unit_assert=>fail( `no exception` ).
+      CATCH zabaputil_cx_util_chart_error INTO DATA(lx_error).
+        cl_abap_unit_assert=>assert_char_cp( exp = `Chart: no series*`
+                                             act = lx_error->get_text( ) ).
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD read_unknown_component.
+
+    DATA(lt_revenue) = VALUE ty_t_revenue( ( quarter = `Q1` ) ).
+    TRY.
+        zabaputil_cl_util_chart=>read( data   = lt_revenue
+                                       config = VALUE #( category = `MONTH`
+                                                         t_series = VALUE #( ( field = `ACME` ) ) ) ).
+        cl_abap_unit_assert=>fail( `no exception` ).
+      CATCH zabaputil_cx_util_chart_error INTO DATA(lx_error).
+        cl_abap_unit_assert=>assert_char_cp( exp = `*no component MONTH*`
+                                             act = lx_error->get_text( ) ).
+    ENDTRY.
+    TRY.
+        zabaputil_cl_util_chart=>read( data   = lt_revenue
+                                       config = VALUE #( category = `QUARTER`
+                                                         t_series = VALUE #( ( field = `PROFIT` ) ) ) ).
+        cl_abap_unit_assert=>fail( `no exception` ).
+      CATCH zabaputil_cx_util_chart_error INTO lx_error.
+        cl_abap_unit_assert=>assert_char_cp( exp = `*no component PROFIT*`
+                                             act = lx_error->get_text( ) ).
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD read_no_number.
+
+    DATA(lt_revenue) = VALUE ty_t_revenue( ( quarter = `Q1` text = `12` ) ( quarter = `Q2` text = `n/a` ) ).
+    TRY.
+        zabaputil_cl_util_chart=>read( data   = lt_revenue
+                                       config = VALUE #( category = `QUARTER`
+                                                         t_series = VALUE #( ( field = `TEXT` ) ) ) ).
+        cl_abap_unit_assert=>fail( `no exception` ).
+      CATCH zabaputil_cx_util_chart_error INTO DATA(lx_error).
+        cl_abap_unit_assert=>assert_char_cp( exp = `*TEXT in row 2 is no number: n/a*`
+                                             act = lx_error->get_text( ) ).
+    ENDTRY.
 
   ENDMETHOD.
 
