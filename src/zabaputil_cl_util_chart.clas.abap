@@ -50,7 +50,7 @@ CLASS zabaputil_cl_util_chart DEFINITION
         pie     TYPE string VALUE `PIE`,
         "! lines with the area below them filled; stacked by the flag
         area    TYPE string VALUE `AREA`,
-        "! a pie with a hole (phase 4)
+        "! a pie with a hole and the total in it
         donut   TYPE string VALUE `DONUT`,
         "! points by two values (phase 4)
         scatter TYPE string VALUE `SCATTER`,
@@ -104,6 +104,8 @@ CLASS zabaputil_cl_util_chart DEFINITION
         horizontal  TYPE abap_bool,
         "! the series of a category on top of each other
         stacked     TYPE abap_bool,
+        "! a donut: the hole, per cent of the radius, 1 to 95; 0: 55
+        hole        TYPE i,
       END OF ty_s_config.
 
     TYPES ty_t_value TYPE STANDARD TABLE OF f WITH EMPTY KEY.
@@ -218,7 +220,7 @@ CLASS zabaputil_cl_util_chart IMPLEMENTATION.
       ls_config-height = default_height.
     ENDIF.
     IF ls_config-type <> type-bar AND ls_config-type <> type-line AND ls_config-type <> type-pie
-        AND ls_config-type <> type-area.
+        AND ls_config-type <> type-area AND ls_config-type <> type-donut.
       RAISE EXCEPTION TYPE zabaputil_cx_util_chart_error
         EXPORTING
           val = |Chart: the type { config-type } is not built|.
@@ -253,7 +255,7 @@ CLASS zabaputil_cl_util_chart IMPLEMENTATION.
                     style = VALUE #( fill      = zabaputil_cl_util_chart_color=>ink-text
                                      font_size = zabaputil_cl_util_chart_axis=>label_size
                                      anchor    = zabaputil_if_util_chart_draw=>anchor-middle ) ).
-    ELSEIF ls_config-type = type-pie.
+    ELSEIF ls_config-type = type-pie OR ls_config-type = type-donut.
       zabaputil_cl_util_chart_pie=>draw( data   = ls_data
                                          config = ls_config
                                          canvas = canvas

@@ -143,7 +143,9 @@ CLASS ltcl_samples IMPLEMENTATION.
                       ( `line-sixty-days` )
                       ( `area-one-series` )
                       ( `area-stacked` )
-                      ( `area-negative` ) ).
+                      ( `area-negative` )
+                      ( `donut-three` )
+                      ( `donut-eight` ) ).
 
   ENDMETHOD.
 
@@ -477,6 +479,32 @@ CLASS ltcl_samples IMPLEMENTATION.
                                        t_series = VALUE #( ( field = `ACME` label = `ACME GmbH` ) )
                                        title    = `Profit of ACME GmbH per month`
                                        y_title  = `EUR thousand` ) ).
+      WHEN `donut-three`.
+        result = zabaputil_cl_util_chart=>svg(
+                     data   = VALUE ty_t_share( ( name = `ACME GmbH` value = 45 )
+                                                ( name = `Example AG` value = 35 )
+                                                ( name = `Sample Corp.` value = 20 ) )
+                     config = VALUE #( type     = zabaputil_cl_util_chart=>type-donut
+                                       category = `NAME`
+                                       t_series = VALUE #( ( field = `VALUE` label = `Market share` ) )
+                                       title    = `Market share`
+                                       format   = VALUE #( suffix = ` %` ) ) ).
+      WHEN `donut-eight`.
+        result = zabaputil_cl_util_chart=>svg(
+                     data   = VALUE ty_t_share( ( name = `Personnel` value = 4200 )
+                                                ( name = `Material` value = 3100 )
+                                                ( name = `Energy` value = 1250 )
+                                                ( name = `Rent` value = 980 )
+                                                ( name = `IT` value = 760 )
+                                                ( name = `Marketing` value = 610 )
+                                                ( name = `Travel` value = 420 )
+                                                ( name = `Other` value = 290 ) )
+                     config = VALUE #( type     = zabaputil_cl_util_chart=>type-donut
+                                       category = `NAME`
+                                       t_series = VALUE #( ( field = `VALUE` label = `Costs in EUR` ) )
+                                       title    = `Costs by type`
+                                       hole     = 45
+                                       format   = ls_euro ) ).
       WHEN `bar-empty`.
         result = zabaputil_cl_util_chart=>svg( data   = lt_revenue
                                                config = VALUE #( type     = zabaputil_cl_util_chart=>type-bar
@@ -1209,6 +1237,80 @@ CLASS ltcl_samples IMPLEMENTATION.
         result = result && `<rect x="536.67" y="151.26" width="37.67" height="194.72" fill="#DDAA33"/>` && |\n|.
         result = result && `<rect x="575.34" y="232.52" width="37.67" height="113.47" fill="#BB5566"/>` && |\n|.
         result = result && `<line x1="48.02" y1="345.98" x2="628" y2="345.98" stroke="#666666" stroke-width="1"/>` && |\n|.
+        result = result && `</svg>` && |\n|.
+      WHEN `donut-eight`.
+        result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.
+        result = result && `, Arial, sans-serif">` && |\n|.
+        result = result && `<title>Costs by type</title>` && |\n|.
+        result = result && `<desc>Donut chart: 8 categories from Personnel to Other, 1 series (Costs in EUR), values from 290 to 4.200.</desc>` && |\n|.
+        result = result && `<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>` && |\n|.
+        result = result && `<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Costs by type</text>` && |\n|.
+        result = result && `<rect x="68.62" y="361.4" width="10" height="10" fill="#004488"/>` && |\n|.
+        result = result && `<text x="84.62" y="370.71" font-size="12" fill="#444444">Personnel (36 %)</text>` && |\n|.
+        result = result && `<rect x="195.32" y="361.4" width="10" height="10" fill="#DDAA33"/>` && |\n|.
+        result = result && `<text x="211.32" y="370.71" font-size="12" fill="#444444">Material (27 %)</text>` && |\n|.
+        result = result && `<rect x="310.67" y="361.4" width="10" height="10" fill="#BB5566"/>` && |\n|.
+        result = result && `<text x="326.67" y="370.71" font-size="12" fill="#444444">Energy (11 %)</text>` && |\n|.
+        result = result && `<rect x="421.36" y="361.4" width="10" height="10" fill="#88CCEE"/>` && |\n|.
+        result = result && `<text x="437.36" y="370.71" font-size="12" fill="#444444">Rent (8 %)</text>` && |\n|.
+        result = result && `<rect x="512.71" y="361.4" width="10" height="10" fill="#117733"/>` && |\n|.
+        result = result && `<text x="528.71" y="370.71" font-size="12" fill="#444444">IT (7 %)</text>` && |\n|.
+        result = result && `<rect x="171.98" y="375.8" width="10" height="10" fill="#882255"/>` && |\n|.
+        result = result && `<text x="187.98" y="385.11" font-size="12" fill="#444444">Marketing (5 %)</text>` && |\n|.
+        result = result && `<rect x="290.66" y="375.8" width="10" height="10" fill="#999933"/>` && |\n|.
+        result = result && `<text x="306.66" y="385.11" font-size="12" fill="#444444">Travel (4 %)</text>` && |\n|.
+        result = result && `<rect x="390" y="375.8" width="10" height="10" fill="#AA4499"/>` && |\n|.
+        result = result && `<text x="406" y="385.11" font-size="12" fill="#444444">Other (2 %)</text>` && |\n|.
+        result = result && `<path d="M 320 45.2 A 150 150 0 0 1 434.51 292.08 L 371.53 238.8 A 67.5 67.5 0 0 0 320 127.7 Z" fill="#004488" stroke="#`.
+        result = result && `FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 434.51 292.08 A 150 150 0 0 1 211.45 298.73 L 271.15 241.79 A 67.5 67.5 0 0 0 371.53 238.8 Z" fill="#DDAA33" `.
+        result = result && `stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 211.45 298.73 A 150 150 0 0 1 170.54 207.97 L 252.75 200.95 A 67.5 67.5 0 0 0 271.15 241.79 Z" fill="#BB5566"`.
+        result = result && ` stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 170.54 207.97 A 150 150 0 0 1 184.62 130.61 L 259.08 166.14 A 67.5 67.5 0 0 0 252.75 200.95 Z" fill="#88CCEE"`.
+        result = result && ` stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 184.62 130.61 A 150 150 0 0 1 221.73 81.87 L 275.78 144.2 A 67.5 67.5 0 0 0 259.08 166.14 Z" fill="#117733" s`.
+        result = result && `troke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 221.73 81.87 A 150 150 0 0 1 263.77 56.14 L 294.7 132.62 A 67.5 67.5 0 0 0 275.78 144.2 Z" fill="#882255" str`.
+        result = result && `oke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 263.77 56.14 A 150 150 0 0 1 296.55 47.04 L 309.45 128.53 A 67.5 67.5 0 0 0 294.7 132.62 Z" fill="#999933" st`.
+        result = result && `roke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 296.55 47.04 A 150 150 0 0 1 320 45.2 L 320 127.7 A 67.5 67.5 0 0 0 309.45 128.53 Z" fill="#AA4499" stroke="#`.
+        result = result && `FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<text x="418.65" y="153.75" font-size="12" text-anchor="middle" fill="#FFFFFF">36 %</text>` && |\n|.
+        result = result && `<text x="323.24" y="308.21" font-size="12" text-anchor="middle" fill="#222222">27 %</text>` && |\n|.
+        result = result && `<text x="220.86" y="244.2" font-size="12" text-anchor="middle" fill="#FFFFFF">11 %</text>` && |\n|.
+        result = result && `<text x="213.01" y="180.04" font-size="12" text-anchor="middle" fill="#222222">8 %</text>` && |\n|.
+        result = result && `<text x="233.48" y="133.63" font-size="12" text-anchor="middle" fill="#FFFFFF">7 %</text>` && |\n|.
+        result = result && `<text x="263.22" y="106.76" font-size="12" text-anchor="middle" fill="#FFFFFF">5 %</text>` && |\n|.
+        result = result && `<text x="320" y="208.82" font-size="12" text-anchor="middle" fill="#444444">Costs in EUR</text>` && |\n|.
+        result = result && `<text x="320" y="192.2" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">11.610</text>` && |\n|.
+        result = result && `</svg>` && |\n|.
+      WHEN `donut-three`.
+        result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.
+        result = result && `, Arial, sans-serif">` && |\n|.
+        result = result && `<title>Market share</title>` && |\n|.
+        result = result && `<desc>Donut chart: 3 categories from ACME GmbH to Sample Corp., 1 series (Market share), values from 20 % to 45 %.</desc`.
+        result = result && `>` && |\n|.
+        result = result && `<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>` && |\n|.
+        result = result && `<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Market share</text>` && |\n|.
+        result = result && `<rect x="113.29" y="375.8" width="10" height="10" fill="#004488"/>` && |\n|.
+        result = result && `<text x="129.29" y="385.11" font-size="12" fill="#444444">ACME GmbH (45 %)</text>` && |\n|.
+        result = result && `<rect x="258.64" y="375.8" width="10" height="10" fill="#DDAA33"/>` && |\n|.
+        result = result && `<text x="274.64" y="385.11" font-size="12" fill="#444444">Example AG (35 %)</text>` && |\n|.
+        result = result && `<rect x="398.67" y="375.8" width="10" height="10" fill="#BB5566"/>` && |\n|.
+        result = result && `<text x="414.67" y="385.11" font-size="12" fill="#444444">Sample Corp. (20 %)</text>` && |\n|.
+        result = result && `<path d="M 320 45.2 A 157.2 157.2 0 0 1 368.58 351.91 L 346.72 284.63 A 86.46 86.46 0 0 0 320 115.94 Z" fill="#004488" s`.
+        result = result && `troke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 368.58 351.91 A 157.2 157.2 0 0 1 170.49 153.82 L 237.77 175.68 A 86.46 86.46 0 0 0 346.72 284.63 Z" fill="#D`.
+        result = result && `DAA33" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 170.49 153.82 A 157.2 157.2 0 0 1 320 45.2 L 320 115.94 A 86.46 86.46 0 0 0 237.77 175.68 Z" fill="#BB5566" s`.
+        result = result && `troke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<text x="440.33" y="187.65" font-size="12" text-anchor="middle" fill="#FFFFFF">45 %</text>` && |\n|.
+        result = result && `<text x="233.85" y="292.85" font-size="12" text-anchor="middle" fill="#222222">35 %</text>` && |\n|.
+        result = result && `<text x="248.39" y="108.15" font-size="12" text-anchor="middle" fill="#FFFFFF">20 %</text>` && |\n|.
+        result = result && `<text x="320" y="216.02" font-size="12" text-anchor="middle" fill="#444444">Market share</text>` && |\n|.
+        result = result && `<text x="320" y="199.4" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">100 %</text>` && |\n|.
         result = result && `</svg>` && |\n|.
       WHEN `line-four-series`.
         result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.

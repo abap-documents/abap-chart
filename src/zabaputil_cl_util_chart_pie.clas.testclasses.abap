@@ -29,6 +29,8 @@ CLASS ltcl_pie DEFINITION FINAL
     METHODS larger_than_half FOR TESTING.
     METHODS whole FOR TESTING.
     METHODS percent FOR TESTING.
+    METHODS ring_segment FOR TESTING.
+    METHODS ring_whole FOR TESTING.
 
 ENDCLASS.
 
@@ -124,6 +126,46 @@ CLASS ltcl_pie IMPLEMENTATION.
                                                           radius = 50
                                                           from   = 0
                                                           to     = 1 ) ) ).
+
+  ENDMETHOD.
+
+  METHOD ring_segment.
+
+    " the first quarter of a ring from 20 to 50: out along the outer
+    " circle clockwise, in, back along the inner one
+    cl_abap_unit_assert=>assert_equals(
+        exp = VALUE ty_t_segment( ( command = `M` x = 100 y = 50 )
+                                  ( command = `A` x = 150 y = 100 radius = 50 sweep = abap_true )
+                                  ( command = `L` x = 120 y = 100 )
+                                  ( command = `A` x = 100 y = 80 radius = 20 )
+                                  ( command = `Z` ) )
+        act = rounded( zabaputil_cl_util_chart_pie=>path( cx     = 100
+                                                          cy     = 100
+                                                          radius = 50
+                                                          from   = 0
+                                                          to     = '0.25'
+                                                          inner  = 20 ) ) ).
+
+  ENDMETHOD.
+
+  METHOD ring_whole.
+
+    " the outer circle clockwise, the inner one the other way round
+    cl_abap_unit_assert=>assert_equals(
+        exp = VALUE ty_t_segment( ( command = `M` x = 100 y = 50 )
+                                  ( command = `A` x = 100 y = 150 radius = 50 sweep = abap_true )
+                                  ( command = `A` x = 100 y = 50 radius = 50 sweep = abap_true )
+                                  ( command = `Z` )
+                                  ( command = `M` x = 100 y = 80 )
+                                  ( command = `A` x = 100 y = 120 radius = 20 )
+                                  ( command = `A` x = 100 y = 80 radius = 20 )
+                                  ( command = `Z` ) )
+        act = rounded( zabaputil_cl_util_chart_pie=>path( cx     = 100
+                                                          cy     = 100
+                                                          radius = 50
+                                                          from   = 0
+                                                          to     = 1
+                                                          inner  = 20 ) ) ).
 
   ENDMETHOD.
 

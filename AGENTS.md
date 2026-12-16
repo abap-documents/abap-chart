@@ -332,5 +332,13 @@ Choices TODO.md left open, and what was taken.
   image and checked them by the sha256 of the files: `LiberationSans-Regular.ttf` of the image
   is not the one of the package, so the image's fonts are not used. The files broken on purpose are part of
   every run of the script, so the workflow needs no step of its own for them.
+- **Donut (4.2)**: in the pie class; `hole` of the configuration is the hole in per cent of
+  the radius (1 to 95, 55 when 0). A segment of the ring is one path: along the outer circle
+  clockwise, a line in, back along the inner circle; a whole ring is the outer circle
+  clockwise and the inner one the other way round - empty under the nonzero rule, which
+  abap-pdf fills by (it does not know the even-odd rule). The percentages stand in the middle
+  of the ring where they fit; in the hole the total of the series, bold in 16 and written in
+  the caller's format, with the label of the series below - left out where the hole is too
+  small for them.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).

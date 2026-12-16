@@ -236,7 +236,7 @@ with these.
   and zero filled in a lighter tint of the series colour (no transparency - abap-pdf and print
   both lose it), stacked when `stacked` is set.
   *Done when:* expected files for one series, three stacked series, negative values.
-- [ ] **4.2 Donut.** `type-donut` in `zabaputil_cl_util_chart_pie`: a ring of a width the
+- [x] **4.2 Donut.** `type-donut` in `zabaputil_cl_util_chart_pie`: a ring of a width the
   caller may set; the total in the middle, formatted.
   *Done when:* expected files for 3 and 8 slices; a test checks the path of a ring segment.
 - [ ] **4.3 `zabaputil_cl_util_chart_point`.** A scatter chart: the category component is a
