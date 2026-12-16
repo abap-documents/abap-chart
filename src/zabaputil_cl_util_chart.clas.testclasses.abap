@@ -138,7 +138,9 @@ CLASS ltcl_samples IMPLEMENTATION.
                       ( `pie-eight` )
                       ( `pie-whole` )
                       ( `pie-small` )
-                      ( `readme` ) ).
+                      ( `readme` )
+                      ( `bar-small` )
+                      ( `line-sixty-days` ) ).
 
   ENDMETHOD.
 
@@ -420,6 +422,30 @@ CLASS ltcl_samples IMPLEMENTATION.
                                        title    = `Customers by country` ) ).
       WHEN `readme`.
         result = readme( ).
+      WHEN `bar-small`.
+        result = zabaputil_cl_util_chart=>svg( data   = revenue( )
+                                               config = VALUE #( type     = zabaputil_cl_util_chart=>type-bar
+                                                                 category = `QUARTER`
+                                                                 t_series = companies( )
+                                                                 title    = `Revenue per quarter of the three companies, in EUR`
+                                                                 y_title  = `EUR`
+                                                                 width    = 320
+                                                                 height   = 200
+                                                                 format   = ls_euro ) ).
+      WHEN `line-sixty-days`.
+        DATA lt_days TYPE ty_t_orders.
+        DO 60 TIMES.
+          INSERT VALUE #( month = |Day { sy-index }|
+                          north = 100 + ( sy-index MOD 7 ) * 12 + sy-index
+                          south = 80 + ( sy-index MOD 5 ) * 9 ) INTO TABLE lt_days.
+        ENDDO.
+        result = zabaputil_cl_util_chart=>svg( data   = lt_days
+                                               config = VALUE #( type     = zabaputil_cl_util_chart=>type-line
+                                                                 category = `MONTH`
+                                                                 t_series = VALUE #( ( field = `NORTH` label = `North` )
+                                                                                     ( field = `SOUTH` label = `South` ) )
+                                                                 title    = `Orders per day`
+                                                                 y_title  = `Orders` ) ).
       WHEN `bar-empty`.
         result = zabaputil_cl_util_chart=>svg( data   = lt_revenue
                                                config = VALUE #( type     = zabaputil_cl_util_chart=>type-bar
@@ -744,6 +770,45 @@ CLASS ltcl_samples IMPLEMENTATION.
         result = result && `<rect x="352.51" y="148.67" width="116" height="221.72" fill="#004488"/>` && |\n|.
         result = result && `<rect x="497.51" y="95.51" width="116" height="274.87" fill="#004488"/>` && |\n|.
         result = result && `<line x1="48.02" y1="370.38" x2="628" y2="370.38" stroke="#666666" stroke-width="1"/>` && |\n|.
+        result = result && `</svg>` && |\n|.
+      WHEN `bar-small`.
+        result = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" role="img" font-family="Helvetica`.
+        result = result && `, Arial, sans-serif">` && |\n|.
+        result = result && `<title>Revenue per quarter of the three companies, in EUR</title>` && |\n|.
+        result = result && `<desc>Bar chart: 4 categories from Q1 to Q4, 3 series (ACME GmbH, Example AG, Sample Corp.), values from 640 to 1.625.</`.
+        result = result && `desc>` && |\n|.
+        result = result && `<rect x="0" y="0" width="320" height="200" fill="#FFFFFF"/>` && |\n|.
+        result = result && `<text x="160" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Revenue per quarter of the`.
+        result = result && ` three co...</text>` && |\n|.
+        result = result && `<rect x="64.99" y="161.4" width="10" height="10" fill="#004488"/>` && |\n|.
+        result = result && `<text x="80.99" y="170.71" font-size="12" fill="#444444">ACME GmbH</text>` && |\n|.
+        result = result && `<rect x="171.66" y="161.4" width="10" height="10" fill="#DDAA33"/>` && |\n|.
+        result = result && `<text x="187.66" y="170.71" font-size="12" fill="#444444">Example AG</text>` && |\n|.
+        result = result && `<rect x="115.32" y="175.8" width="10" height="10" fill="#BB5566"/>` && |\n|.
+        result = result && `<text x="131.32" y="185.11" font-size="12" fill="#444444">Sample Corp.</text>` && |\n|.
+        result = result && `<text x="12" y="49.82" font-size="12" font-weight="bold" fill="#444444">EUR</text>` && |\n|.
+        result = result && `<line x1="48.02" y1="98.75" x2="308" y2="98.75" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="48.02" y1="65.91" x2="308" y2="65.91" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<text x="42.02" y="135.89" font-size="12" text-anchor="end" fill="#444444">0</text>` && |\n|.
+        result = result && `<text x="42.02" y="103.05" font-size="12" text-anchor="end" fill="#444444">1.000</text>` && |\n|.
+        result = result && `<text x="42.02" y="70.22" font-size="12" text-anchor="end" fill="#444444">2.000</text>` && |\n|.
+        result = result && `<text x="80.52" y="146.2" font-size="12" text-anchor="middle" fill="#444444">Q1</text>` && |\n|.
+        result = result && `<text x="145.51" y="146.2" font-size="12" text-anchor="middle" fill="#444444">Q2</text>` && |\n|.
+        result = result && `<text x="210.51" y="146.2" font-size="12" text-anchor="middle" fill="#444444">Q3</text>` && |\n|.
+        result = result && `<text x="275.5" y="146.2" font-size="12" text-anchor="middle" fill="#444444">Q4</text>` && |\n|.
+        result = result && `<rect x="55.02" y="92.16" width="16.33" height="39.42" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="72.36" y="99.4" width="16.33" height="32.18" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="89.69" y="110.57" width="16.33" height="21.02" fill="#BB5566"/>` && |\n|.
+        result = result && `<rect x="120.02" y="84.63" width="16.33" height="46.96" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="137.35" y="95.29" width="16.33" height="36.29" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="154.68" y="107.92" width="16.33" height="23.66" fill="#BB5566"/>` && |\n|.
+        result = result && `<rect x="185.01" y="88.54" width="16.33" height="43.04" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="202.34" y="90.86" width="16.33" height="40.72" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="219.67" y="108.93" width="16.33" height="22.66" fill="#BB5566"/>` && |\n|.
+        result = result && `<rect x="250.01" y="78.22" width="16.33" height="53.36" fill="#004488"/>` && |\n|.
+        result = result && `<rect x="267.34" y="85.92" width="16.33" height="45.66" fill="#DDAA33"/>` && |\n|.
+        result = result && `<rect x="284.67" y="104.98" width="16.33" height="26.61" fill="#BB5566"/>` && |\n|.
+        result = result && `<line x1="48.02" y1="131.58" x2="308" y2="131.58" stroke="#666666" stroke-width="1"/>` && |\n|.
         result = result && `</svg>` && |\n|.
       WHEN `bar-stacked-negative`.
         result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.
@@ -1165,6 +1230,301 @@ CLASS ltcl_samples IMPLEMENTATION.
         result = result && `<path d="M 334.61 146.53 L 341.41 146.53 L 341.41 153.33 L 334.61 153.33 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
         result = result && `="1"/>` && |\n|.
         result = result && `<path d="M 338.01 213.35 L 342.01 221.35 L 334.01 221.35 Z" fill="#BB5566" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `</svg>` && |\n|.
+      WHEN `line-sixty-days`.
+        result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.
+        result = result && `, Arial, sans-serif">` && |\n|.
+        result = result && `<title>Orders per day</title>` && |\n|.
+        result = result && `<desc>Line chart: 60 categories from Day 1 to Day 60, 2 series (North, South), values from 80 to 227.</desc>` && |\n|.
+        result = result && `<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>` && |\n|.
+        result = result && `<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Orders per day</text>` && |\n|.
+        result = result && `<line x1="254.65" y1="380.8" x2="274.65" y2="380.8" stroke="#004488" stroke-width="2"/>` && |\n|.
+        result = result && `<path d="M 260.65 380.8 A 4 4 0 0 1 268.65 380.8 A 4 4 0 0 1 260.65 380.8 Z" fill="#004488" stroke="#FFFFFF" stroke-widt`.
+        result = result && `h="1"/>` && |\n|.
+        result = result && `<text x="280.65" y="385.11" font-size="12" fill="#444444">North</text>` && |\n|.
+        result = result && `<line x1="327.99" y1="380.8" x2="347.99" y2="380.8" stroke="#DDAA33" stroke-width="2"/>` && |\n|.
+        result = result && `<path d="M 334.59 377.4 L 341.39 377.4 L 341.39 384.2 L 334.59 384.2 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"`.
+        result = result && `/>` && |\n|.
+        result = result && `<text x="353.99" y="385.11" font-size="12" fill="#444444">South</text>` && |\n|.
+        result = result && `<text x="12" y="49.82" font-size="12" font-weight="bold" fill="#444444">Orders</text>` && |\n|.
+        result = result && `<line x1="38.02" y1="289.97" x2="628" y2="289.97" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="38.02" y1="233.95" x2="628" y2="233.95" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="38.02" y1="177.94" x2="628" y2="177.94" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="38.02" y1="121.92" x2="628" y2="121.92" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<line x1="38.02" y1="65.91" x2="628" y2="65.91" stroke="#DDDDDD" stroke-width="1"/>` && |\n|.
+        result = result && `<text x="32.02" y="350.29" font-size="12" text-anchor="end" fill="#444444">0</text>` && |\n|.
+        result = result && `<text x="32.02" y="294.28" font-size="12" text-anchor="end" fill="#444444">50</text>` && |\n|.
+        result = result && `<text x="32.02" y="238.26" font-size="12" text-anchor="end" fill="#444444">100</text>` && |\n|.
+        result = result && `<text x="32.02" y="182.25" font-size="12" text-anchor="end" fill="#444444">150</text>` && |\n|.
+        result = result && `<text x="32.02" y="126.23" font-size="12" text-anchor="end" fill="#444444">200</text>` && |\n|.
+        result = result && `<text x="32.02" y="70.22" font-size="12" text-anchor="end" fill="#444444">250</text>` && |\n|.
+        result = result && `<text x="42.93" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Day 1</text>` && |\n|.
+        result = result && `<text x="92.1" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Day 6</text>` && |\n|.
+        result = result && `<text x="141.26" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Day 11</text>` && |\n|.
+        result = result && `<text x="190.43" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Day 16</text>` && |\n|.
+        result = result && `<text x="239.59" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Day 21</text>` && |\n|.
+        result = result && `<text x="288.76" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Day 26</text>` && |\n|.
+        result = result && `<text x="337.92" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Day 31</text>` && |\n|.
+        result = result && `<text x="387.09" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Day 36</text>` && |\n|.
+        result = result && `<text x="436.26" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Day 41</text>` && |\n|.
+        result = result && `<text x="485.42" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Day 46</text>` && |\n|.
+        result = result && `<text x="534.59" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Day 51</text>` && |\n|.
+        result = result && `<text x="583.75" y="360.6" font-size="12" text-anchor="middle" fill="#444444">Day 56</text>` && |\n|.
+        result = result && `<line x1="38.02" y1="345.98" x2="628" y2="345.98" stroke="#666666" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 42.93 219.39 L 52.77 204.83 L 62.6 190.26 L 72.43 175.7 L 82.26 161.13 L 92.1 146.57 L 101.93 226.11 L 111.76`.
+        result = result && ` 211.55 L 121.6 196.98 L 131.43 182.42 L 141.26 167.86 L 151.1 153.29 L 160.93 138.73 L 170.76 218.27 L 180.6 203.71 L 1`.
+        result = result && `90.43 189.14 L 200.26 174.58 L 210.09 160.01 L 219.93 145.45 L 229.76 130.89 L 239.59 210.43 L 249.43 195.86 L 259.26 18`.
+        result = result && `1.3 L 269.09 166.74 L 278.93 152.17 L 288.76 137.61 L 298.59 123.04 L 308.43 202.59 L 318.26 188.02 L 328.09 173.46 L 33`.
+        result = result && `7.92 158.89 L 347.76 144.33 L 357.59 129.77 L 367.42 115.2 L 377.26 194.74 L 387.09 180.18 L 396.92 165.62 L 406.76 151.`.
+        result = result && `05 L 416.59 136.49 L 426.42 121.92 L 436.26 107.36 L 446.09 186.9 L 455.92 172.34 L 465.75 157.77 L 475.59 143.21 L 485.`.
+        result = result && `42 128.65 L 495.25 114.08 L 505.09 99.52 L 514.92 179.06 L 524.75 164.49 L 534.59 149.93 L 544.42 135.37 L 554.25 120.8 `.
+        result = result && `L 564.09 106.24 L 573.92 91.67 L 583.75 171.22 L 593.58 156.65 L 603.42 142.09 L 613.25 127.52 L 623.08 112.96" fill="no`.
+        result = result && `ne" stroke="#004488" stroke-width="2"/>` && |\n|.
+        result = result && `<path d="M 42.93 246.28 L 52.77 236.19 L 62.6 226.11 L 72.43 216.03 L 82.26 256.36 L 92.1 246.28 L 101.93 236.19 L 111.7`.
+        result = result && `6 226.11 L 121.6 216.03 L 131.43 256.36 L 141.26 246.28 L 151.1 236.19 L 160.93 226.11 L 170.76 216.03 L 180.6 256.36 L `.
+        result = result && `190.43 246.28 L 200.26 236.19 L 210.09 226.11 L 219.93 216.03 L 229.76 256.36 L 239.59 246.28 L 249.43 236.19 L 259.26 2`.
+        result = result && `26.11 L 269.09 216.03 L 278.93 256.36 L 288.76 246.28 L 298.59 236.19 L 308.43 226.11 L 318.26 216.03 L 328.09 256.36 L `.
+        result = result && `337.92 246.28 L 347.76 236.19 L 357.59 226.11 L 367.42 216.03 L 377.26 256.36 L 387.09 246.28 L 396.92 236.19 L 406.76 2`.
+        result = result && `26.11 L 416.59 216.03 L 426.42 256.36 L 436.26 246.28 L 446.09 236.19 L 455.92 226.11 L 465.75 216.03 L 475.59 256.36 L `.
+        result = result && `485.42 246.28 L 495.25 236.19 L 505.09 226.11 L 514.92 216.03 L 524.75 256.36 L 534.59 246.28 L 544.42 236.19 L 554.25 2`.
+        result = result && `26.11 L 564.09 216.03 L 573.92 256.36 L 583.75 246.28 L 593.58 236.19 L 603.42 226.11 L 613.25 216.03 L 623.08 256.36" f`.
+        result = result && `ill="none" stroke="#DDAA33" stroke-width="2"/>` && |\n|.
+        result = result && `<path d="M 38.93 219.39 A 4 4 0 0 1 46.93 219.39 A 4 4 0 0 1 38.93 219.39 Z" fill="#004488" stroke="#FFFFFF" stroke-widt`.
+        result = result && `h="1"/>` && |\n|.
+        result = result && `<path d="M 48.77 204.83 A 4 4 0 0 1 56.77 204.83 A 4 4 0 0 1 48.77 204.83 Z" fill="#004488" stroke="#FFFFFF" stroke-widt`.
+        result = result && `h="1"/>` && |\n|.
+        result = result && `<path d="M 58.6 190.26 A 4 4 0 0 1 66.6 190.26 A 4 4 0 0 1 58.6 190.26 Z" fill="#004488" stroke="#FFFFFF" stroke-width="`.
+        result = result && `1"/>` && |\n|.
+        result = result && `<path d="M 68.43 175.7 A 4 4 0 0 1 76.43 175.7 A 4 4 0 0 1 68.43 175.7 Z" fill="#004488" stroke="#FFFFFF" stroke-width="`.
+        result = result && `1"/>` && |\n|.
+        result = result && `<path d="M 78.26 161.13 A 4 4 0 0 1 86.26 161.13 A 4 4 0 0 1 78.26 161.13 Z" fill="#004488" stroke="#FFFFFF" stroke-widt`.
+        result = result && `h="1"/>` && |\n|.
+        result = result && `<path d="M 88.1 146.57 A 4 4 0 0 1 96.1 146.57 A 4 4 0 0 1 88.1 146.57 Z" fill="#004488" stroke="#FFFFFF" stroke-width="`.
+        result = result && `1"/>` && |\n|.
+        result = result && `<path d="M 97.93 226.11 A 4 4 0 0 1 105.93 226.11 A 4 4 0 0 1 97.93 226.11 Z" fill="#004488" stroke="#FFFFFF" stroke-wid`.
+        result = result && `th="1"/>` && |\n|.
+        result = result && `<path d="M 107.76 211.55 A 4 4 0 0 1 115.76 211.55 A 4 4 0 0 1 107.76 211.55 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 117.6 196.98 A 4 4 0 0 1 125.6 196.98 A 4 4 0 0 1 117.6 196.98 Z" fill="#004488" stroke="#FFFFFF" stroke-widt`.
+        result = result && `h="1"/>` && |\n|.
+        result = result && `<path d="M 127.43 182.42 A 4 4 0 0 1 135.43 182.42 A 4 4 0 0 1 127.43 182.42 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 137.26 167.86 A 4 4 0 0 1 145.26 167.86 A 4 4 0 0 1 137.26 167.86 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 147.1 153.29 A 4 4 0 0 1 155.1 153.29 A 4 4 0 0 1 147.1 153.29 Z" fill="#004488" stroke="#FFFFFF" stroke-widt`.
+        result = result && `h="1"/>` && |\n|.
+        result = result && `<path d="M 156.93 138.73 A 4 4 0 0 1 164.93 138.73 A 4 4 0 0 1 156.93 138.73 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 166.76 218.27 A 4 4 0 0 1 174.76 218.27 A 4 4 0 0 1 166.76 218.27 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 176.6 203.71 A 4 4 0 0 1 184.6 203.71 A 4 4 0 0 1 176.6 203.71 Z" fill="#004488" stroke="#FFFFFF" stroke-widt`.
+        result = result && `h="1"/>` && |\n|.
+        result = result && `<path d="M 186.43 189.14 A 4 4 0 0 1 194.43 189.14 A 4 4 0 0 1 186.43 189.14 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 196.26 174.58 A 4 4 0 0 1 204.26 174.58 A 4 4 0 0 1 196.26 174.58 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 206.09 160.01 A 4 4 0 0 1 214.09 160.01 A 4 4 0 0 1 206.09 160.01 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 215.93 145.45 A 4 4 0 0 1 223.93 145.45 A 4 4 0 0 1 215.93 145.45 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 225.76 130.89 A 4 4 0 0 1 233.76 130.89 A 4 4 0 0 1 225.76 130.89 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 235.59 210.43 A 4 4 0 0 1 243.59 210.43 A 4 4 0 0 1 235.59 210.43 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 245.43 195.86 A 4 4 0 0 1 253.43 195.86 A 4 4 0 0 1 245.43 195.86 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 255.26 181.3 A 4 4 0 0 1 263.26 181.3 A 4 4 0 0 1 255.26 181.3 Z" fill="#004488" stroke="#FFFFFF" stroke-widt`.
+        result = result && `h="1"/>` && |\n|.
+        result = result && `<path d="M 265.09 166.74 A 4 4 0 0 1 273.09 166.74 A 4 4 0 0 1 265.09 166.74 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 274.93 152.17 A 4 4 0 0 1 282.93 152.17 A 4 4 0 0 1 274.93 152.17 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 284.76 137.61 A 4 4 0 0 1 292.76 137.61 A 4 4 0 0 1 284.76 137.61 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 294.59 123.04 A 4 4 0 0 1 302.59 123.04 A 4 4 0 0 1 294.59 123.04 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 304.43 202.59 A 4 4 0 0 1 312.43 202.59 A 4 4 0 0 1 304.43 202.59 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 314.26 188.02 A 4 4 0 0 1 322.26 188.02 A 4 4 0 0 1 314.26 188.02 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 324.09 173.46 A 4 4 0 0 1 332.09 173.46 A 4 4 0 0 1 324.09 173.46 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 333.92 158.89 A 4 4 0 0 1 341.92 158.89 A 4 4 0 0 1 333.92 158.89 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 343.76 144.33 A 4 4 0 0 1 351.76 144.33 A 4 4 0 0 1 343.76 144.33 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 353.59 129.77 A 4 4 0 0 1 361.59 129.77 A 4 4 0 0 1 353.59 129.77 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 363.42 115.2 A 4 4 0 0 1 371.42 115.2 A 4 4 0 0 1 363.42 115.2 Z" fill="#004488" stroke="#FFFFFF" stroke-widt`.
+        result = result && `h="1"/>` && |\n|.
+        result = result && `<path d="M 373.26 194.74 A 4 4 0 0 1 381.26 194.74 A 4 4 0 0 1 373.26 194.74 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 383.09 180.18 A 4 4 0 0 1 391.09 180.18 A 4 4 0 0 1 383.09 180.18 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 392.92 165.62 A 4 4 0 0 1 400.92 165.62 A 4 4 0 0 1 392.92 165.62 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 402.76 151.05 A 4 4 0 0 1 410.76 151.05 A 4 4 0 0 1 402.76 151.05 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 412.59 136.49 A 4 4 0 0 1 420.59 136.49 A 4 4 0 0 1 412.59 136.49 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 422.42 121.92 A 4 4 0 0 1 430.42 121.92 A 4 4 0 0 1 422.42 121.92 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 432.26 107.36 A 4 4 0 0 1 440.26 107.36 A 4 4 0 0 1 432.26 107.36 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 442.09 186.9 A 4 4 0 0 1 450.09 186.9 A 4 4 0 0 1 442.09 186.9 Z" fill="#004488" stroke="#FFFFFF" stroke-widt`.
+        result = result && `h="1"/>` && |\n|.
+        result = result && `<path d="M 451.92 172.34 A 4 4 0 0 1 459.92 172.34 A 4 4 0 0 1 451.92 172.34 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 461.75 157.77 A 4 4 0 0 1 469.75 157.77 A 4 4 0 0 1 461.75 157.77 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 471.59 143.21 A 4 4 0 0 1 479.59 143.21 A 4 4 0 0 1 471.59 143.21 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 481.42 128.65 A 4 4 0 0 1 489.42 128.65 A 4 4 0 0 1 481.42 128.65 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 491.25 114.08 A 4 4 0 0 1 499.25 114.08 A 4 4 0 0 1 491.25 114.08 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 501.09 99.52 A 4 4 0 0 1 509.09 99.52 A 4 4 0 0 1 501.09 99.52 Z" fill="#004488" stroke="#FFFFFF" stroke-widt`.
+        result = result && `h="1"/>` && |\n|.
+        result = result && `<path d="M 510.92 179.06 A 4 4 0 0 1 518.92 179.06 A 4 4 0 0 1 510.92 179.06 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 520.75 164.49 A 4 4 0 0 1 528.75 164.49 A 4 4 0 0 1 520.75 164.49 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 530.59 149.93 A 4 4 0 0 1 538.59 149.93 A 4 4 0 0 1 530.59 149.93 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 540.42 135.37 A 4 4 0 0 1 548.42 135.37 A 4 4 0 0 1 540.42 135.37 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 550.25 120.8 A 4 4 0 0 1 558.25 120.8 A 4 4 0 0 1 550.25 120.8 Z" fill="#004488" stroke="#FFFFFF" stroke-widt`.
+        result = result && `h="1"/>` && |\n|.
+        result = result && `<path d="M 560.09 106.24 A 4 4 0 0 1 568.09 106.24 A 4 4 0 0 1 560.09 106.24 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 569.92 91.67 A 4 4 0 0 1 577.92 91.67 A 4 4 0 0 1 569.92 91.67 Z" fill="#004488" stroke="#FFFFFF" stroke-widt`.
+        result = result && `h="1"/>` && |\n|.
+        result = result && `<path d="M 579.75 171.22 A 4 4 0 0 1 587.75 171.22 A 4 4 0 0 1 579.75 171.22 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 589.58 156.65 A 4 4 0 0 1 597.58 156.65 A 4 4 0 0 1 589.58 156.65 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 599.42 142.09 A 4 4 0 0 1 607.42 142.09 A 4 4 0 0 1 599.42 142.09 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 609.25 127.52 A 4 4 0 0 1 617.25 127.52 A 4 4 0 0 1 609.25 127.52 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 619.08 112.96 A 4 4 0 0 1 627.08 112.96 A 4 4 0 0 1 619.08 112.96 Z" fill="#004488" stroke="#FFFFFF" stroke-w`.
+        result = result && `idth="1"/>` && |\n|.
+        result = result && `<path d="M 39.53 242.88 L 46.33 242.88 L 46.33 249.68 L 39.53 249.68 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"`.
+        result = result && `/>` && |\n|.
+        result = result && `<path d="M 49.37 232.79 L 56.17 232.79 L 56.17 239.59 L 49.37 239.59 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"`.
+        result = result && `/>` && |\n|.
+        result = result && `<path d="M 59.2 222.71 L 66 222.71 L 66 229.51 L 59.2 229.51 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 69.03 212.63 L 75.83 212.63 L 75.83 219.43 L 69.03 219.43 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"`.
+        result = result && `/>` && |\n|.
+        result = result && `<path d="M 78.86 252.96 L 85.66 252.96 L 85.66 259.76 L 78.86 259.76 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"`.
+        result = result && `/>` && |\n|.
+        result = result && `<path d="M 88.7 242.88 L 95.5 242.88 L 95.5 249.68 L 88.7 249.68 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 98.53 232.79 L 105.33 232.79 L 105.33 239.59 L 98.53 239.59 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="`.
+        result = result && `1"/>` && |\n|.
+        result = result && `<path d="M 108.36 222.71 L 115.16 222.71 L 115.16 229.51 L 108.36 229.51 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 118.2 212.63 L 125 212.63 L 125 219.43 L 118.2 219.43 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 128.03 252.96 L 134.83 252.96 L 134.83 259.76 L 128.03 259.76 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 137.86 242.88 L 144.66 242.88 L 144.66 249.68 L 137.86 249.68 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 147.7 232.79 L 154.5 232.79 L 154.5 239.59 L 147.7 239.59 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"`.
+        result = result && `/>` && |\n|.
+        result = result && `<path d="M 157.53 222.71 L 164.33 222.71 L 164.33 229.51 L 157.53 229.51 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 167.36 212.63 L 174.16 212.63 L 174.16 219.43 L 167.36 219.43 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 177.2 252.96 L 184 252.96 L 184 259.76 L 177.2 259.76 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width="1"/>` && |\n|.
+        result = result && `<path d="M 187.03 242.88 L 193.83 242.88 L 193.83 249.68 L 187.03 249.68 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 196.86 232.79 L 203.66 232.79 L 203.66 239.59 L 196.86 239.59 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 206.69 222.71 L 213.49 222.71 L 213.49 229.51 L 206.69 229.51 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 216.53 212.63 L 223.33 212.63 L 223.33 219.43 L 216.53 219.43 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 226.36 252.96 L 233.16 252.96 L 233.16 259.76 L 226.36 259.76 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 236.19 242.88 L 242.99 242.88 L 242.99 249.68 L 236.19 249.68 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 246.03 232.79 L 252.83 232.79 L 252.83 239.59 L 246.03 239.59 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 255.86 222.71 L 262.66 222.71 L 262.66 229.51 L 255.86 229.51 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 265.69 212.63 L 272.49 212.63 L 272.49 219.43 L 265.69 219.43 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 275.53 252.96 L 282.33 252.96 L 282.33 259.76 L 275.53 259.76 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 285.36 242.88 L 292.16 242.88 L 292.16 249.68 L 285.36 249.68 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 295.19 232.79 L 301.99 232.79 L 301.99 239.59 L 295.19 239.59 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 305.03 222.71 L 311.83 222.71 L 311.83 229.51 L 305.03 229.51 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 314.86 212.63 L 321.66 212.63 L 321.66 219.43 L 314.86 219.43 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 324.69 252.96 L 331.49 252.96 L 331.49 259.76 L 324.69 259.76 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 334.52 242.88 L 341.32 242.88 L 341.32 249.68 L 334.52 249.68 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 344.36 232.79 L 351.16 232.79 L 351.16 239.59 L 344.36 239.59 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 354.19 222.71 L 360.99 222.71 L 360.99 229.51 L 354.19 229.51 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 364.02 212.63 L 370.82 212.63 L 370.82 219.43 L 364.02 219.43 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 373.86 252.96 L 380.66 252.96 L 380.66 259.76 L 373.86 259.76 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 383.69 242.88 L 390.49 242.88 L 390.49 249.68 L 383.69 249.68 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 393.52 232.79 L 400.32 232.79 L 400.32 239.59 L 393.52 239.59 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 403.36 222.71 L 410.16 222.71 L 410.16 229.51 L 403.36 229.51 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 413.19 212.63 L 419.99 212.63 L 419.99 219.43 L 413.19 219.43 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 423.02 252.96 L 429.82 252.96 L 429.82 259.76 L 423.02 259.76 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 432.86 242.88 L 439.66 242.88 L 439.66 249.68 L 432.86 249.68 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 442.69 232.79 L 449.49 232.79 L 449.49 239.59 L 442.69 239.59 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 452.52 222.71 L 459.32 222.71 L 459.32 229.51 L 452.52 229.51 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 462.35 212.63 L 469.15 212.63 L 469.15 219.43 L 462.35 219.43 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 472.19 252.96 L 478.99 252.96 L 478.99 259.76 L 472.19 259.76 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 482.02 242.88 L 488.82 242.88 L 488.82 249.68 L 482.02 249.68 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 491.85 232.79 L 498.65 232.79 L 498.65 239.59 L 491.85 239.59 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 501.69 222.71 L 508.49 222.71 L 508.49 229.51 L 501.69 229.51 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 511.52 212.63 L 518.32 212.63 L 518.32 219.43 L 511.52 219.43 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 521.35 252.96 L 528.15 252.96 L 528.15 259.76 L 521.35 259.76 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 531.19 242.88 L 537.99 242.88 L 537.99 249.68 L 531.19 249.68 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 541.02 232.79 L 547.82 232.79 L 547.82 239.59 L 541.02 239.59 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 550.85 222.71 L 557.65 222.71 L 557.65 229.51 L 550.85 229.51 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 560.69 212.63 L 567.49 212.63 L 567.49 219.43 L 560.69 219.43 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 570.52 252.96 L 577.32 252.96 L 577.32 259.76 L 570.52 259.76 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 580.35 242.88 L 587.15 242.88 L 587.15 249.68 L 580.35 249.68 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 590.18 232.79 L 596.98 232.79 L 596.98 239.59 L 590.18 239.59 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 600.02 222.71 L 606.82 222.71 L 606.82 229.51 L 600.02 229.51 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 609.85 212.63 L 616.65 212.63 L 616.65 219.43 L 609.85 219.43 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
+        result = result && `<path d="M 619.68 252.96 L 626.48 252.96 L 626.48 259.76 L 619.68 259.76 Z" fill="#DDAA33" stroke="#FFFFFF" stroke-width`.
+        result = result && `="1"/>` && |\n|.
         result = result && `</svg>` && |\n|.
       WHEN `pie-eight`.
         result = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" font-family="Helvetica`.

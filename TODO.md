@@ -225,7 +225,7 @@ with these.
   the checks files broken on purpose (not well-formed, outside the subset, a text cut off, two
   texts on each other) and fails unless all of them are rejected.
   *Done when:* the workflow is green and its artifact holds a picture of every sample.
-- [ ] **3.3 Looked at.** Every picture of 3.2 looked at by a person: labels cut off or
+- [x] **3.3 Looked at.** Every picture of 3.2 looked at by a person: labels cut off or
   overlapping, bars outside the plot, a legend on the plot are defects and are fixed in their
   class, with a test that would have caught them.
   *Done when:* `AGENTS.md` says which run was looked at and what was fixed.

@@ -351,8 +351,9 @@ CLASS zabaputil_cl_util_chart_axis IMPLEMENTATION.
 
   METHOD fit_value.
 
-    " as many steps as the length has room for, fewer while labels overlap
-    DATA(lv_count) = nmax( val1 = 1
+    " as many steps as the length has room for, at least two, fewer while
+    " labels overlap
+    DATA(lv_count) = nmax( val1 = 2
                            val2 = CONV i( trunc( mv_length / step_length ) ) ).
     WHILE lv_count >= 1.
       mo_scale = zabaputil_cl_util_chart_scale=>linear( min   = mv_min

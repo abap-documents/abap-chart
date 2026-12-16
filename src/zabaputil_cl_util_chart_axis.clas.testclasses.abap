@@ -52,6 +52,7 @@ CLASS ltcl_axis DEFINITION FINAL
     METHODS value_room FOR TESTING.
     METHODS value_short_and_long FOR TESTING.
     METHODS value_fewer_ticks FOR TESTING.
+    METHODS value_short_axis FOR TESTING.
     METHODS value_position FOR TESTING.
     METHODS value_negative_base FOR TESTING.
     METHODS category_three FOR TESTING.
@@ -143,6 +144,24 @@ CLASS ltcl_axis IMPLEMENTATION.
                                         act = lo_axis->overhang_end( ) ).
     cl_abap_unit_assert=>assert_equals( exp = 3
                                         act = lo_axis->overhang_start( ) ).
+
+  ENDMETHOD.
+
+  METHOD value_short_axis.
+
+    " 66 pixels have room for one step of 50 - two are wanted, and the
+    " labels 33 apart do not overlap
+    DATA(lo_axis) = zabaputil_cl_util_chart_axis=>value( min  = 0
+                                                         max  = 1625
+                                                         side = zabaputil_cl_util_chart_axis=>side-left
+                                                         font = mo_font ).
+    lo_axis->fit( 66 ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `0` ) ( `1000` ) ( `2000` ) )
+                                        act = texts( lo_axis ) ).
+    " 20 pixels: two steps overlap, one is left
+    lo_axis->fit( 20 ).
+    cl_abap_unit_assert=>assert_equals( exp = 2
+                                        act = lines( lo_axis->ticks( ) ) ).
 
   ENDMETHOD.
 
