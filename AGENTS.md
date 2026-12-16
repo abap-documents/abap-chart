@@ -218,5 +218,12 @@ Choices TODO.md left open, and what was taken.
   character and drops blanks before `...`; `wrap( )` breaks at blanks only. The height of a
   line is 1.2 times the size, the height of a capital `cap_height` (0.718, the CapHeight of
   the AFM) - what labels are centred on.
+- **Numbers (1.4)**: `ty_s_format` has `decimals` with a flag `fixed` - an initial format
+  must give sensible numbers, and 0 decimals is a real choice. Without `fixed`, an axis passes
+  the decimals of its step and a value is written with at most 2 decimals, trailing zeros
+  dropped. The sign stands before the prefix (`-$5`). The whole part and the decimals are
+  rounded apart, each as a whole number of at most 16 digits - the transpiler holds a packed
+  number as a JavaScript number, which is exact up to 2^53 only; a number of 10^21 or more
+  raises. A rounding at the ninth decimal comes first, so `1.005` is `1.01`.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).

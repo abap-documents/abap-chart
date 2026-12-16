@@ -131,7 +131,7 @@ with these.
   *Done when:* tests check the width of known strings against the AFM values, the fitting at the
   edge (one character more does not fit), a text that fits unchanged, an empty text, a word longer
   than the width.
-- [ ] **1.4 `zabaputil_cl_util_chart_format`.** `ty_s_format` in the facade: decimals (fixed, or
+- [x] **1.4 `zabaputil_cl_util_chart_format`.** `ty_s_format` in the facade: decimals (fixed, or
   automatic: those of the tick step), decimal separator, group separator, prefix, suffix.
   `number( val format )` writes a number by it; `tick_decimals( step )` the decimals a step
   needs. No system call: the separators come from the caller, the defaults are `.` and none.
