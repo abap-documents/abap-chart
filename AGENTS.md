@@ -366,5 +366,10 @@ Choices TODO.md left open, and what was taken.
   at 36 pt from the top left. The case "broken on purpose" is a gradient - an element that
   `skipped( )` names; an element abap-pdf does not know at all it ignores without a word, so
   the subset check of the render check stays the first guard.
+- **README (9.1)**: the documentation of what exists replaces the plan - install, the example
+  (still `ltcl_samples=>readme( )`), the chart types with pictures from `test/svg/` (GitHub
+  shows an SVG of the repository as an image), the configuration and the number format as
+  tables, colours, how labels fit, PDF, other outputs, accessibility, the classes, what is not
+  supported, the checks. The phases and open questions of the plan live on in TODO.md.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).

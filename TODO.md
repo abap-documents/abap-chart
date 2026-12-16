@@ -293,7 +293,7 @@ with these.
 
 ## 9 - Documentation
 
-- [ ] **9.1 README.** Replace the plan by the documentation of what exists: the chart types, the
+- [x] **9.1 README.** Replace the plan by the documentation of what exists: the chart types, the
   configuration, the format of numbers, the palette, the use with abap-pdf, what is not
   supported.
 - [ ] **9.2 `zabaputil_cl_util_chart_demo`.** Sample data and one chart of every type, to try the
