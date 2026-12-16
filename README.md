@@ -2,8 +2,12 @@
 
 Create charts purely in ABAP – bar, line and pie charts as SVG, ready for PDF and the browser.
 
-> **Status: plan.** Nothing is built yet. This file says what the project is going to be;
-> [TODO.md](TODO.md) is the list of tasks it is built by, in their order.
+> **Status: phases 0 to 3 built.** What exists: the core (drawing interface, SVG writer, text
+> widths, number format, scales and ticks, colours, axes, legend, layout, reading the data),
+> bar charts (vertical and horizontal, grouped and stacked), line charts and pie charts, and
+> the check in a workflow that parses, checks and renders every sample chart. The rest of this
+> file is the plan: area, donut, scatter, combined charts, a time axis and annotations are not
+> built yet. [TODO.md](TODO.md) is the list of tasks it is built by, in their order.
 
 ## What it is for
 
