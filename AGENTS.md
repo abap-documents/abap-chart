@@ -28,7 +28,7 @@ code, comments, commit messages, documentation.
 | Combined chart | `zabaputil_cl_util_chart_combo` | Bars and lines in one plot, a second value axis (phase 5) |
 | Time axis | `zabaputil_cl_util_chart_time` | Dates on an axis (phase 6) |
 | Annotations | `zabaputil_cl_util_chart_note` | Value labels, reference lines, notes (phase 7) |
-| Demo | `zabaputil_cl_util_chart_demo` | Sample data and one chart of every type (phase 9) |
+| Demo | `zabaputil_cl_util_chart_demo` | Sample data and one chart of every type |
 | Context | `zabaputil_cl_util_chart_ctx` | Copy of the context class of abap-util/technical-api |
 | Exception | `zabaputil_cx_util_chart_error` | Copy of the exception of abap-util/technical-api |
 | System calls | `zabaputil_cl_util_chart_sys` | Only if a call is missing in technical-api |
@@ -371,5 +371,10 @@ Choices TODO.md left open, and what was taken.
   shows an SVG of the repository as an image), the configuration and the number format as
   tables, colours, how labels fit, PDF, other outputs, accessibility, the classes, what is not
   supported, the checks. The phases and open questions of the plan live on in TODO.md.
+- **The demo (9.2)**: `zabaputil_cl_util_chart_demo` has its own made-up data (months,
+  shares, points), `chart( type )` - one chart of each type, its configuration the example of
+  how such a chart is asked for - and `charts( )`. It implements no console interface of the
+  system (that would be an SAP API in the classes). The six demo charts are samples too
+  (`demo-<type>`), so the expected files, the render check and the PDF check cover them.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).

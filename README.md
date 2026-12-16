@@ -72,7 +72,9 @@ This example runs as a unit test (`ltcl_samples=>readme( )` in the test class of
 | ![Stacked bars](test/svg/bar-stacked-negative.svg) | ![Horizontal bars](test/svg/bar-horizontal-grouped.svg) | ![Lines](test/svg/line-four-series.svg) |
 | ![Stacked areas](test/svg/area-stacked.svg) | ![Donut](test/svg/donut-eight.svg) | ![Scatter](test/svg/scatter-negative.svg) |
 
-Every sample chart of the tests is in [test/svg/](test/svg/).
+Every sample chart of the tests is in [test/svg/](test/svg/). To try the classes on a system,
+`zabaputil_cl_util_chart_demo=>chart( type )` draws one chart of a type from sample data, and
+`charts( )` one of every type.
 
 ## The configuration
 
@@ -179,6 +181,7 @@ series and the range of the values.
 | `zabaputil_cl_util_chart_scale`, `_format`, `_color`, `_text` | Ticks, numbers, colours, text widths |
 | `zabaputil_if_util_chart_draw`, `zabaputil_cl_util_chart_svg` | The drawing interface and the SVG writer |
 | `zabaputil_if_util_chart_font` | Text metrics of the caller |
+| `zabaputil_cl_util_chart_demo` | Sample data and one chart of every type |
 | `zabaputil_cl_util_chart_ctx`, `zabaputil_cx_util_chart_error` | Copies of the context class and the exception of [technical-api](https://github.com/abap-util/technical-api) |
 
 ## Not supported
