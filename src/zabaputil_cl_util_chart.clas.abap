@@ -52,7 +52,7 @@ CLASS zabaputil_cl_util_chart DEFINITION
         area    TYPE string VALUE `AREA`,
         "! a pie with a hole and the total in it
         donut   TYPE string VALUE `DONUT`,
-        "! points by two values (phase 4)
+        "! points by two values: the category component is the number x
         scatter TYPE string VALUE `SCATTER`,
       END OF type.
 
@@ -220,7 +220,7 @@ CLASS zabaputil_cl_util_chart IMPLEMENTATION.
       ls_config-height = default_height.
     ENDIF.
     IF ls_config-type <> type-bar AND ls_config-type <> type-line AND ls_config-type <> type-pie
-        AND ls_config-type <> type-area AND ls_config-type <> type-donut.
+        AND ls_config-type <> type-area AND ls_config-type <> type-donut AND ls_config-type <> type-scatter.
       RAISE EXCEPTION TYPE zabaputil_cx_util_chart_error
         EXPORTING
           val = |Chart: the type { config-type } is not built|.
@@ -255,6 +255,11 @@ CLASS zabaputil_cl_util_chart IMPLEMENTATION.
                     style = VALUE #( fill      = zabaputil_cl_util_chart_color=>ink-text
                                      font_size = zabaputil_cl_util_chart_axis=>label_size
                                      anchor    = zabaputil_if_util_chart_draw=>anchor-middle ) ).
+    ELSEIF ls_config-type = type-scatter.
+      zabaputil_cl_util_chart_point=>draw( data   = ls_data
+                                           config = ls_config
+                                           canvas = canvas
+                                           font   = lo_font ).
     ELSEIF ls_config-type = type-pie OR ls_config-type = type-donut.
       zabaputil_cl_util_chart_pie=>draw( data   = ls_data
                                          config = ls_config
@@ -302,11 +307,13 @@ CLASS zabaputil_cl_util_chart IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    result = |{ result }: { lv_count } { COND #( WHEN lv_count = 1 THEN `category` ELSE `categories` ) }|.
-    IF lv_count = 1.
-      result = |{ result } ({ data-t_category[ 1 ] })|.
+    IF to_upper( config-type ) = type-scatter.
+      " the positions are numbers: no first and last
+      result = |{ result }: { lv_count } { COND #( WHEN lv_count = 1 THEN `point` ELSE `points` ) } per series|.
+    ELSEIF lv_count = 1.
+      result = |{ result }: 1 category ({ data-t_category[ 1 ] })|.
     ELSE.
-      result = |{ result } from { data-t_category[ 1 ] } to { data-t_category[ lv_count ] }|.
+      result = |{ result }: { lv_count } categories from { data-t_category[ 1 ] } to { data-t_category[ lv_count ] }|.
     ENDIF.
     result = |{ result }, { lines( data-t_series ) } series (|
           && concat_lines_of( table = VALUE string_table( FOR ls_series IN data-t_series ( ls_series-label ) )

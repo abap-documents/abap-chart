@@ -22,9 +22,9 @@ code, comments, commit messages, documentation.
 | Legend | `zabaputil_cl_util_chart_legend` | The legend: room, rows, entries |
 | Layout | `zabaputil_cl_util_chart_layout` | Title, legend and axes take their room; the plot is what is left |
 | Bar chart | `zabaputil_cl_util_chart_bar` | Vertical and horizontal, grouped and stacked |
-| Line chart | `zabaputil_cl_util_chart_line` | Line, and area (phase 4) |
-| Pie chart | `zabaputil_cl_util_chart_pie` | Pie, and donut (phase 4) |
-| Scatter chart | `zabaputil_cl_util_chart_point` | Points by two values (phase 4) |
+| Line chart | `zabaputil_cl_util_chart_line` | Line and area |
+| Pie chart | `zabaputil_cl_util_chart_pie` | Pie and donut |
+| Scatter chart | `zabaputil_cl_util_chart_point` | Points by two values |
 | Combined chart | `zabaputil_cl_util_chart_combo` | Bars and lines in one plot, a second value axis (phase 5) |
 | Time axis | `zabaputil_cl_util_chart_time` | Dates on an axis (phase 6) |
 | Annotations | `zabaputil_cl_util_chart_note` | Value labels, reference lines, notes (phase 7) |
@@ -340,5 +340,12 @@ Choices TODO.md left open, and what was taken.
   of the ring where they fit; in the hole the total of the series, bold in 16 and written in
   the caller's format, with the label of the series below - left out where the hole is too
   small for them.
+- **Scatter (4.3)**: `zabaputil_cl_util_chart_point`; the categories, read as text, are
+  turned back into numbers (`positions( )`) - one that is no number raises. Each series gives
+  one point per row. Both axes are value axes without zero forced in, each padded by 2 % of
+  the span beyond the outermost points before the ticks are rounded, so that no marker sits
+  on the edge of the plot. The line at zero (or the nearest end of a domain) is drawn on both
+  axes. The legend shows the marker alone (`points` of the legend entry). The description
+  counts points per series instead of naming a first and a last category.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).
