@@ -199,5 +199,11 @@ Choices TODO.md left open, and what was taken.
   colour). An arc is circular (one radius): slices, rings and markers need no more, and a
   second writer has less to translate. The test double `ltd_canvas` in the test class of the
   facade writes every call down as a line.
+- **The SVG writer (1.2)**: `font-family="Helvetica, Arial, sans-serif"` on the root, so a
+  browser draws the texts in the font their widths were measured in, or the nearest; abap-pdf
+  draws Helvetica anyway. A colour is written in upper case. A stroke without a width gets
+  `stroke-width="1"` written out. `text-anchor` is written for `middle` and `end` only.
+  Numbers are rounded to hundredths by the assignment to a packed number (half away from
+  zero), so `0.125` is `0.13`.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).

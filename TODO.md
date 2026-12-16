@@ -114,7 +114,7 @@ with these.
   pixels from the top left; a text stands on its baseline.
   *Done when:* the interface has ABAP Doc for every method and type, and a test double in a
   test class records the calls.
-- [ ] **1.2 `zabaputil_cl_util_chart_svg`.** Implements the drawing interface and returns the
+- [x] **1.2 `zabaputil_cl_util_chart_svg`.** Implements the drawing interface and returns the
   SVG as a string: the root with `xmlns`, `width`, `height`, `viewBox` and `role="img"`,
   `<title>` and `<desc>` first, then the shapes in the order they were drawn. Numbers with at
   most 2 decimals, a dot and no exponent; text escaped with the five entities of XML (the
