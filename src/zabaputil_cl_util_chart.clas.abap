@@ -83,9 +83,11 @@ CLASS zabaputil_cl_util_chart DEFINITION
         "! what the chart shows, in words, for screen readers; empty: a
         "! description is written from the data
         description TYPE string,
-        "! the title of the category axis
+        "! the title of the category axis - along the bottom, or on the
+        "! left for horizontal bars
         x_title     TYPE string,
-        "! the title of the value axis
+        "! the title of the value axis - on the left, or along the bottom
+        "! for horizontal bars
         y_title     TYPE string,
         "! the width in pixels; 0: 640
         width       TYPE i,

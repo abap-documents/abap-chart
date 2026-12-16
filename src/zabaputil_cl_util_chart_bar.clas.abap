@@ -2,7 +2,9 @@
 "! Bars: a band per category and a bar per series in it, from the line at
 "! zero up for a positive value and down for a negative one - or, stacked,
 "! one bar per category with the series on top of each other: the
-"! positive values up from zero, the negative ones down from it. Called by
+"! positive values up from zero, the negative ones down from it. With
+"! horizontal set, the categories stand one below the other on the left
+"! and the bars grow to the right (and left). Called by
 "! zabaputil_cl_util_chart=>draw( ) for the type bar.
 CLASS zabaputil_cl_util_chart_bar DEFINITION
   PUBLIC
@@ -16,6 +18,10 @@ CLASS zabaputil_cl_util_chart_bar DEFINITION
 
     "! A bar lower than this is not drawn: a value of zero
     CONSTANTS tiny TYPE f VALUE '0.01'.
+
+    "! The share of the width the category labels of horizontal bars may
+    "! take at most
+    CONSTANTS label_share TYPE f VALUE '0.33'.
 
     "! Draws the bar chart of the data
     "! @parameter data   | the data, read
@@ -122,14 +128,24 @@ CLASS zabaputil_cl_util_chart_bar IMPLEMENTATION.
                                   val2 = ls_segment-to ) ).
     ENDLOOP.
 
-    DATA(lo_value) = zabaputil_cl_util_chart_axis=>value( min    = lv_min
-                                                          max    = lv_max
-                                                          side   = zabaputil_cl_util_chart_axis=>side-left
-                                                          font   = font
-                                                          format = config-format ).
-    DATA(lo_category) = zabaputil_cl_util_chart_axis=>category( labels = data-t_category
-                                                                side   = zabaputil_cl_util_chart_axis=>side-bottom
-                                                                font   = font ).
+    " vertical: values on the left, categories along the bottom;
+    " horizontal: the other way round
+    DATA(lv_horizontal) = config-horizontal.
+    DATA(lo_value) = zabaputil_cl_util_chart_axis=>value(
+                         min    = lv_min
+                         max    = lv_max
+                         side   = COND #( WHEN lv_horizontal = abap_true
+                                          THEN zabaputil_cl_util_chart_axis=>side-bottom
+                                          ELSE zabaputil_cl_util_chart_axis=>side-left )
+                         font   = font
+                         format = config-format ).
+    DATA(lo_category) = zabaputil_cl_util_chart_axis=>category(
+                            labels   = data-t_category
+                            side     = COND #( WHEN lv_horizontal = abap_true
+                                               THEN zabaputil_cl_util_chart_axis=>side-left
+                                               ELSE zabaputil_cl_util_chart_axis=>side-bottom )
+                            font     = font
+                            max_room = config-width * label_share ).
 
     DATA(lo_layout) = zabaputil_cl_util_chart_layout=>create( width  = CONV f( config-width )
                                                               height = CONV f( config-height )
@@ -141,10 +157,17 @@ CLASS zabaputil_cl_util_chart_bar IMPLEMENTATION.
                                                     ( label = ls_entry-label color = ls_entry-color ) )
                                  font    = font ) ).
     ENDIF.
-    lo_layout->set_axes( left         = lo_value
-                         bottom       = lo_category
-                         left_title   = config-y_title
-                         bottom_title = config-x_title ).
+    IF lv_horizontal = abap_true.
+      lo_layout->set_axes( left         = lo_category
+                           bottom       = lo_value
+                           left_title   = config-x_title
+                           bottom_title = config-y_title ).
+    ELSE.
+      lo_layout->set_axes( left         = lo_value
+                           bottom       = lo_category
+                           left_title   = config-y_title
+                           bottom_title = config-x_title ).
+    ENDIF.
     lo_layout->plot( ).
     lo_layout->draw( canvas ).
 
@@ -160,12 +183,23 @@ CLASS zabaputil_cl_util_chart_bar IMPLEMENTATION.
       IF abs( lv_to - lv_from ) < tiny.
         CONTINUE.
       ENDIF.
-      canvas->rect( x      = ls_band-inner_start + ( ls_segment-slot - 1 ) * lv_width + lv_space / 2
-                    y      = nmin( val1 = lv_from
-                                   val2 = lv_to )
-                    width  = lv_width - lv_space
-                    height = abs( lv_to - lv_from )
-                    style  = VALUE #( fill = data-t_series[ ls_segment-series ]-color ) ).
+      DATA(lv_slot) = ls_band-inner_start + ( ls_segment-slot - 1 ) * lv_width + lv_space / 2.
+      DATA(ls_fill) = VALUE zabaputil_if_util_chart_draw=>ty_s_style( fill = data-t_series[ ls_segment-series ]-color ).
+      IF lv_horizontal = abap_true.
+        canvas->rect( x      = nmin( val1 = lv_from
+                                     val2 = lv_to )
+                      y      = lv_slot
+                      width  = abs( lv_to - lv_from )
+                      height = lv_width - lv_space
+                      style  = ls_fill ).
+      ELSE.
+        canvas->rect( x      = lv_slot
+                      y      = nmin( val1 = lv_from
+                                     val2 = lv_to )
+                      width  = lv_width - lv_space
+                      height = abs( lv_to - lv_from )
+                      style  = ls_fill ).
+      ENDIF.
     ENDLOOP.
 
     lo_layout->draw_base( canvas ).

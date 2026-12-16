@@ -198,7 +198,7 @@ with these.
 - [x] **2.2 Stacked bars.** Positive values stacked up from zero, negative values down from
   zero, per category.
   *Done when:* expected files for a stack of three series, and one with negative values.
-- [ ] **2.3 Horizontal bars.** Categories on the left, values along the bottom - grouped and
+- [x] **2.3 Horizontal bars.** Categories on the left, values along the bottom - grouped and
   stacked; long category labels shortened to at most a third of the chart.
   *Done when:* expected files for grouped and stacked horizontal bars with long labels.
 - [ ] **2.4 `zabaputil_cl_util_chart_line`.** A line per series through the centre of each
