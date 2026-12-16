@@ -122,7 +122,7 @@ with these.
   *Done when:* unit tests compare the SVG of every method, of a text with `<`, `&`, quotes and
   a line break, and of negative and fractional coordinates; every element and attribute written
   is in the subset of `AGENTS.md`.
-- [ ] **1.3 Text widths.** `zabaputil_if_util_chart_font` with `width( val size bold )` and
+- [x] **1.3 Text widths.** `zabaputil_if_util_chart_font` with `width( val size bold )` and
   `height( size )`; `zabaputil_cl_util_chart_text` implements it with the widths of Helvetica
   and Helvetica-Bold for the printable ASCII characters (taken over from abap-pdf, with the
   notice of the font metrics) and one average width for every other character. `fit( val width

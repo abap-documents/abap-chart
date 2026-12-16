@@ -162,6 +162,12 @@ lints it. Every action is pinned to a commit sha with the tag as a comment.
 What runs without an SAP system proves that the code parses, lints and runs under the
 transpiler - not that a system activates it. Say which checks ran.
 
+## Where the numbers come from
+
+- **Character widths** of `zabaputil_cl_util_chart_text`: the AFM files of Helvetica and
+  Helvetica-Bold (Adobe Core 14), as `zabaputil_cl_util_pdf_font_std` of abap-pdf holds them;
+  the characters 32 to 126. Notice in `LICENSES-THIRD-PARTY.txt`.
+
 ## Rules
 
 1. **Releases**: `main` is Standard ABAP from 7.50 on and ABAP Cloud; the branch `702` is
@@ -205,5 +211,12 @@ Choices TODO.md left open, and what was taken.
   `stroke-width="1"` written out. `text-anchor` is written for `middle` and `end` only.
   Numbers are rounded to hundredths by the assignment to a packed number (half away from
   zero), so `0.125` is `0.13`.
+- **Text widths (1.3)**: only the printable ASCII characters (32 to 126) have their own
+  width; every other character counts 556 (bold 611) per 1000 of the size - the width of a
+  digit, near the average of Latin letters. A character is found in a constant string of the
+  95 characters, so no code page conversion (a system call) is needed. `fit( )` cuts at a
+  character and drops blanks before `...`; `wrap( )` breaks at blanks only. The height of a
+  line is 1.2 times the size, the height of a capital `cap_height` (0.718, the CapHeight of
+  the AFM) - what labels are centred on.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).
