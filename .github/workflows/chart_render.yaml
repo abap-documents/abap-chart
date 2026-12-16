@@ -22,13 +22,13 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Liberation Sans 2.1.5 of the Debian/Ubuntu package fonts-liberation: the
-  # glyphs the texts are measured on. A runner image with other fonts fails
-  # here rather than measuring differently; to move the font, change the
-  # checksums and say so in the change.
-  FONT_DIR: /usr/share/fonts/truetype/liberation
-  FONT_REGULAR_SHA256: '4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144'
-  FONT_BOLD_SHA256: '3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582'
+  # Liberation Sans 2.1.5 as the Debian/Ubuntu package fonts-liberation
+  # 1:2.1.5-3 has it: the glyphs the texts are measured on. Downloaded and
+  # checked by its sha256, not taken from the runner image, whose fonts may
+  # differ. To move the font, change version, URL and sha256 together and say
+  # so in the change.
+  FONTS_DEB_URL: 'http://archive.ubuntu.com/ubuntu/pool/main/f/fonts-liberation/fonts-liberation_2.1.5-3_all.deb'
+  FONTS_DEB_SHA256: '065c2ab1abc9108b17d401016dc594b79750904390f095845c93bb06e1153acc'
 
 jobs:
   chart_render:
@@ -39,13 +39,13 @@ jobs:
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version: '22'
-    - name: The font, by its checksums
+    - name: The font, by its checksum
       run: |
-        if [ ! -f "$FONT_DIR/LiberationSans-Regular.ttf" ]; then
-          sudo apt-get update -q && sudo apt-get install -y -q fonts-liberation
-        fi
-        echo "$FONT_REGULAR_SHA256  $FONT_DIR/LiberationSans-Regular.ttf" | sha256sum -c -
-        echo "$FONT_BOLD_SHA256  $FONT_DIR/LiberationSans-Bold.ttf" | sha256sum -c -
+        deb="$RUNNER_TEMP/fonts-liberation.deb"
+        curl -sSfL --retry 4 -o "$deb" "$FONTS_DEB_URL"
+        echo "$FONTS_DEB_SHA256  $deb" | sha256sum -c -
+        dpkg-deb -x "$deb" "$RUNNER_TEMP/fonts"
+        echo "FONT_DIR=$RUNNER_TEMP/fonts/usr/share/fonts/truetype/liberation" >> "$GITHUB_ENV"
     - run: npm ci
     - run: npm run auto_transpile
     - name: Check and render every sample

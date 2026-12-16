@@ -193,10 +193,12 @@ twice (`test_unit`: as `main` ships and after the downport, linted at v702) and 
 lints it. Every action is pinned to a commit sha with the tag as a comment.
 
 `chart_render` (pull request and push to `main`) runs the render check on the runner: it
-checks the two font files of Liberation Sans by their sha256 (installing `fonts-liberation`
-if the image lacks it), transpiles, runs `chart-render.mjs` and uploads the SVG and PNG files
-and `report.txt` as the artifact `chart-render`, also when the check fails. To move the
-font, change the checksums in the `env` of the workflow and say so in the change.
+downloads the package `fonts-liberation` 1:2.1.5-3 from the Ubuntu archive, checks it by its
+sha256 and unpacks the fonts from it (not those of the runner image), transpiles, runs
+`chart-render.mjs` and uploads the SVG and PNG files and `report.txt` as the artifact
+`chart-render`, also when the check fails. To move the font, change version, URL and sha256
+in the `env` of the workflow together and say so in the change. Locally the fonts of the
+same package version, installed, give the same glyphs.
 
 What runs without an SAP system proves that the code parses, lints and runs under the
 transpiler - not that a system activates it. Say which checks ran.
@@ -325,9 +327,10 @@ Choices TODO.md left open, and what was taken.
   texts overlap when their glyph boxes share more than half a pixel each way. XML is parsed
   with saxes (strict XML 1.0, no undefined entities) - a dev dependency, as the renderer; no
   ABAP depends on either.
-- **The workflow (3.2)**: the font comes from the runner's package `fonts-liberation`, pinned
-  by the sha256 of its two files rather than downloaded - a new runner image with other fonts
-  makes the run fail instead of measuring differently. The files broken on purpose are part of
+- **The workflow (3.2)**: the font is the package `fonts-liberation` 1:2.1.5-3, downloaded
+  from the Ubuntu archive and pinned by its sha256. The first run took the fonts of the runner
+  image and checked them by the sha256 of the files: `LiberationSans-Regular.ttf` of the image
+  is not the one of the package, so the image's fonts are not used. The files broken on purpose are part of
   every run of the script, so the workflow needs no step of its own for them.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).
