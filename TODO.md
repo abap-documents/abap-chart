@@ -289,7 +289,7 @@ with these.
   of 3.2.
   *Done when:* the workflow is green, and a sample with an element outside the subset makes it
   red.
-- [ ] **8.2 README.** The few lines of ABAP that place a chart in a PDF.
+- [x] **8.2 README.** The few lines of ABAP that place a chart in a PDF.
 
 ## 9 - Documentation
 

@@ -69,13 +69,30 @@ DATA(lv_svg) = zabaputil_cl_util_chart=>svg(
                     y_title  = `EUR`
                     format   = VALUE #( group = `.` decimal = `,` ) ) ).
 
-" the same chart in a PDF, with abap-pdf
+```
+
+### Into a PDF
+
+[abap-pdf](https://github.com/abap-util/abap-pdf) places the SVG on a page as it is - lines,
+curves and texts, sharp at every size. abap-pdf is no dependency of this repository; these are
+its classes:
+
+```abap
+DATA(lo_pdf) = zabaputil_cl_util_pdf=>create( orientation = `L` ).   " A4 landscape, in points
+DATA(lo_page) = lo_pdf->add_page( ).
+
 zabaputil_cl_util_pdf_svg=>create( lv_svg )->draw( pdf  = lo_pdf
                                                    page = lo_page
-                                                   x    = 20
-                                                   y    = 40
-                                                   w    = 170 ).
+                                                   x    = 36
+                                                   y    = 36
+                                                   w    = 770 ).   " the height follows
+
+DATA(lv_file) = lo_pdf->render( ).   " the PDF as an xstring
 ```
+
+These are the calls the workflow `chart_render` makes for every sample chart
+(`.github/scripts/chart-pdf.mjs`, abap-pdf at a pinned commit); it fails when abap-pdf would
+leave out a part of a chart.
 
 ## How it is built
 
