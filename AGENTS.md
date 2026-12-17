@@ -58,7 +58,7 @@ needs no change in the core.
 ## The SVG subset
 
 The SVG writer writes only what `zabaputil_cl_util_pdf_svg` of
-[abap-pdf](https://github.com/abap-util/abap-pdf) reads, so that every chart can be placed in a
+[abap-pdf](https://github.com/abap-documents/abap-pdf) reads, so that every chart can be placed in a
 PDF as it is. Checked against abap-pdf at `41e59886654559e1f7131d20531a8b9b1a75b2fb`; the
 method named is the one of `zabaputil_cl_util_pdf_svg` that reads it.
 
