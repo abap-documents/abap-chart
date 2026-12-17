@@ -6,7 +6,7 @@
  * that SVG is a good picture they cannot say. This script writes the SVG of
  * every sample with the transpiled classes (run `npm run auto_transpile`
  * first) - the samples of ltcl_samples, the local test class of
- * zabaputil_cl_util_chart - into a folder and checks each file:
+ * zabapdoc_cl_adoc_chart - into a folder and checks each file:
  *
  *   1. parsed as XML (saxes, strict XML 1.0);
  *   2. within the SVG subset of AGENTS.md: the elements, the attributes, the
@@ -212,7 +212,7 @@ if (!fs.existsSync(path.join(output, 'init.mjs'))) {
 const init = await import(pathToFileURL(path.join(output, 'init.mjs')).href);
 await init.initializeABAP();
 const { ltcl_samples: samples } = await import(
-  pathToFileURL(path.join(output, 'project', 'zabaputil_cl_util_chart.clas.testclasses.mjs')).href);
+  pathToFileURL(path.join(output, 'project', 'zabapdoc_cl_adoc_chart.clas.testclasses.mjs')).href);
 const str = (value) => {
   const result = new abap.types.String();
   result.set(value);

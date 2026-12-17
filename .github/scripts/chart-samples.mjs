@@ -3,7 +3,7 @@
  * chart-samples - the SVG of every sample chart, as the classes write it now.
  *
  * The samples are those of ltcl_samples, the local test class of
- * zabaputil_cl_util_chart - one place for the unit tests and for the
+ * zabapdoc_cl_adoc_chart - one place for the unit tests and for the
  * scripts. This script runs the transpiled classes (run `npm run
  * auto_transpile` first) and writes one file per sample, <name>.svg, into a
  * folder:
@@ -33,7 +33,7 @@ if (!fs.existsSync(path.join(output, 'init.mjs'))) {
 const init = await import(pathToFileURL(path.join(output, 'init.mjs')).href);
 await init.initializeABAP();
 const { ltcl_samples: samples } = await import(
-  pathToFileURL(path.join(output, 'project', 'zabaputil_cl_util_chart.clas.testclasses.mjs')).href);
+  pathToFileURL(path.join(output, 'project', 'zabapdoc_cl_adoc_chart.clas.testclasses.mjs')).href);
 
 const str = (value) => {
   const result = new abap.types.String();
