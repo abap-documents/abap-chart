@@ -10,44 +10,44 @@ code, comments, commit messages, documentation.
 
 | Object | Name | Contents |
 | --- | --- | --- |
-| Facade | `zabaputil_cl_util_chart` | `svg( )`, `draw( )`, `read( )`, the types of the configuration and of the data |
-| Drawing interface | `zabaputil_if_util_chart_draw` | `begin( )`, `line( )`, `rect( )`, `path( )`, `text( )`, `end( )` and the type of a style |
-| SVG writer | `zabaputil_cl_util_chart_svg` | Implements the drawing interface, returns the SVG |
-| Text metrics interface | `zabaputil_if_util_chart_font` | `width( )` and `height( )` of a text - for a caller with real metrics |
-| Text widths | `zabaputil_cl_util_chart_text` | The table of character widths, implements the metrics interface; fitting a text into a width |
-| Numbers | `zabaputil_cl_util_chart_format` | A number as text: decimals, separators, prefix and suffix |
-| Scales | `zabaputil_cl_util_chart_scale` | Linear scale with "nice" ticks; bands for categories |
-| Colours | `zabaputil_cl_util_chart_color` | The default palette, a colour per series, the text colour on a fill |
-| Axes | `zabaputil_cl_util_chart_axis` | A value axis and a category axis: room, ticks, labels, grid lines |
-| Legend | `zabaputil_cl_util_chart_legend` | The legend: room, rows, entries |
-| Layout | `zabaputil_cl_util_chart_layout` | Title, legend and axes take their room; the plot is what is left |
-| Bar chart | `zabaputil_cl_util_chart_bar` | Vertical and horizontal, grouped and stacked |
-| Line chart | `zabaputil_cl_util_chart_line` | Line and area |
-| Pie chart | `zabaputil_cl_util_chart_pie` | Pie and donut |
-| Scatter chart | `zabaputil_cl_util_chart_point` | Points by two values |
-| Combined chart | `zabaputil_cl_util_chart_combo` | Bars and lines in one plot, a second value axis (phase 5) |
-| Time axis | `zabaputil_cl_util_chart_time` | Dates on an axis (phase 6) |
-| Annotations | `zabaputil_cl_util_chart_note` | Value labels, reference lines, notes (phase 7) |
-| Demo | `zabaputil_cl_util_chart_demo` | Sample data and one chart of every type |
-| Context | `zabaputil_cl_util_chart_ctx` | Copy of the context class of abap-util/technical-api |
-| Exception | `zabaputil_cx_util_chart_error` | Copy of the exception of abap-util/technical-api |
-| System calls | `zabaputil_cl_util_chart_sys` | Only if a call is missing in technical-api |
+| Facade | `zabapdoc_cl_adoc_chart` | `svg( )`, `draw( )`, `read( )`, the types of the configuration and of the data |
+| Drawing interface | `zabapdoc_if_adoc_chart_draw` | `begin( )`, `line( )`, `rect( )`, `path( )`, `text( )`, `end( )` and the type of a style |
+| SVG writer | `zabapdoc_cl_adoc_chart_svg` | Implements the drawing interface, returns the SVG |
+| Text metrics interface | `zabapdoc_if_adoc_chart_font` | `width( )` and `height( )` of a text - for a caller with real metrics |
+| Text widths | `zabapdoc_cl_adoc_chart_text` | The table of character widths, implements the metrics interface; fitting a text into a width |
+| Numbers | `zabapdoc_cl_adoc_chart_format` | A number as text: decimals, separators, prefix and suffix |
+| Scales | `zabapdoc_cl_adoc_chart_scale` | Linear scale with "nice" ticks; bands for categories |
+| Colours | `zabapdoc_cl_adoc_chart_color` | The default palette, a colour per series, the text colour on a fill |
+| Axes | `zabapdoc_cl_adoc_chart_axis` | A value axis and a category axis: room, ticks, labels, grid lines |
+| Legend | `zabapdoc_cl_adoc_chart_legend` | The legend: room, rows, entries |
+| Layout | `zabapdoc_cl_adoc_chart_layout` | Title, legend and axes take their room; the plot is what is left |
+| Bar chart | `zabapdoc_cl_adoc_chart_bar` | Vertical and horizontal, grouped and stacked |
+| Line chart | `zabapdoc_cl_adoc_chart_line` | Line and area |
+| Pie chart | `zabapdoc_cl_adoc_chart_pie` | Pie and donut |
+| Scatter chart | `zabapdoc_cl_adoc_chart_point` | Points by two values |
+| Combined chart | `zabapdoc_cl_adoc_chart_combo` | Bars and lines in one plot, a second value axis (phase 5) |
+| Time axis | `zabapdoc_cl_adoc_chart_time` | Dates on an axis (phase 6) |
+| Annotations | `zabapdoc_cl_adoc_chart_note` | Value labels, reference lines, notes (phase 7) |
+| Demo | `zabapdoc_cl_adoc_chart_demo` | Sample data and one chart of every type |
+| Context | `zabapdoc_cl_adoc_chart_ctx` | Copy of the context class of abap-util/technical-api |
+| Exception | `zabapdoc_cx_adoc_chart_error` | Copy of the exception of abap-util/technical-api |
+| System calls | `zabapdoc_cl_adoc_chart_sys` | Only if a call is missing in technical-api |
 
 The names are fixed by TODO.md; do not invent others. A class or interface name has at most 30
-characters (so the context copy is `..._ctx`, not `..._context`), a table name at most 16. The
+characters (the context copy is `..._ctx`, see "Decisions"), a table name at most 16. The
 prefix can be swapped as a whole (`npm run rename` checks that every class still lints after the
-swap `zabaputil_<type>_util_` -> `znamespace_<type>_`).
+swap `zabapdoc_<type>_adoc_` -> `znamespace_<type>_`, tables `zabapdoc_` -> `znamespace_`).
 
 ## How a chart is made
 
 The core computes, a writer draws. The facade reads the internal table into categories and
 series, the layout gives the title, the legend and the axes their room, the scales map values
-to pixels, and the chart class draws its marks - all against `zabaputil_if_util_chart_draw`.
-`zabaputil_cl_util_chart_svg` implements that interface; a second writer implements it too and
+to pixels, and the chart class draws its marks - all against `zabapdoc_if_adoc_chart_draw`.
+`zabapdoc_cl_adoc_chart_svg` implements that interface; a second writer implements it too and
 needs no change in the core.
 
 - **Coordinates** are pixels of the picture, from the top left; a text stands on its baseline.
-- **Text widths** come from `zabaputil_if_util_chart_font`: by default the widths of Helvetica,
+- **Text widths** come from `zabapdoc_if_adoc_chart_font`: by default the widths of Helvetica,
   the font abap-pdf draws an SVG text in; a caller with real metrics passes its own.
 - **No text is turned.** abap-pdf places a turned text at the turned point but writes it
   horizontally. Long labels are wrapped, shortened with `...` or thinned out instead; the title
@@ -57,10 +57,10 @@ needs no change in the core.
 
 ## The SVG subset
 
-The SVG writer writes only what `zabaputil_cl_util_pdf_svg` of
+The SVG writer writes only what `zabapdoc_cl_adoc_pdf_svg` of
 [abap-pdf](https://github.com/abap-documents/abap-pdf) reads, so that every chart can be placed in a
 PDF as it is. Checked against abap-pdf at `41e59886654559e1f7131d20531a8b9b1a75b2fb`; the
-method named is the one of `zabaputil_cl_util_pdf_svg` that reads it.
+method named is the one of `zabapdoc_cl_adoc_pdf_svg` that reads it.
 
 | Element | Attributes | Where abap-pdf reads it |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ Not written, because abap-pdf does not draw it or draws it otherwise: `opacity`,
 `stroke-opacity`, `stroke-dasharray`, `transform` on text (the text is not turned), gradients,
 patterns, clip paths, markers, `<use>`, `<image>`, `<tspan>`, `dominant-baseline`, CSS classes.
 
-A new element or attribute is checked against `zabaputil_cl_util_pdf_svg` first and added to
+A new element or attribute is checked against `zabapdoc_cl_adoc_pdf_svg` first and added to
 this table in the same change; the check of phase 3 rejects whatever is not in it.
 
 ## What it needs: the context class
@@ -102,13 +102,13 @@ technical-api's, and this repository carries copies:
 
 | Here | Master in technical-api |
 | --- | --- |
-| `zabaputil_cl_util_chart_ctx` - trimmed to what the classes here name | `zabaputil_cl_util_util_context` |
-| `zabaputil_cx_util_chart_error` | `zabaputil_cx_util_util_error` |
+| `zabapdoc_cl_adoc_chart_ctx` - trimmed to what the classes here name | `zabaputil_cl_util_util_context` |
+| `zabapdoc_cx_adoc_chart_error` | `zabaputil_cx_util_util_error` |
 
 - **The copies are never edited here.** A fix or a method the classes need is made in
   technical-api (with its test there) and taken over with
   `node .github/scripts/vendor-context.mjs <technical-api checkout>`: it keeps the members the
-  classes here and their tests name (`zabaputil_cl_util_chart_ctx=>name`), the
+  classes here and their tests name (`zabapdoc_cl_adoc_chart_ctx=>name`), the
   `class_constructor` and everything those name in turn - and what the exception needs - under
   the names of this repository. Then move `commit` in `.github/abap-util.json` to the
   technical-api commit they were taken from.
@@ -124,7 +124,7 @@ technical-api's, and this repository carries copies:
 ### Needed in technical-api
 
 What the classes here need and the context class lacks. Until it is added there (with its test)
-and taken over, it lives in ONE class of this repository, `zabaputil_cl_util_chart_sys`, one
+and taken over, it lives in ONE class of this repository, `zabapdoc_cl_adoc_chart_sys`, one
 small method per missing call - no system call anywhere else. Each entry names the signature it
 should get in technical-api.
 
@@ -143,18 +143,18 @@ repository and is not listed there.
 npm ci
 npm run lint                  # Standard ABAP (v750)
 npm run lint:cloud            # ABAP Cloud
-npm run rename                # the prefix swap: zabaputil_<type>_util_ -> znamespace_<type>_, 0 issues
+npm run rename                # the prefix swap: zabapdoc_<type>_adoc_ -> znamespace_<type>_, 0 issues
 npm run auto_transpile        # ABAP -> JS
 npm run unit                  # the unit tests in Node.js
 npm test                      # all of the above, and the expected files in sync
 npm run samples               # after auto_transpile: the SVG of every sample into test/svg/
-npm run expected              # test/svg/*.svg into the test class of zabaputil_cl_util_chart
+npm run expected              # test/svg/*.svg into the test class of zabapdoc_cl_adoc_chart
 npm run render                # after auto_transpile: every sample checked and rendered into output/render/
 npm run downport              # rewrites src/ to 7.02 syntax - never commit the result
 ```
 
 **Samples and expected files.** The sample charts are in `ltcl_samples` of the test class of
-`zabaputil_cl_util_chart`: `names( )` lists them, `svg( name )` draws one - one place for the
+`zabapdoc_cl_adoc_chart`: `names( )` lists them, `svg( name )` draws one - one place for the
 unit tests and the scripts. A new sample is added there, and nowhere else. The unit test
 compares the SVG of every sample with `test/svg/<name>.svg`. An ABAP unit test cannot read
 them (abapGit installs `src/` only), so `npm run expected` writes them into
@@ -179,7 +179,7 @@ A green check is no proof of a good picture: look at the pictures when a chart c
 
 **The PDF check.** `node .github/scripts/chart-pdf.mjs <abap-pdf checkout> <folder>` places
 every `<name>.svg` of the folder (what `npm run render` wrote) on an A4 page of its own with
-`zabaputil_cl_util_pdf_svg` of abap-pdf and writes `<name>.pdf` and `report-pdf.txt`. A chart
+`zabapdoc_cl_adoc_pdf_svg` of abap-pdf and writes `<name>.pdf` and `report-pdf.txt`. A chart
 fails when abap-pdf raises or `skipped( )` names anything - abap-pdf would leave a part of the
 picture out. Every run first gives it an SVG with a gradient, broken on purpose, and fails
 unless `skipped( )` names it. The abap-pdf checkout needs `npm ci && npm run auto_transpile`
@@ -217,10 +217,10 @@ transpiler - not that a system activates it. Say which checks ran.
 
 ## Where the numbers come from
 
-- **Character widths** of `zabaputil_cl_util_chart_text`: the AFM files of Helvetica and
-  Helvetica-Bold (Adobe Core 14), as `zabaputil_cl_util_pdf_font_std` of abap-pdf holds them;
+- **Character widths** of `zabapdoc_cl_adoc_chart_text`: the AFM files of Helvetica and
+  Helvetica-Bold (Adobe Core 14), as `zabapdoc_cl_adoc_pdf_font_std` of abap-pdf holds them;
   the characters 32 to 126. Notice in `LICENSES-THIRD-PARTY.txt`.
-- **The default palette** of `zabaputil_cl_util_chart_color`: the qualitative schemes of the
+- **The default palette** of `zabapdoc_cl_adoc_chart_color`: the qualitative schemes of the
   SRON technical note on colour schemes for data (SRON/EPS/TN/09-002) - "high contrast" for
   the first three colours (`#004488`, `#DDAA33`, `#BB5566`: designed to stay apart for the
   common forms of colour blindness and in greyscale print), then five of "muted" (`#88CCEE`,
@@ -239,7 +239,7 @@ transpiler - not that a system activates it. Say which checks ran.
    together with `EXPORTING` or `CHANGING`** in one method (`mix_returning`): it does not
    compile before 7.40.
 3. **No SAP API in the classes** - everything system-specific goes through
-   `zabaputil_cl_util_chart_ctx`; a call it lacks goes into `zabaputil_cl_util_chart_sys` and is
+   `zabapdoc_cl_adoc_chart_ctx`; a call it lacks goes into `zabapdoc_cl_adoc_chart_sys` and is
    listed under "Needed in technical-api".
 4. **No dependency** - abapGit installs this repository alone. What is taken over from a sibling
    is a renamed copy, with its notice in `LICENSES-THIRD-PARTY.txt` in the same change.
@@ -260,8 +260,9 @@ transpiler - not that a system activates it. Say which checks ran.
 
 Choices TODO.md left open, and what was taken.
 
-- **The context copy (0.3)** is named `zabaputil_cl_util_chart_ctx`: the name
-  `zabaputil_cl_util_chart_context` the plan first had is 31 characters long. It is taken over
+- **The context copy (0.3)** is named `zabapdoc_cl_adoc_chart_ctx`: under the first prefix of
+  the family the name ending in `_context` had 31 characters, and the name kept `_ctx` when the
+  prefix became `zabapdoc_<type>_adoc_` (one character shorter). It is taken over
   although the charts make no system call: the exception of the family needs it.
 - **The drawing interface (1.1)**: coordinates and sizes are `f`; a colour is `#RRGGBB` and
   empty means none - for a fill as for a stroke, and for a text too (a text always gets its
@@ -307,7 +308,7 @@ Choices TODO.md left open, and what was taken.
   room of one changes the length of the other - and once more to the final plot. A plot never
   gets a width or height below 1; in a very small picture labels may then crowd, but nothing
   leaves the picture. The background is a white rectangle over the whole picture.
-- **Bar chart and facade (2.1)**: `svg( )` draws on a new `zabaputil_cl_util_chart_svg`,
+- **Bar chart and facade (2.1)**: `svg( )` draws on a new `zabapdoc_cl_adoc_chart_svg`,
   `draw( )` does the work on any canvas: the defaults (640 x 400, the type in upper case, the
   text widths of Helvetica), `read( )`, `begin( )` with the description, the chart, `end( )`.
   A type that is not built raises before anything is drawn. A table without rows gives the
@@ -352,7 +353,7 @@ Choices TODO.md left open, and what was taken.
   of the ring where they fit; in the hole the total of the series, bold in 16 and written in
   the caller's format, with the label of the series below - left out where the hole is too
   small for them.
-- **Scatter (4.3)**: `zabaputil_cl_util_chart_point`; the categories, read as text, are
+- **Scatter (4.3)**: `zabapdoc_cl_adoc_chart_point`; the categories, read as text, are
   turned back into numbers (`positions( )`) - one that is no number raises. Each series gives
   one point per row. Both axes are value axes without zero forced in, each padded by 2 % of
   the span beyond the outermost points before the ticks are rounded, so that no marker sits
@@ -371,10 +372,16 @@ Choices TODO.md left open, and what was taken.
   shows an SVG of the repository as an image), the configuration and the number format as
   tables, colours, how labels fit, PDF, other outputs, accessibility, the classes, what is not
   supported, the checks. The phases and open questions of the plan live on in TODO.md.
-- **The demo (9.2)**: `zabaputil_cl_util_chart_demo` has its own made-up data (months,
+- **The demo (9.2)**: `zabapdoc_cl_adoc_chart_demo` has its own made-up data (months,
   shares, points), `chart( type )` - one chart of each type, its configuration the example of
   how such a chart is asked for - and `charts( )`. It implements no console interface of the
   system (that would be an SAP API in the classes). The six demo charts are samples too
   (`demo-<type>`), so the expected files, the render check and the PDF check cover them.
+- **The prefix `zabapdoc_<type>_adoc_`**: every object took it in one change, the rest of each
+  name unchanged. The copies of technical-api keep coming from its originals, which are still
+  named `zabaputil_cl_util_util_context` and `zabaputil_cx_util_util_error`
+  (`.github/abap-util.json` maps them). The workflow `chart_render` and its scripts still call
+  abap-pdf by its old names at the pinned commit; the pin and those names move together once
+  abap-pdf's rename to `zabapdoc_cl_adoc_pdf...` is merged. Prose names abap-pdf's new classes.
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).

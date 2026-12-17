@@ -19,7 +19,7 @@ Pull the repository with [abapGit](https://abapgit.org) into a package of your s
 - **`702`** for older releases down to 7.02 - generated from `main`, never changed by hand.
 
 abapGit installs it alone: there is no dependency. The classes start with
-`zabaputil_cl_util_chart`; the prefix can be swapped as a whole for a namespace of your own.
+`zabapdoc_cl_adoc_chart`; the prefix can be swapped as a whole for a namespace of your own.
 
 ## A chart in a few lines
 
@@ -40,9 +40,9 @@ lt_revenue = VALUE #( ( quarter = `Q1` acme = `1200.50` example = `980.00` )
                       ( quarter = `Q4` acme = `1625.00` example = `1390.50` ) ).
 
 " grouped bars, one series per company
-DATA(lv_svg) = zabaputil_cl_util_chart=>svg(
+DATA(lv_svg) = zabapdoc_cl_adoc_chart=>svg(
   data   = lt_revenue
-  config = VALUE #( type     = zabaputil_cl_util_chart=>type-bar
+  config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
                     category = `QUARTER`
                     t_series = VALUE #( ( field = `ACME`    label = `ACME GmbH` )
                                         ( field = `EXAMPLE` label = `Example AG` ) )
@@ -52,11 +52,11 @@ DATA(lv_svg) = zabaputil_cl_util_chart=>svg(
 ```
 
 This example runs as a unit test (`ltcl_samples=>readme( )` in the test class of
-`zabaputil_cl_util_chart`); the picture above is its SVG.
+`zabapdoc_cl_adoc_chart`); the picture above is its SVG.
 
 ## The chart types
 
-`type` is one of the constants `zabaputil_cl_util_chart=>type`:
+`type` is one of the constants `zabapdoc_cl_adoc_chart=>type`:
 
 | Type | What it shows | Options |
 | --- | --- | --- |
@@ -73,12 +73,12 @@ This example runs as a unit test (`ltcl_samples=>readme( )` in the test class of
 | ![Stacked areas](test/svg/area-stacked.svg) | ![Donut](test/svg/donut-eight.svg) | ![Scatter](test/svg/scatter-negative.svg) |
 
 Every sample chart of the tests is in [test/svg/](test/svg/). To try the classes on a system,
-`zabaputil_cl_util_chart_demo=>chart( type )` draws one chart of a type from sample data, and
+`zabapdoc_cl_adoc_chart_demo=>chart( type )` draws one chart of a type from sample data, and
 `charts( )` one of every type.
 
 ## The configuration
 
-`zabaputil_cl_util_chart=>ty_s_config`, filled with `VALUE #( )`:
+`zabapdoc_cl_adoc_chart=>ty_s_config`, filled with `VALUE #( )`:
 
 | Field | Meaning | Default |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ Every sample chart of the tests is in [test/svg/](test/svg/). To try the classes
 | `hole` | the hole of a donut, per cent of the radius | 55 |
 
 The component names are not case-sensitive. A value that is no number, or a component the row
-does not have, raises `zabaputil_cx_util_chart_error`; so does a negative value in a pie. A table
+does not have, raises `zabapdoc_cx_adoc_chart_error`; so does a negative value in a pie. A table
 without rows gives a chart that says "No data".
 
 ### Numbers
@@ -133,7 +133,7 @@ labels apart:
 - no text is turned - abap-pdf would not turn it.
 
 A caller that has the real metrics of the font its charts are shown in passes them as an
-implementation of `zabaputil_if_util_chart_font` to `svg( )`.
+implementation of `zabapdoc_if_adoc_chart_font` to `svg( )`.
 
 ## Into a PDF
 
@@ -142,10 +142,10 @@ curves and texts, sharp at every size. abap-pdf is no dependency of this reposit
 its classes:
 
 ```abap
-DATA(lo_pdf) = zabaputil_cl_util_pdf=>create( orientation = `L` ).   " A4 landscape, in points
+DATA(lo_pdf) = zabapdoc_cl_adoc_pdf=>create( orientation = `L` ).   " A4 landscape, in points
 DATA(lo_page) = lo_pdf->add_page( ).
 
-zabaputil_cl_util_pdf_svg=>create( lv_svg )->draw( pdf  = lo_pdf
+zabapdoc_cl_adoc_pdf_svg=>create( lv_svg )->draw( pdf  = lo_pdf
                                                    page = lo_page
                                                    x    = 36
                                                    y    = 36
@@ -154,15 +154,15 @@ zabaputil_cl_util_pdf_svg=>create( lv_svg )->draw( pdf  = lo_pdf
 DATA(lv_file) = lo_pdf->render( ).   " the PDF as an xstring
 ```
 
-The SVG writer uses only the elements and attributes `zabaputil_cl_util_pdf_svg` reads - listed
+The SVG writer uses only the elements and attributes `zabapdoc_cl_adoc_pdf_svg` reads - listed
 in [AGENTS.md](AGENTS.md) - so nothing of a chart is lost on the way. These are the calls the
 workflow `chart_render` makes for every sample chart, with abap-pdf at a pinned commit.
 
 ## Other outputs
 
-The charts are computed once and drawn against `zabaputil_if_util_chart_draw` - lines,
-rectangles, paths of lines and circular arcs, texts. `zabaputil_cl_util_chart=>svg( )` draws on
-the SVG writer `zabaputil_cl_util_chart_svg`; `draw( data config canvas )` draws the same chart on
+The charts are computed once and drawn against `zabapdoc_if_adoc_chart_draw` - lines,
+rectangles, paths of lines and circular arcs, texts. `zabapdoc_cl_adoc_chart=>svg( )` draws on
+the SVG writer `zabapdoc_cl_adoc_chart_svg`; `draw( data config canvas )` draws the same chart on
 any other implementation of the interface.
 
 ## Accessibility
@@ -175,14 +175,14 @@ series and the range of the values.
 
 | Class | Does |
 | --- | --- |
-| `zabaputil_cl_util_chart` | The facade: `svg( )`, `draw( )`, `read( )`, `describe( )`, the types |
-| `zabaputil_cl_util_chart_bar`, `_line`, `_pie`, `_point` | The chart types |
-| `zabaputil_cl_util_chart_axis`, `_legend`, `_layout` | Axes, legend, the room of each part |
-| `zabaputil_cl_util_chart_scale`, `_format`, `_color`, `_text` | Ticks, numbers, colours, text widths |
-| `zabaputil_if_util_chart_draw`, `zabaputil_cl_util_chart_svg` | The drawing interface and the SVG writer |
-| `zabaputil_if_util_chart_font` | Text metrics of the caller |
-| `zabaputil_cl_util_chart_demo` | Sample data and one chart of every type |
-| `zabaputil_cl_util_chart_ctx`, `zabaputil_cx_util_chart_error` | Copies of the context class and the exception of [technical-api](https://github.com/abap-util/technical-api) |
+| `zabapdoc_cl_adoc_chart` | The facade: `svg( )`, `draw( )`, `read( )`, `describe( )`, the types |
+| `zabapdoc_cl_adoc_chart_bar`, `_line`, `_pie`, `_point` | The chart types |
+| `zabapdoc_cl_adoc_chart_axis`, `_legend`, `_layout` | Axes, legend, the room of each part |
+| `zabapdoc_cl_adoc_chart_scale`, `_format`, `_color`, `_text` | Ticks, numbers, colours, text widths |
+| `zabapdoc_if_adoc_chart_draw`, `zabapdoc_cl_adoc_chart_svg` | The drawing interface and the SVG writer |
+| `zabapdoc_if_adoc_chart_font` | Text metrics of the caller |
+| `zabapdoc_cl_adoc_chart_demo` | Sample data and one chart of every type |
+| `zabapdoc_cl_adoc_chart_ctx`, `zabapdoc_cx_adoc_chart_error` | Copies of the context class and the exception of [technical-api](https://github.com/abap-util/technical-api) |
 
 ## Not supported
 

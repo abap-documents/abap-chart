@@ -21,31 +21,31 @@ without further questions.
 
 | Object | Name | Contents |
 | --- | --- | --- |
-| Facade | `zabaputil_cl_util_chart` | `svg( )`, `draw( )`, `read( )`, the types of the configuration and of the data |
-| Drawing interface | `zabaputil_if_util_chart_draw` | `begin( )`, `line( )`, `rect( )`, `path( )`, `text( )`, `end( )` and the type of a style |
-| SVG writer | `zabaputil_cl_util_chart_svg` | Implements the drawing interface, returns the SVG |
-| Text metrics interface | `zabaputil_if_util_chart_font` | `width( )` and `height( )` of a text - for a caller with real metrics |
-| Text widths | `zabaputil_cl_util_chart_text` | The table of character widths, implements the metrics interface; fitting a text into a width |
-| Numbers | `zabaputil_cl_util_chart_format` | A number as text: decimals, separators, prefix and suffix |
-| Scales | `zabaputil_cl_util_chart_scale` | Linear scale with "nice" ticks; bands for categories |
-| Colours | `zabaputil_cl_util_chart_color` | The default palette, a colour per series, the text colour on a fill |
-| Axes | `zabaputil_cl_util_chart_axis` | A value axis and a category axis: room, ticks, labels, grid lines |
-| Legend | `zabaputil_cl_util_chart_legend` | The legend: room, rows, entries |
-| Layout | `zabaputil_cl_util_chart_layout` | Title, legend and axes take their room; the plot is what is left |
-| Bar chart | `zabaputil_cl_util_chart_bar` | Vertical and horizontal, grouped and stacked |
-| Line chart | `zabaputil_cl_util_chart_line` | Line, and area (phase 4) |
-| Pie chart | `zabaputil_cl_util_chart_pie` | Pie, and donut (phase 4) |
-| Scatter chart | `zabaputil_cl_util_chart_point` | Points by two values (phase 4) |
-| Combined chart | `zabaputil_cl_util_chart_combo` | Bars and lines in one plot, a second value axis (phase 5) |
-| Time axis | `zabaputil_cl_util_chart_time` | Dates on an axis: ticks and labels (phase 6) |
-| Annotations | `zabaputil_cl_util_chart_note` | Value labels, reference lines, notes (phase 7) |
-| Demo | `zabaputil_cl_util_chart_demo` | Sample data and one chart of every type (phase 9) |
-| Context | `zabaputil_cl_util_chart_ctx` | Copy of the context class of abap-util/technical-api |
-| Exception | `zabaputil_cx_util_chart_error` | Copy of the exception of abap-util/technical-api |
-| System calls | `zabaputil_cl_util_chart_sys` | Only if a call is missing in technical-api: one small method per call |
+| Facade | `zabapdoc_cl_adoc_chart` | `svg( )`, `draw( )`, `read( )`, the types of the configuration and of the data |
+| Drawing interface | `zabapdoc_if_adoc_chart_draw` | `begin( )`, `line( )`, `rect( )`, `path( )`, `text( )`, `end( )` and the type of a style |
+| SVG writer | `zabapdoc_cl_adoc_chart_svg` | Implements the drawing interface, returns the SVG |
+| Text metrics interface | `zabapdoc_if_adoc_chart_font` | `width( )` and `height( )` of a text - for a caller with real metrics |
+| Text widths | `zabapdoc_cl_adoc_chart_text` | The table of character widths, implements the metrics interface; fitting a text into a width |
+| Numbers | `zabapdoc_cl_adoc_chart_format` | A number as text: decimals, separators, prefix and suffix |
+| Scales | `zabapdoc_cl_adoc_chart_scale` | Linear scale with "nice" ticks; bands for categories |
+| Colours | `zabapdoc_cl_adoc_chart_color` | The default palette, a colour per series, the text colour on a fill |
+| Axes | `zabapdoc_cl_adoc_chart_axis` | A value axis and a category axis: room, ticks, labels, grid lines |
+| Legend | `zabapdoc_cl_adoc_chart_legend` | The legend: room, rows, entries |
+| Layout | `zabapdoc_cl_adoc_chart_layout` | Title, legend and axes take their room; the plot is what is left |
+| Bar chart | `zabapdoc_cl_adoc_chart_bar` | Vertical and horizontal, grouped and stacked |
+| Line chart | `zabapdoc_cl_adoc_chart_line` | Line, and area (phase 4) |
+| Pie chart | `zabapdoc_cl_adoc_chart_pie` | Pie, and donut (phase 4) |
+| Scatter chart | `zabapdoc_cl_adoc_chart_point` | Points by two values (phase 4) |
+| Combined chart | `zabapdoc_cl_adoc_chart_combo` | Bars and lines in one plot, a second value axis (phase 5) |
+| Time axis | `zabapdoc_cl_adoc_chart_time` | Dates on an axis: ticks and labels (phase 6) |
+| Annotations | `zabapdoc_cl_adoc_chart_note` | Value labels, reference lines, notes (phase 7) |
+| Demo | `zabapdoc_cl_adoc_chart_demo` | Sample data and one chart of every type (phase 9) |
+| Context | `zabapdoc_cl_adoc_chart_ctx` | Copy of the context class of abap-util/technical-api |
+| Exception | `zabapdoc_cx_adoc_chart_error` | Copy of the exception of abap-util/technical-api |
+| System calls | `zabapdoc_cl_adoc_chart_sys` | Only if a call is missing in technical-api: one small method per call |
 
 A class or interface name has at most 30 characters, a table name at most 16. The context copy
-is `..._ctx`: `zabaputil_cl_util_chart_context` would have 31. The prefix can be swapped as a
+is `..._ctx`: under the first prefix of the family a name ending in `_context` had 31. The prefix can be swapped as a
 whole later (`npm run rename` checks that every class still lints after the swap) - so build
 with these.
 
@@ -56,14 +56,14 @@ with these.
 2. No statement that only one of the two language versions knows. Never `RETURNING` together
    with `EXPORTING` or `CHANGING` in one method.
 3. **No SAP API in the classes.** Everything system-specific goes through
-   `zabaputil_cl_util_chart_ctx`. Look a call up in technical-api's `API.md` before writing it.
-   A call it lacks goes into `zabaputil_cl_util_chart_sys`, one small method per call, and is
+   `zabapdoc_cl_adoc_chart_ctx`. Look a call up in technical-api's `API.md` before writing it.
+   A call it lacks goes into `zabapdoc_cl_adoc_chart_sys`, one small method per call, and is
    listed under "Needed in technical-api" in `AGENTS.md` with the signature it should get there.
 4. **No dependency.** abapGit installs this repository alone. Nothing under `src/` names a class
    of abap-pdf. What is taken over from a sibling is a renamed copy, with its notice in
    `LICENSES-THIRD-PARTY.txt` in the same change.
 5. **The SVG is the subset abap-pdf reads.** The SVG writer writes only the elements and
-   attributes listed in `AGENTS.md` ("The SVG subset"), each as `zabaputil_cl_util_pdf_svg`
+   attributes listed in `AGENTS.md` ("The SVG subset"), each as `zabapdoc_cl_adoc_pdf_svg`
    of abap-pdf reads it. A new element or attribute is checked against that class first and
    added to the list in the same change.
 6. **No text is turned.** abap-pdf places a turned text at the turned point but writes it
@@ -90,8 +90,8 @@ with these.
   *Done when:* all workflows that run on a pull request are green. `auto_downport` and
   `ABAP_702` run only after a push to `main` (or to `702`) and cannot be checked on a pull
   request.
-- [x] **0.3 The context class.** Take over `zabaputil_cl_util_chart_ctx` and
-  `zabaputil_cx_util_chart_error` as copies from abap-util/technical-api, trimmed to the methods
+- [x] **0.3 The context class.** Take over `zabapdoc_cl_adoc_chart_ctx` and
+  `zabapdoc_cx_adoc_chart_error` as copies from abap-util/technical-api, trimmed to the methods
   the classes here name - with `.github/scripts/vendor-context.mjs`, `.github/abap-util.json`
   and the workflow `sync` as in abap-pdf. The copies are never edited here. The exception needs
   the context class even where the charts need no system call.
@@ -102,11 +102,11 @@ with these.
   repository is, the classes, the rules above, the SVG subset abap-pdf reads, build and
   checks, the decisions taken. `CLAUDE.md` only points to it.
   *Done when:* the SVG subset in `AGENTS.md` names, for every element and attribute, where
-  `zabaputil_cl_util_pdf_svg` reads it.
+  `zabapdoc_cl_adoc_pdf_svg` reads it.
 
 ## 1 - The core
 
-- [x] **1.1 `zabaputil_if_util_chart_draw`.** The drawing interface: `begin( width height title
+- [x] **1.1 `zabapdoc_if_adoc_chart_draw`.** The drawing interface: `begin( width height title
   description )`, `line( )`, `rect( )`, `path( )`, `text( )`, `end( )`. A style says fill,
   stroke, stroke width, font size, bold and the anchor of a text (`start`, `middle`, `end`); a
   colour is `#RRGGBB` or empty for none. A path is a table of segments: move, line, circular arc,
@@ -114,7 +114,7 @@ with these.
   pixels from the top left; a text stands on its baseline.
   *Done when:* the interface has ABAP Doc for every method and type, and a test double in a
   test class records the calls.
-- [x] **1.2 `zabaputil_cl_util_chart_svg`.** Implements the drawing interface and returns the
+- [x] **1.2 `zabapdoc_cl_adoc_chart_svg`.** Implements the drawing interface and returns the
   SVG as a string: the root with `xmlns`, `width`, `height`, `viewBox` and `role="img"`,
   `<title>` and `<desc>` first, then the shapes in the order they were drawn. Numbers with at
   most 2 decimals, a dot and no exponent; text escaped with the five entities of XML (the
@@ -122,8 +122,8 @@ with these.
   *Done when:* unit tests compare the SVG of every method, of a text with `<`, `&`, quotes and
   a line break, and of negative and fractional coordinates; every element and attribute written
   is in the subset of `AGENTS.md`.
-- [x] **1.3 Text widths.** `zabaputil_if_util_chart_font` with `width( val size bold )` and
-  `height( size )`; `zabaputil_cl_util_chart_text` implements it with the widths of Helvetica
+- [x] **1.3 Text widths.** `zabapdoc_if_adoc_chart_font` with `width( val size bold )` and
+  `height( size )`; `zabapdoc_cl_adoc_chart_text` implements it with the widths of Helvetica
   and Helvetica-Bold for the printable ASCII characters (taken over from abap-pdf, with the
   notice of the font metrics) and one average width for every other character. `fit( val width
   size bold )` shortens a text with `...` to a width; `wrap( val width size bold lines )` breaks
@@ -131,13 +131,13 @@ with these.
   *Done when:* tests check the width of known strings against the AFM values, the fitting at the
   edge (one character more does not fit), a text that fits unchanged, an empty text, a word longer
   than the width.
-- [x] **1.4 `zabaputil_cl_util_chart_format`.** `ty_s_format` in the facade: decimals (fixed, or
+- [x] **1.4 `zabapdoc_cl_adoc_chart_format`.** `ty_s_format` in the facade: decimals (fixed, or
   automatic: those of the tick step), decimal separator, group separator, prefix, suffix.
   `number( val format )` writes a number by it; `tick_decimals( step )` the decimals a step
   needs. No system call: the separators come from the caller, the defaults are `.` and none.
   *Done when:* tests cover 0, negative numbers, rounding half away from zero, group separators
   for millions, prefix and suffix, numbers up to 10^15 and down to 10^-6.
-- [x] **1.5 `zabaputil_cl_util_chart_scale`.** A linear scale: from a minimum, a maximum and a
+- [x] **1.5 `zabapdoc_cl_adoc_chart_scale`.** A linear scale: from a minimum, a maximum and a
   number of ticks wanted, the "nice" step (1, 2 or 5 times a power of ten), the domain rounded
   outward to it, the ticks, and `position( value )` in pixels. Options: the domain includes
   zero (bars do); a single value or all values equal still give a domain of two or more ticks.
@@ -146,7 +146,7 @@ with these.
   *Done when:* tests check the ticks of given ranges: 0 to 100, 0 to 7, -35 to 80, -80 to -10,
   0 to 0, one value (42), 0.001 to 0.009, 1.5 to 1.6, 0 to 1 000 000 000 000 and -2.5e-5 to
   2.5e-5; and the bands of 1, 3 and 12 categories.
-- [x] **1.6 `zabaputil_cl_util_chart_color`.** The default palette: distinguishable for the
+- [x] **1.6 `zabapdoc_cl_adoc_chart_color`.** The default palette: distinguishable for the
   common forms of colour blindness, and with the first three apart in greyscale (one dark, one
   light, one in between). `series( index palette )` gives the colour of a series, repeating the
   palette when there are more series; `on( fill )` the colour of a text on that fill (dark or
@@ -154,18 +154,18 @@ with these.
   *Done when:* tests check the cycle, a caller's palette, the text colour on dark and light
   fills, and the greyscale values of the first three default colours are 50 or more apart; the
   source of the colours is named in `AGENTS.md`.
-- [x] **1.7 `zabaputil_cl_util_chart_axis`.** A value axis (left or bottom) and a category axis
+- [x] **1.7 `zabapdoc_cl_adoc_chart_axis`.** A value axis (left or bottom) and a category axis
   (bottom or left): the room its labels need, the ticks, the labels, the grid lines, the zero
   line. Labels never overlap: a value axis takes fewer ticks until its labels fit; a category
   axis wraps a label at blanks into two lines, shortens it with `...`, and when even that does
   not fit shows only every n-th label.
   *Done when:* tests with fixed text widths check the room, the tick count for a short and a long
   axis, and the three steps of a category axis with 3, 12 and 60 categories and long labels.
-- [x] **1.8 `zabaputil_cl_util_chart_legend`.** Entries of a swatch and a label, side by side and
+- [x] **1.8 `zabapdoc_cl_adoc_chart_legend`.** Entries of a swatch and a label, side by side and
   wrapped into rows by the width at hand, below the plot; a label too long for a row is
   shortened. `height( )` says the room it takes, `draw( )` draws it.
   *Done when:* tests check one row, two rows, and a single entry wider than the chart.
-- [x] **1.9 `zabaputil_cl_util_chart_layout`.** The chart as boxes: a white background, the
+- [x] **1.9 `zabapdoc_cl_adoc_chart_layout`.** The chart as boxes: a white background, the
   title on top (bold, shortened to the width), the legend below, the axes and their titles; the
   plot is what is left. Axis titles stand horizontally: the title of the value axis above it,
   that of the category axis below its labels.
@@ -174,18 +174,18 @@ with these.
 - [x] **1.10 The data.** `ty_s_config` in the facade: chart type, category component, series
   (component, label, colour), title, description, axis titles, width and height (default 640 x
   400), number format, palette, legend on or off, the flags `horizontal` and `stacked`.
-  `zabaputil_cl_util_chart=>read( data config )` reads any internal table into `ty_s_data`: the
+  `zabapdoc_cl_adoc_chart=>read( data config )` reads any internal table into `ty_s_data`: the
   categories as text, the values of each series as numbers. Raises
-  `zabaputil_cx_util_chart_error` for an unknown component or a value that is no number.
+  `zabapdoc_cx_adoc_chart_error` for an unknown component or a value that is no number.
   *Done when:* tests read tables with packed, integer, float and character components, an empty
   table, an unknown component and a value that is no number.
 
 ## 2 - The first charts
 
-- [x] **2.1 Bar chart, vertical and grouped.** `zabaputil_cl_util_chart=>svg( data config font )`
+- [x] **2.1 Bar chart, vertical and grouped.** `zabapdoc_cl_adoc_chart=>svg( data config font )`
   returns the SVG, `draw( data config canvas font )` draws on any implementation of the drawing
   interface; the facade dispatches by type and raises for a type not built yet.
-  `zabaputil_cl_util_chart_bar` draws a band per category and a bar per series in it, from the
+  `zabapdoc_cl_adoc_chart_bar` draws a band per category and a bar per series in it, from the
   zero line up or down. An empty table gives a chart that says "No data". The description
   (`<desc>`) is generated when the caller gives none: the type, the categories, the series and
   the range of the values.
@@ -201,11 +201,11 @@ with these.
 - [x] **2.3 Horizontal bars.** Categories on the left, values along the bottom - grouped and
   stacked; long category labels shortened to at most a third of the chart.
   *Done when:* expected files for grouped and stacked horizontal bars with long labels.
-- [x] **2.4 `zabaputil_cl_util_chart_line`.** A line per series through the centre of each
+- [x] **2.4 `zabapdoc_cl_adoc_chart_line`.** A line per series through the centre of each
   band, a marker on every point - circle, square, triangle, diamond, by series, so that the
   series stay apart in greyscale. The value axis includes zero.
   *Done when:* expected files for one and four series, negative values, and a single category.
-- [x] **2.5 `zabaputil_cl_util_chart_pie`.** The first series, one slice per category, clockwise
+- [x] **2.5 `zabapdoc_cl_adoc_chart_pie`.** The first series, one slice per category, clockwise
   from the top; a percentage in a slice where it fits, in the text colour of `on( )`; the legend
   names every category with its percentage. Zero values are left out, negative values raise.
   *Done when:* expected files for 3 and 8 slices, one slice of 100 %, and very small slices;
@@ -232,21 +232,21 @@ with these.
 
 ## 4 - The remaining chart types
 
-- [x] **4.1 Area.** `type-area` in `zabaputil_cl_util_chart_line`: the area between the line
+- [x] **4.1 Area.** `type-area` in `zabapdoc_cl_adoc_chart_line`: the area between the line
   and zero filled in a lighter tint of the series colour (no transparency - abap-pdf and print
   both lose it), stacked when `stacked` is set.
   *Done when:* expected files for one series, three stacked series, negative values.
-- [x] **4.2 Donut.** `type-donut` in `zabaputil_cl_util_chart_pie`: a ring of a width the
+- [x] **4.2 Donut.** `type-donut` in `zabapdoc_cl_adoc_chart_pie`: a ring of a width the
   caller may set; the total in the middle, formatted.
   *Done when:* expected files for 3 and 8 slices; a test checks the path of a ring segment.
-- [x] **4.3 `zabaputil_cl_util_chart_point`.** A scatter chart: the category component is a
+- [x] **4.3 `zabapdoc_cl_adoc_chart_point`.** A scatter chart: the category component is a
   number too (x), each series a set of points (y); two value axes; markers by series as in 2.4.
   *Done when:* expected files for one and three series, negative values on both axes.
 - [x] **4.4** The samples of phase 4 are in the check of 3.2 and looked at as in 3.3.
 
 ## 5 - Combined charts
 
-- [ ] **5.1 `zabaputil_cl_util_chart_combo`.** A type per series (bar or line) in one plot: the
+- [ ] **5.1 `zabapdoc_cl_adoc_chart_combo`.** A type per series (bar or line) in one plot: the
   bars grouped as in 2.1, the lines through the centres of the bands.
   *Done when:* expected files for two bar series and one line.
 - [ ] **5.2 A second value axis.** A series may name the right-hand axis; that axis gets its own
@@ -257,7 +257,7 @@ with these.
 
 ## 6 - A time axis
 
-- [ ] **6.1 `zabaputil_cl_util_chart_time`.** A category component of type `d` (or a timestamp)
+- [ ] **6.1 `zabapdoc_cl_adoc_chart_time`.** A category component of type `d` (or a timestamp)
   is a time axis: positions by date, not by row; ticks at days, weeks, months, quarters or years
   by the span; labels formatted by a pattern the caller may give (default ISO, `2027-01-15`).
   No calendar of the system is needed; if one is, it goes through the context class.
@@ -284,7 +284,7 @@ with these.
 ## 8 - Together with abap-pdf
 
 - [x] **8.1 Every sample in a PDF.** A script outside `src/` checks out abap-pdf at a pinned
-  commit, places the SVG of every sample on a page with `zabaputil_cl_util_pdf_svg`, and fails
+  commit, places the SVG of every sample on a page with `zabapdoc_cl_adoc_pdf_svg`, and fails
   when `skipped( )` names anything. The PDF is rendered to PNG and uploaded beside the pictures
   of 3.2.
   *Done when:* the workflow is green, and a sample with an element outside the subset makes it
@@ -296,5 +296,5 @@ with these.
 - [x] **9.1 README.** Replace the plan by the documentation of what exists: the chart types, the
   configuration, the format of numbers, the palette, the use with abap-pdf, what is not
   supported.
-- [x] **9.2 `zabaputil_cl_util_chart_demo`.** Sample data and one chart of every type, to try the
+- [x] **9.2 `zabapdoc_cl_adoc_chart_demo`.** Sample data and one chart of every type, to try the
   classes with.

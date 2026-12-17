@@ -14,7 +14,7 @@ technical-api  -  MIT
 https://github.com/abap-util/technical-api
 ============================================================================
 
-zabaputil_cl_util_chart_ctx and zabaputil_cx_util_chart_error are copies
+zabapdoc_cl_adoc_chart_ctx and zabapdoc_cx_adoc_chart_error are copies
 of its context and exception classes (zabaputil_cl_util_util_context,
 zabaputil_cx_util_util_error), the context class trimmed to what the
 chart classes need - see AGENTS.md. The commit they were taken from is in
@@ -78,8 +78,8 @@ https://www.adobe.com (the AFM files of the 14 standard fonts of PDF)
 ============================================================================
 
 The widths of the printable ASCII characters of Helvetica and
-Helvetica-Bold in zabaputil_cl_util_chart_text are the ones of Adobe's
-font metrics (AFM) files, taken over from zabaputil_cl_util_pdf_font_std
+Helvetica-Bold in zabapdoc_cl_adoc_chart_text are the ones of Adobe's
+font metrics (AFM) files, taken over from zabapdoc_cl_adoc_pdf_font_std
 of abap-pdf. Only the widths of the characters 32 to 126 were taken, and
 they were converted into ABAP constants: this is a modified form of those
 files, not the files themselves. No font program is part of this
