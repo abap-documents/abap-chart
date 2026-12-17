@@ -7,7 +7,7 @@ A report, a PDF form, an e-mail: sooner or later a program has to show numbers a
 chart control of the GUI, a front-end library or a service outside the system cannot be used by
 a background job, a PDF or an e-mail attachment. This library computes the chart in plain ABAP
 and writes it as an SVG file: a text, small, sharp at every size, readable by every browser and
-by [abap-pdf](https://github.com/abap-util/abap-pdf). No add-on, no cloud service, no front end.
+by [abap-pdf](https://github.com/abap-documents/abap-pdf). No add-on, no cloud service, no front end.
 
 ![Revenue per quarter: grouped bars of two companies](test/svg/readme.svg)
 
@@ -137,7 +137,7 @@ implementation of `zabaputil_if_util_chart_font` to `svg( )`.
 
 ## Into a PDF
 
-[abap-pdf](https://github.com/abap-util/abap-pdf) places the SVG on a page as it is - lines,
+[abap-pdf](https://github.com/abap-documents/abap-pdf) places the SVG on a page as it is - lines,
 curves and texts, sharp at every size. abap-pdf is no dependency of this repository; these are
 its classes:
 
