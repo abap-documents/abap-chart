@@ -11,7 +11,7 @@
  *   1. parsed as XML (saxes, strict XML 1.0);
  *   2. within the SVG subset of AGENTS.md: the elements, the attributes, the
  *      form of their values, the way an attribute is written (` name="v"`),
- *      no character references - what zabaputil_cl_util_pdf_svg of abap-pdf
+ *      no character references - what zabapdoc_cl_adoc_pdf_svg of abap-pdf
  *      reads;
  *   3. rendered by one pinned renderer (@resvg/resvg-js, the exact version
  *      of package.json) with Liberation Sans, a font with the metrics of

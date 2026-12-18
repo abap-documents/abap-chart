@@ -6,7 +6,7 @@ name: chart_render
 # version of package.json) with Liberation Sans - no text cut off, no two
 # texts on each other. Every run also gives the checks four files broken on
 # purpose and fails unless all of them are rejected. Then every sample is
-# placed in a PDF by zabaputil_cl_util_pdf_svg of abap-pdf, checked out at
+# placed in a PDF by zabapdoc_cl_adoc_pdf_svg of abap-pdf, checked out at
 # a pinned commit (.github/scripts/chart-pdf.mjs): a chart fails when
 # abap-pdf would leave a part of it out. The SVG, PNG and PDF files, the
 # PDF pages as PNG and the reports are the artifact chart-render: look at
@@ -34,8 +34,8 @@ env:
   FONTS_DEB_SHA256: '065c2ab1abc9108b17d401016dc594b79750904390f095845c93bb06e1153acc'
   # The commit of abap-documents/abap-pdf the charts are placed in a PDF with -
   # the one AGENTS.md checked the SVG subset against. To move it, check the
-  # subset against zabaputil_cl_util_pdf_svg of the new commit first.
-  ABAP_PDF_COMMIT: '41e59886654559e1f7131d20531a8b9b1a75b2fb'
+  # subset against zabapdoc_cl_adoc_pdf_svg of the new commit first.
+  ABAP_PDF_COMMIT: 'f759d2a5da5d991dc06522f063ae2de7c6318c90'
 
 jobs:
   chart_render:

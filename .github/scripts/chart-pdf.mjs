@@ -2,13 +2,13 @@
 /*
  * chart-pdf - every sample chart placed in a PDF with abap-pdf.
  *
- * The SVG writer writes only what zabaputil_cl_util_pdf_svg of abap-pdf
+ * The SVG writer writes only what zabapdoc_cl_adoc_pdf_svg of abap-pdf
  * reads (AGENTS.md, "The SVG subset"). This script proves it on the real
  * class: it loads the transpiled classes of an abap-pdf checkout (run
  * `npm ci && npm run auto_transpile` there first), places every <name>.svg
  * of a folder - the files chart-render.mjs writes - on a page of its own,
  * A4 landscape, and writes <name>.pdf beside it. A chart fails when
- * zabaputil_cl_util_pdf_svg raises or when its skipped( ) names anything:
+ * zabapdoc_cl_adoc_pdf_svg raises or when its skipped( ) names anything:
  * then abap-pdf would leave out a part of the picture.
  *
  * Before the samples, every run gives the check an SVG broken on purpose -
@@ -39,8 +39,8 @@ if (!fs.existsSync(path.join(output, 'init.mjs'))) {
 const init = await import(pathToFileURL(path.join(output, 'init.mjs')).href);
 await init.initializeABAP();
 const load = async (name) => (await import(pathToFileURL(path.join(output, 'project', `${name}.clas.mjs`)).href))[name];
-const pdfClass = await load('zabaputil_cl_util_pdf');
-const svgClass = await load('zabaputil_cl_util_pdf_svg');
+const pdfClass = await load('zabapdoc_cl_adoc_pdf');
+const svgClass = await load('zabapdoc_cl_adoc_pdf_svg');
 
 const str = (value) => {
   const result = new abap.types.String();
