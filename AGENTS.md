@@ -59,7 +59,7 @@ needs no change in the core.
 
 The SVG writer writes only what `zabapdoc_cl_adoc_pdf_svg` of
 [abap-pdf](https://github.com/abap-documents/abap-pdf) reads, so that every chart can be placed in a
-PDF as it is. Checked against abap-pdf at `41e59886654559e1f7131d20531a8b9b1a75b2fb`; the
+PDF as it is. Checked against abap-pdf at `f759d2a5da5d991dc06522f063ae2de7c6318c90`; the
 method named is the one of `zabapdoc_cl_adoc_pdf_svg` that reads it.
 
 | Element | Attributes | Where abap-pdf reads it |
@@ -363,7 +363,7 @@ Choices TODO.md left open, and what was taken.
 - **Every sample in a PDF (8.1)**: a step of `chart_render`, not a workflow of its own, so
   the PDFs and their pictures land in the same artifact as the pictures of the render check.
   abap-pdf is pinned to the commit the SVG subset was checked against
-  (`41e59886654559e1f7131d20531a8b9b1a75b2fb`). A page is A4 landscape, the chart 770 pt wide
+  (`f759d2a5da5d991dc06522f063ae2de7c6318c90`). A page is A4 landscape, the chart 770 pt wide
   at 36 pt from the top left. The case "broken on purpose" is a gradient - an element that
   `skipped( )` names; an element abap-pdf does not know at all it ignores without a word, so
   the subset check of the render check stays the first guard.
