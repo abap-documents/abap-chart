@@ -12,9 +12,10 @@
 "!   or two lines, and thins out the labels when a band is lower than a
 "!   line.
 "!
-"! The layout asks fit( length ) and room( ) - twice, as the room of one
-"! axis changes the length of the other - then place( box ) with the
-"! plot; a chart takes position( ) or bands( ) from it.
+"! The layout asks fit( length ) and room( ) - three times, as the room
+"! of one axis changes the length of the other, and once more with the
+"! final plot - then place( box ) with the plot; a chart takes
+"! position( ) or bands( ) from it.
 CLASS zabapdoc_cl_adoc_chart_axis DEFINITION
   PUBLIC
   FINAL

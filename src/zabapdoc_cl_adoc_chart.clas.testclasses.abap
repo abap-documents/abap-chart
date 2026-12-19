@@ -2823,6 +2823,7 @@ CLASS ltcl_chart DEFINITION FINAL
     METHODS describe_empty FOR TESTING.
     METHODS describe_scatter FOR TESTING.
     METHODS type_not_built FOR TESTING.
+    METHODS type_missing FOR TESTING.
     METHODS draw_on_canvas FOR TESTING.
 
 ENDCLASS.
@@ -3031,6 +3032,20 @@ CLASS ltcl_chart IMPLEMENTATION.
         cl_abap_unit_assert=>fail( `no exception` ).
       CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
         cl_abap_unit_assert=>assert_equals( exp = `Chart: the type RADAR is not built`
+                                            act = lx_error->get_text( ) ).
+    ENDTRY.
+
+  ENDMETHOD.
+
+  METHOD type_missing.
+
+    TRY.
+        zabapdoc_cl_adoc_chart=>svg( data   = ltcl_samples=>revenue( )
+                                      config = VALUE #( category = `QUARTER`
+                                                        t_series = ltcl_samples=>companies( ) ) ).
+        cl_abap_unit_assert=>fail( `no exception` ).
+      CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
+        cl_abap_unit_assert=>assert_equals( exp = `Chart: no type - set type to one of the constants type`
                                             act = lx_error->get_text( ) ).
     ENDTRY.
 

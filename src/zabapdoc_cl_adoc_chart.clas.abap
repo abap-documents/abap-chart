@@ -98,7 +98,7 @@ CLASS zabapdoc_cl_adoc_chart DEFINITION
         "! the palette, #RRGGBB each; empty: the default palette
         t_color     TYPE string_table,
         "! no legend; by default a chart with more than one series, and a
-        "! pie, has one
+        "! pie or donut, has one
         no_legend   TYPE abap_bool,
         "! bars from the left, categories one below the other
         horizontal  TYPE abap_bool,
@@ -142,7 +142,11 @@ CLASS zabapdoc_cl_adoc_chart DEFINITION
     "! @parameter config | what the chart shows and how
     "! @parameter font   | the text metrics; not bound: those of Helvetica
     "! @raising zabapdoc_cx_adoc_chart_error | see read( ); a type not
-    "!                                          built
+    "!                                          built; a negative value of
+    "!                                          a pie or donut; a category
+    "!                                          of a scatter chart that is
+    "!                                          no number; a value of
+    "!                                          10^21 or more in size
     CLASS-METHODS svg
       IMPORTING
         data          TYPE ANY TABLE
@@ -157,7 +161,11 @@ CLASS zabapdoc_cl_adoc_chart DEFINITION
     "! @parameter canvas | where it is drawn
     "! @parameter font   | the text metrics; not bound: those of Helvetica
     "! @raising zabapdoc_cx_adoc_chart_error | see read( ); a type not
-    "!                                          built
+    "!                                          built; a negative value of
+    "!                                          a pie or donut; a category
+    "!                                          of a scatter chart that is
+    "!                                          no number; a value of
+    "!                                          10^21 or more in size
     CLASS-METHODS draw
       IMPORTING
         data   TYPE ANY TABLE
@@ -218,6 +226,11 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
     ENDIF.
     IF ls_config-height <= 0.
       ls_config-height = default_height.
+    ENDIF.
+    IF ls_config-type IS INITIAL.
+      RAISE EXCEPTION TYPE zabapdoc_cx_adoc_chart_error
+        EXPORTING
+          val = `Chart: no type - set type to one of the constants type`.
     ENDIF.
     IF ls_config-type <> type-bar AND ls_config-type <> type-line AND ls_config-type <> type-pie
         AND ls_config-type <> type-area AND ls_config-type <> type-donut AND ls_config-type <> type-scatter.

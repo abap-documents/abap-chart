@@ -29,6 +29,7 @@ CLASS ltcl_pie DEFINITION FINAL
     METHODS larger_than_half FOR TESTING.
     METHODS whole FOR TESTING.
     METHODS percent FOR TESTING.
+    METHODS point FOR TESTING.
     METHODS ring_segment FOR TESTING.
     METHODS ring_whole FOR TESTING.
 
@@ -169,12 +170,63 @@ CLASS ltcl_pie IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD point.
+
+    DATA lv_x TYPE f.
+    DATA lv_y TYPE f.
+    DATA lv_x_rounded TYPE ty_rounded.
+    DATA lv_y_rounded TYPE ty_rounded.
+
+    " from the top, clockwise on the screen (y down)
+    zabapdoc_cl_adoc_chart_pie=>point( EXPORTING cx     = 100
+                                                 cy     = 100
+                                                 radius = 50
+                                                 share  = 0
+                                       IMPORTING x      = lv_x
+                                                 y      = lv_y ).
+    lv_x_rounded = lv_x.
+    lv_y_rounded = lv_y.
+    cl_abap_unit_assert=>assert_equals( exp = 100
+                                        act = lv_x_rounded ).
+    cl_abap_unit_assert=>assert_equals( exp = 50
+                                        act = lv_y_rounded ).
+
+    zabapdoc_cl_adoc_chart_pie=>point( EXPORTING cx     = 100
+                                                 cy     = 100
+                                                 radius = 50
+                                                 share  = '0.25'
+                                       IMPORTING x      = lv_x
+                                                 y      = lv_y ).
+    lv_x_rounded = lv_x.
+    lv_y_rounded = lv_y.
+    cl_abap_unit_assert=>assert_equals( exp = 150
+                                        act = lv_x_rounded ).
+    cl_abap_unit_assert=>assert_equals( exp = 100
+                                        act = lv_y_rounded ).
+
+    zabapdoc_cl_adoc_chart_pie=>point( EXPORTING cx     = 100
+                                                 cy     = 100
+                                                 radius = 50
+                                                 share  = '0.75'
+                                       IMPORTING x      = lv_x
+                                                 y      = lv_y ).
+    lv_x_rounded = lv_x.
+    lv_y_rounded = lv_y.
+    cl_abap_unit_assert=>assert_equals( exp = 50
+                                        act = lv_x_rounded ).
+    cl_abap_unit_assert=>assert_equals( exp = 100
+                                        act = lv_y_rounded ).
+
+  ENDMETHOD.
+
   METHOD percent.
 
     cl_abap_unit_assert=>assert_equals( exp = `42 %`
                                         act = zabapdoc_cl_adoc_chart_pie=>percent( '42.4' ) ).
     cl_abap_unit_assert=>assert_equals( exp = `1 %`
                                         act = zabapdoc_cl_adoc_chart_pie=>percent( '0.5' ) ).
+    cl_abap_unit_assert=>assert_equals( exp = `1 %`
+                                        act = zabapdoc_cl_adoc_chart_pie=>percent( '0.7' ) ).
     cl_abap_unit_assert=>assert_equals( exp = `<1 %`
                                         act = zabapdoc_cl_adoc_chart_pie=>percent( '0.4' ) ).
     cl_abap_unit_assert=>assert_equals( exp = `100 %`

@@ -10,7 +10,7 @@ code, comments, commit messages, documentation.
 
 | Object | Name | Contents |
 | --- | --- | --- |
-| Facade | `zabapdoc_cl_adoc_chart` | `svg( )`, `draw( )`, `read( )`, the types of the configuration and of the data |
+| Facade | `zabapdoc_cl_adoc_chart` | `svg( )`, `draw( )`, `read( )`, `describe( )`, the types of the configuration and of the data |
 | Drawing interface | `zabapdoc_if_adoc_chart_draw` | `begin( )`, `line( )`, `rect( )`, `path( )`, `text( )`, `end( )` and the type of a style |
 | SVG writer | `zabapdoc_cl_adoc_chart_svg` | Implements the drawing interface, returns the SVG |
 | Text metrics interface | `zabapdoc_if_adoc_chart_font` | `width( )` and `height( )` of a text - for a caller with real metrics |
@@ -252,7 +252,7 @@ transpiler - not that a system activates it. Say which checks ran.
 10. **One task, one change**, in the order of TODO.md, the task ticked in the same change. Where
     a task leaves a choice open, take the simplest that meets its "Done when" and write the
     decision under "Decisions".
-11. Do not widen the scope: what README lists under "Not in scope" stays out.
+11. Do not widen the scope: what README lists under "Not supported" stays out.
 12. No file, comment or commit names who wrote it or how; sample data is made up (`ACME GmbH`,
     `Example AG`).
 
@@ -380,8 +380,8 @@ Choices TODO.md left open, and what was taken.
 - **The prefix `zabapdoc_<type>_adoc_`**: every object took it in one change, the rest of each
   name unchanged. The copies of technical-api keep coming from its originals, which are still
   named `zabaputil_cl_util_util_context` and `zabaputil_cx_util_util_error`
-  (`.github/abap-util.json` maps them). The workflow `chart_render` and its scripts still call
-  abap-pdf by its old names at the pinned commit; the pin and those names move together once
-  abap-pdf's rename to `zabapdoc_cl_adoc_pdf...` is merged. Prose names abap-pdf's new classes.
+  (`.github/abap-util.json` maps them). abap-pdf took the same prefix at the commit
+  `chart_render` pins (`f759d2a`); the workflow, its scripts and the prose call abap-pdf's
+  classes by those names (`zabapdoc_cl_adoc_pdf...`).
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).

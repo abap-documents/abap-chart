@@ -30,7 +30,7 @@ CLASS zabapdoc_cl_adoc_chart_line DEFINITION
         diamond  TYPE i VALUE 4,
       END OF shape.
 
-    "! Draws the line chart of the data
+    "! Draws the line or area chart of the data
     "! @parameter data   | the data, read
     "! @parameter config | the configuration, with its defaults
     "! @parameter canvas | where it is drawn, begun
