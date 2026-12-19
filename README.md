@@ -91,7 +91,7 @@ Every sample chart of the tests is in [test/svg/](test/svg/). To try the classes
 | `width`, `height` | the size in pixels | 640 x 400 |
 | `format` | how numbers are written, see below | |
 | `t_color` | the palette, `#RRGGBB` each | the default palette |
-| `no_legend` | no legend | a legend for more than one series, and for a pie |
+| `no_legend` | no legend | a legend for more than one series, and for a pie or donut |
 | `horizontal`, `stacked` | see the chart types | off |
 | `hole` | the hole of a donut, per cent of the radius | 55 |
 

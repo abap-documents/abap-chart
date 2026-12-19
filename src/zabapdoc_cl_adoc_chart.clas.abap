@@ -98,7 +98,7 @@ CLASS zabapdoc_cl_adoc_chart DEFINITION
         "! the palette, #RRGGBB each; empty: the default palette
         t_color     TYPE string_table,
         "! no legend; by default a chart with more than one series, and a
-        "! pie, has one
+        "! pie or donut, has one
         no_legend   TYPE abap_bool,
         "! bars from the left, categories one below the other
         horizontal  TYPE abap_bool,
