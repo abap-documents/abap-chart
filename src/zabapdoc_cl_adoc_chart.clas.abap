@@ -227,6 +227,11 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
     IF ls_config-height <= 0.
       ls_config-height = default_height.
     ENDIF.
+    IF ls_config-type IS INITIAL.
+      RAISE EXCEPTION TYPE zabapdoc_cx_adoc_chart_error
+        EXPORTING
+          val = `Chart: no type - set type to one of the constants type`.
+    ENDIF.
     IF ls_config-type <> type-bar AND ls_config-type <> type-line AND ls_config-type <> type-pie
         AND ls_config-type <> type-area AND ls_config-type <> type-donut AND ls_config-type <> type-scatter.
       RAISE EXCEPTION TYPE zabapdoc_cx_adoc_chart_error
