@@ -10,7 +10,7 @@ code, comments, commit messages, documentation.
 
 | Object | Name | Contents |
 | --- | --- | --- |
-| Facade | `zabapdoc_cl_adoc_chart` | `svg( )`, `draw( )`, `read( )`, the types of the configuration and of the data |
+| Facade | `zabapdoc_cl_adoc_chart` | `svg( )`, `draw( )`, `read( )`, `describe( )`, the types of the configuration and of the data |
 | Drawing interface | `zabapdoc_if_adoc_chart_draw` | `begin( )`, `line( )`, `rect( )`, `path( )`, `text( )`, `end( )` and the type of a style |
 | SVG writer | `zabapdoc_cl_adoc_chart_svg` | Implements the drawing interface, returns the SVG |
 | Text metrics interface | `zabapdoc_if_adoc_chart_font` | `width( )` and `height( )` of a text - for a caller with real metrics |
