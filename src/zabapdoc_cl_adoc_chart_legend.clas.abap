@@ -3,7 +3,8 @@
 "! a swatch in its colour and its label, side by side and wrapped into
 "! rows by the width at hand, each row centred. A label too long for a
 "! row of its own is shortened with .... The entry of a line is a short
-"! line with the marker of its series.
+"! line with the marker of its series; that of a scatter chart the
+"! marker alone.
 CLASS zabapdoc_cl_adoc_chart_legend DEFINITION
   PUBLIC
   FINAL
