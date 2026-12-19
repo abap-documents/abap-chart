@@ -142,7 +142,11 @@ CLASS zabapdoc_cl_adoc_chart DEFINITION
     "! @parameter config | what the chart shows and how
     "! @parameter font   | the text metrics; not bound: those of Helvetica
     "! @raising zabapdoc_cx_adoc_chart_error | see read( ); a type not
-    "!                                          built
+    "!                                          built; a negative value of
+    "!                                          a pie or donut; a category
+    "!                                          of a scatter chart that is
+    "!                                          no number; a value of
+    "!                                          10^21 or more in size
     CLASS-METHODS svg
       IMPORTING
         data          TYPE ANY TABLE
@@ -157,7 +161,11 @@ CLASS zabapdoc_cl_adoc_chart DEFINITION
     "! @parameter canvas | where it is drawn
     "! @parameter font   | the text metrics; not bound: those of Helvetica
     "! @raising zabapdoc_cx_adoc_chart_error | see read( ); a type not
-    "!                                          built
+    "!                                          built; a negative value of
+    "!                                          a pie or donut; a category
+    "!                                          of a scatter chart that is
+    "!                                          no number; a value of
+    "!                                          10^21 or more in size
     CLASS-METHODS draw
       IMPORTING
         data   TYPE ANY TABLE
