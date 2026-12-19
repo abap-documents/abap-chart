@@ -274,8 +274,8 @@ CLASS zabapdoc_cl_adoc_chart_layout IMPLEMENTATION.
 
   METHOD plot.
 
-    " a first guess, then twice: the room of one axis changes the length
-    " of the other
+    " a first guess, then three rounds - the room of one axis changes the
+    " length of the other - and once more to the final plot
     ms_plot = area( ).
     DO 3 TIMES.
       mo_left->fit( ms_plot-height ).
