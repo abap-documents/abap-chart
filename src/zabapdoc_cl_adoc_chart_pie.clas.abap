@@ -46,7 +46,7 @@ CLASS zabapdoc_cl_adoc_chart_pie DEFINITION
       END OF ty_s_slice.
     TYPES ty_t_slice TYPE STANDARD TABLE OF ty_s_slice WITH EMPTY KEY.
 
-    "! Draws the pie chart of the data
+    "! Draws the pie or donut chart of the data
     "! @parameter data   | the data, read
     "! @parameter config | the configuration, with its defaults
     "! @parameter canvas | where it is drawn, begun
