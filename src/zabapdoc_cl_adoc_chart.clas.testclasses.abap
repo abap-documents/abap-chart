@@ -13,7 +13,7 @@ CLASS ltcl_samples DEFINITION FINAL
         example TYPE p LENGTH 15 DECIMALS 2,
         sample  TYPE p LENGTH 15 DECIMALS 2,
       END OF ty_s_revenue.
-    TYPES ty_t_revenue TYPE STANDARD TABLE OF ty_s_revenue WITH EMPTY KEY.
+    TYPES ty_t_revenue TYPE STANDARD TABLE OF ty_s_revenue WITH DEFAULT KEY.
 
     TYPES:
       BEGIN OF ty_s_profit,
@@ -21,7 +21,7 @@ CLASS ltcl_samples DEFINITION FINAL
         acme    TYPE p LENGTH 15 DECIMALS 2,
         example TYPE p LENGTH 15 DECIMALS 2,
       END OF ty_s_profit.
-    TYPES ty_t_profit TYPE STANDARD TABLE OF ty_s_profit WITH EMPTY KEY.
+    TYPES ty_t_profit TYPE STANDARD TABLE OF ty_s_profit WITH DEFAULT KEY.
 
     TYPES:
       BEGIN OF ty_s_region,
@@ -30,7 +30,7 @@ CLASS ltcl_samples DEFINITION FINAL
         example TYPE p LENGTH 15 DECIMALS 2,
         sample  TYPE p LENGTH 15 DECIMALS 2,
       END OF ty_s_region.
-    TYPES ty_t_region TYPE STANDARD TABLE OF ty_s_region WITH EMPTY KEY.
+    TYPES ty_t_region TYPE STANDARD TABLE OF ty_s_region WITH DEFAULT KEY.
 
     TYPES:
       BEGIN OF ty_s_orders,
@@ -40,14 +40,14 @@ CLASS ltcl_samples DEFINITION FINAL
         east  TYPE i,
         west  TYPE i,
       END OF ty_s_orders.
-    TYPES ty_t_orders TYPE STANDARD TABLE OF ty_s_orders WITH EMPTY KEY.
+    TYPES ty_t_orders TYPE STANDARD TABLE OF ty_s_orders WITH DEFAULT KEY.
 
     TYPES:
       BEGIN OF ty_s_share,
         name  TYPE string,
         value TYPE p LENGTH 15 DECIMALS 2,
       END OF ty_s_share.
-    TYPES ty_t_share TYPE STANDARD TABLE OF ty_s_share WITH EMPTY KEY.
+    TYPES ty_t_share TYPE STANDARD TABLE OF ty_s_share WITH DEFAULT KEY.
 
     TYPES:
       BEGIN OF ty_s_measure,
@@ -56,14 +56,14 @@ CLASS ltcl_samples DEFINITION FINAL
         two   TYPE p LENGTH 15 DECIMALS 2,
         three TYPE p LENGTH 15 DECIMALS 2,
       END OF ty_s_measure.
-    TYPES ty_t_measure TYPE STANDARD TABLE OF ty_s_measure WITH EMPTY KEY.
+    TYPES ty_t_measure TYPE STANDARD TABLE OF ty_s_measure WITH DEFAULT KEY.
 
     TYPES:
       BEGIN OF ty_s_product,
         product TYPE string,
         units   TYPE i,
       END OF ty_s_product.
-    TYPES ty_t_product TYPE STANDARD TABLE OF ty_s_product WITH EMPTY KEY.
+    TYPES ty_t_product TYPE STANDARD TABLE OF ty_s_product WITH DEFAULT KEY.
 
     "! The names of the samples - the names of their files, without .svg
     CLASS-METHODS names
@@ -129,110 +129,266 @@ CLASS ltcl_samples IMPLEMENTATION.
 
   METHOD names.
 
-    result = VALUE #( ( `bar-one-series` )
-                      ( `bar-three-series` )
-                      ( `bar-negative` )
-                      ( `bar-long-labels` )
-                      ( `bar-empty` )
-                      ( `bar-stacked` )
-                      ( `bar-stacked-negative` )
-                      ( `bar-horizontal` )
-                      ( `bar-horizontal-grouped` )
-                      ( `bar-horizontal-stacked` )
-                      ( `line-one-series` )
-                      ( `line-four-series` )
-                      ( `line-negative` )
-                      ( `line-single` )
-                      ( `pie-three` )
-                      ( `pie-eight` )
-                      ( `pie-whole` )
-                      ( `pie-small` )
-                      ( `readme` )
-                      ( `bar-small` )
-                      ( `line-sixty-days` )
-                      ( `area-one-series` )
-                      ( `area-stacked` )
-                      ( `area-negative` )
-                      ( `donut-three` )
-                      ( `donut-eight` )
-                      ( `scatter-one-series` )
-                      ( `scatter-three-series` )
-                      ( `scatter-negative` )
-                      ( `demo-bar` )
-                      ( `demo-line` )
-                      ( `demo-area` )
-                      ( `demo-pie` )
-                      ( `demo-donut` )
-                      ( `demo-scatter` ) ).
+    DATA temp1 TYPE string_table.
+    CLEAR temp1.
+    INSERT `bar-one-series` INTO TABLE temp1.
+    INSERT `bar-three-series` INTO TABLE temp1.
+    INSERT `bar-negative` INTO TABLE temp1.
+    INSERT `bar-long-labels` INTO TABLE temp1.
+    INSERT `bar-empty` INTO TABLE temp1.
+    INSERT `bar-stacked` INTO TABLE temp1.
+    INSERT `bar-stacked-negative` INTO TABLE temp1.
+    INSERT `bar-horizontal` INTO TABLE temp1.
+    INSERT `bar-horizontal-grouped` INTO TABLE temp1.
+    INSERT `bar-horizontal-stacked` INTO TABLE temp1.
+    INSERT `line-one-series` INTO TABLE temp1.
+    INSERT `line-four-series` INTO TABLE temp1.
+    INSERT `line-negative` INTO TABLE temp1.
+    INSERT `line-single` INTO TABLE temp1.
+    INSERT `pie-three` INTO TABLE temp1.
+    INSERT `pie-eight` INTO TABLE temp1.
+    INSERT `pie-whole` INTO TABLE temp1.
+    INSERT `pie-small` INTO TABLE temp1.
+    INSERT `readme` INTO TABLE temp1.
+    INSERT `bar-small` INTO TABLE temp1.
+    INSERT `line-sixty-days` INTO TABLE temp1.
+    INSERT `area-one-series` INTO TABLE temp1.
+    INSERT `area-stacked` INTO TABLE temp1.
+    INSERT `area-negative` INTO TABLE temp1.
+    INSERT `donut-three` INTO TABLE temp1.
+    INSERT `donut-eight` INTO TABLE temp1.
+    INSERT `scatter-one-series` INTO TABLE temp1.
+    INSERT `scatter-three-series` INTO TABLE temp1.
+    INSERT `scatter-negative` INTO TABLE temp1.
+    INSERT `demo-bar` INTO TABLE temp1.
+    INSERT `demo-line` INTO TABLE temp1.
+    INSERT `demo-area` INTO TABLE temp1.
+    INSERT `demo-pie` INTO TABLE temp1.
+    INSERT `demo-donut` INTO TABLE temp1.
+    INSERT `demo-scatter` INTO TABLE temp1.
+    result = temp1.
 
   ENDMETHOD.
 
   METHOD revenue.
 
-    result = VALUE #( ( quarter = `Q1` acme = '1200.50' example = '980.00'  sample = '640.00' )
-                      ( quarter = `Q2` acme = '1430.00' example = '1105.25' sample = '720.50' )
-                      ( quarter = `Q3` acme = '1310.75' example = '1240.00' sample = '690.00' )
-                      ( quarter = `Q4` acme = '1625.00' example = '1390.50' sample = '810.25' ) ).
+    DATA temp3 TYPE ltcl_samples=>ty_t_revenue.
+    DATA temp4 LIKE LINE OF temp3.
+    CLEAR temp3.
+    temp4-quarter = `Q1`.
+    temp4-acme = '1200.50'.
+    temp4-example = '980.00'.
+    temp4-sample = '640.00'.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-quarter = `Q2`.
+    temp4-acme = '1430.00'.
+    temp4-example = '1105.25'.
+    temp4-sample = '720.50'.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-quarter = `Q3`.
+    temp4-acme = '1310.75'.
+    temp4-example = '1240.00'.
+    temp4-sample = '690.00'.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-quarter = `Q4`.
+    temp4-acme = '1625.00'.
+    temp4-example = '1390.50'.
+    temp4-sample = '810.25'.
+    INSERT temp4 INTO TABLE temp3.
+    result = temp3.
 
   ENDMETHOD.
 
   METHOD profit.
 
-    result = VALUE #( ( month = `January`  acme = '120.00'  example = '90.00' )
-                      ( month = `February` acme = '-45.00'  example = '30.00' )
-                      ( month = `March`    acme = '80.00'   example = '-60.00' )
-                      ( month = `April`    acme = '-110.00' example = '-20.00' )
-                      ( month = `May`      acme = '60.00'   example = '110.00' )
-                      ( month = `June`     acme = '150.00'  example = '95.00' ) ).
+    DATA temp5 TYPE ltcl_samples=>ty_t_profit.
+    DATA temp6 LIKE LINE OF temp5.
+    CLEAR temp5.
+    temp6-month = `January`.
+    temp6-acme = '120.00'.
+    temp6-example = '90.00'.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-month = `February`.
+    temp6-acme = '-45.00'.
+    temp6-example = '30.00'.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-month = `March`.
+    temp6-acme = '80.00'.
+    temp6-example = '-60.00'.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-month = `April`.
+    temp6-acme = '-110.00'.
+    temp6-example = '-20.00'.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-month = `May`.
+    temp6-acme = '60.00'.
+    temp6-example = '110.00'.
+    INSERT temp6 INTO TABLE temp5.
+    temp6-month = `June`.
+    temp6-acme = '150.00'.
+    temp6-example = '95.00'.
+    INSERT temp6 INTO TABLE temp5.
+    result = temp5.
 
   ENDMETHOD.
 
   METHOD regions.
 
-    result = VALUE #( ( region = `Northern Europe and the Baltic states`
-                        acme   = 420 example = 310 sample = 150 )
-                      ( region = `Central Europe`
-                        acme   = 610 example = 450 sample = 220 )
-                      ( region = `Southern Europe, Mediterranean coast and islands`
-                        acme   = 380 example = 290 sample = 260 )
-                      ( region = `Western Europe`
-                        acme   = 520 example = 480 sample = 190 )
-                      ( region = `Eastern Europe`
-                        acme   = 290 example = 240 sample = 120 ) ).
+    DATA temp7 TYPE ltcl_samples=>ty_t_region.
+    DATA temp8 LIKE LINE OF temp7.
+    CLEAR temp7.
+    temp8-region = `Northern Europe and the Baltic states`.
+    temp8-acme = 420.
+    temp8-example = 310.
+    temp8-sample = 150.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-region = `Central Europe`.
+    temp8-acme = 610.
+    temp8-example = 450.
+    temp8-sample = 220.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-region = `Southern Europe, Mediterranean coast and islands`.
+    temp8-acme = 380.
+    temp8-example = 290.
+    temp8-sample = 260.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-region = `Western Europe`.
+    temp8-acme = 520.
+    temp8-example = 480.
+    temp8-sample = 190.
+    INSERT temp8 INTO TABLE temp7.
+    temp8-region = `Eastern Europe`.
+    temp8-acme = 290.
+    temp8-example = 240.
+    temp8-sample = 120.
+    INSERT temp8 INTO TABLE temp7.
+    result = temp7.
 
   ENDMETHOD.
 
   METHOD orders.
 
-    result = VALUE #( ( month = `Jan` north = 120 south = 90  east = 60  west = 150 )
-                      ( month = `Feb` north = 135 south = 95  east = 72  west = 140 )
-                      ( month = `Mar` north = 150 south = 110 east = 70  west = 145 )
-                      ( month = `Apr` north = 148 south = 125 east = 85  west = 138 )
-                      ( month = `May` north = 160 south = 130 east = 90  west = 150 )
-                      ( month = `Jun` north = 172 south = 128 east = 100 west = 155 )
-                      ( month = `Jul` north = 168 south = 140 east = 110 west = 150 )
-                      ( month = `Aug` north = 180 south = 150 east = 105 west = 160 )
-                      ( month = `Sep` north = 175 south = 145 east = 120 west = 165 )
-                      ( month = `Oct` north = 190 south = 160 east = 118 west = 158 )
-                      ( month = `Nov` north = 205 south = 158 east = 130 west = 170 )
-                      ( month = `Dec` north = 220 south = 170 east = 140 west = 175 ) ).
+    DATA temp9 TYPE ltcl_samples=>ty_t_orders.
+    DATA temp10 LIKE LINE OF temp9.
+    CLEAR temp9.
+    temp10-month = `Jan`.
+    temp10-north = 120.
+    temp10-south = 90.
+    temp10-east = 60.
+    temp10-west = 150.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-month = `Feb`.
+    temp10-north = 135.
+    temp10-south = 95.
+    temp10-east = 72.
+    temp10-west = 140.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-month = `Mar`.
+    temp10-north = 150.
+    temp10-south = 110.
+    temp10-east = 70.
+    temp10-west = 145.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-month = `Apr`.
+    temp10-north = 148.
+    temp10-south = 125.
+    temp10-east = 85.
+    temp10-west = 138.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-month = `May`.
+    temp10-north = 160.
+    temp10-south = 130.
+    temp10-east = 90.
+    temp10-west = 150.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-month = `Jun`.
+    temp10-north = 172.
+    temp10-south = 128.
+    temp10-east = 100.
+    temp10-west = 155.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-month = `Jul`.
+    temp10-north = 168.
+    temp10-south = 140.
+    temp10-east = 110.
+    temp10-west = 150.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-month = `Aug`.
+    temp10-north = 180.
+    temp10-south = 150.
+    temp10-east = 105.
+    temp10-west = 160.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-month = `Sep`.
+    temp10-north = 175.
+    temp10-south = 145.
+    temp10-east = 120.
+    temp10-west = 165.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-month = `Oct`.
+    temp10-north = 190.
+    temp10-south = 160.
+    temp10-east = 118.
+    temp10-west = 158.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-month = `Nov`.
+    temp10-north = 205.
+    temp10-south = 158.
+    temp10-east = 130.
+    temp10-west = 170.
+    INSERT temp10 INTO TABLE temp9.
+    temp10-month = `Dec`.
+    temp10-north = 220.
+    temp10-south = 170.
+    temp10-east = 140.
+    temp10-west = 175.
+    INSERT temp10 INTO TABLE temp9.
+    result = temp9.
 
   ENDMETHOD.
 
   METHOD products.
 
-    result = VALUE #( ( product = `Centrifugal pump CP-100 stainless` units = 340 )
-                      ( product = `Submersible pump SP-20`            units = 125 )
-                      ( product = `Valve block VB-7 with sensor`      units = 210 )
-                      ( product = `Pressure gauge PG-1`               units = 480 )
-                      ( product = `Flow meter FM-300 digital`         units = 95 )
-                      ( product = `Pipe fitting set, 24 parts`        units = 620 )
-                      ( product = `Control unit CU-5 with display`    units = 150 )
-                      ( product = `Seal kit SK-12`                    units = 710 )
-                      ( product = `Filter cartridge FC-80 fine`       units = 390 )
-                      ( product = `Motor M-1.5 kW three-phase`        units = 60 )
-                      ( product = `Mounting bracket MB-2`             units = 275 )
-                      ( product = `Service contract, one year`        units = 45 ) ).
+    DATA temp11 TYPE ltcl_samples=>ty_t_product.
+    DATA temp12 LIKE LINE OF temp11.
+    CLEAR temp11.
+    temp12-product = `Centrifugal pump CP-100 stainless`.
+    temp12-units = 340.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-product = `Submersible pump SP-20`.
+    temp12-units = 125.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-product = `Valve block VB-7 with sensor`.
+    temp12-units = 210.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-product = `Pressure gauge PG-1`.
+    temp12-units = 480.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-product = `Flow meter FM-300 digital`.
+    temp12-units = 95.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-product = `Pipe fitting set, 24 parts`.
+    temp12-units = 620.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-product = `Control unit CU-5 with display`.
+    temp12-units = 150.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-product = `Seal kit SK-12`.
+    temp12-units = 710.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-product = `Filter cartridge FC-80 fine`.
+    temp12-units = 390.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-product = `Motor M-1.5 kW three-phase`.
+    temp12-units = 60.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-product = `Mounting bracket MB-2`.
+    temp12-units = 275.
+    INSERT temp12 INTO TABLE temp11.
+    temp12-product = `Service contract, one year`.
+    temp12-units = 45.
+    INSERT temp12 INTO TABLE temp11.
+    result = temp11.
 
   ENDMETHOD.
 
@@ -243,23 +399,53 @@ CLASS ltcl_samples IMPLEMENTATION.
              acme    TYPE p LENGTH 15 DECIMALS 2,
              example TYPE p LENGTH 15 DECIMALS 2,
            END OF ty_s_revenue.
-    DATA lt_revenue TYPE STANDARD TABLE OF ty_s_revenue WITH EMPTY KEY.
+    DATA lt_revenue TYPE STANDARD TABLE OF ty_s_revenue WITH DEFAULT KEY.
 
-    lt_revenue = VALUE #( ( quarter = `Q1` acme = `1200.50` example = `980.00` )
-                          ( quarter = `Q2` acme = `1430.00` example = `1105.25` )
-                          ( quarter = `Q3` acme = `1310.75` example = `1240.00` )
-                          ( quarter = `Q4` acme = `1625.00` example = `1390.50` ) ).
+    DATA temp13 LIKE lt_revenue.
+    DATA temp14 LIKE LINE OF temp13.
+    DATA temp15 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+    DATA temp1 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA lv_svg TYPE string.
+    CLEAR temp13.
+    temp14-quarter = `Q1`.
+    temp14-acme = `1200.50`.
+    temp14-example = `980.00`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-quarter = `Q2`.
+    temp14-acme = `1430.00`.
+    temp14-example = `1105.25`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-quarter = `Q3`.
+    temp14-acme = `1310.75`.
+    temp14-example = `1240.00`.
+    INSERT temp14 INTO TABLE temp13.
+    temp14-quarter = `Q4`.
+    temp14-acme = `1625.00`.
+    temp14-example = `1390.50`.
+    INSERT temp14 INTO TABLE temp13.
+    lt_revenue = temp13.
 
     " grouped bars, one series per company
-    DATA(lv_svg) = zabapdoc_cl_adoc_chart=>svg(
+    CLEAR temp15.
+    temp15-type = zabapdoc_cl_adoc_chart=>type-bar.
+    temp15-category = `QUARTER`.
+    CLEAR temp1.
+    temp2-field = `ACME`.
+    temp2-label = `ACME GmbH`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-field = `EXAMPLE`.
+    temp2-label = `Example AG`.
+    INSERT temp2 INTO TABLE temp1.
+    temp15-t_series = temp1.
+    temp15-title = `Revenue per quarter`.
+    temp15-y_title = `EUR`.
+    CLEAR temp15-format.
+    temp15-format-group = `.`.
+    temp15-format-decimal = `,`.
+    lv_svg = zabapdoc_cl_adoc_chart=>svg(
       data   = lt_revenue
-      config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                        category = `QUARTER`
-                        t_series = VALUE #( ( field = `ACME`    label = `ACME GmbH` )
-                                            ( field = `EXAMPLE` label = `Example AG` ) )
-                        title    = `Revenue per quarter`
-                        y_title  = `EUR`
-                        format   = VALUE #( group = `.` decimal = `,` ) ) ).
+      config = temp15 ).
 
     result = lv_svg.
 
@@ -267,9 +453,19 @@ CLASS ltcl_samples IMPLEMENTATION.
 
   METHOD companies.
 
-    result = VALUE #( ( field = `ACME` label = `ACME GmbH` )
-                      ( field = `EXAMPLE` label = `Example AG` )
-                      ( field = `SAMPLE` label = `Sample Corp.` ) ).
+    DATA temp16 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+    DATA temp17 LIKE LINE OF temp16.
+    CLEAR temp16.
+    temp17-field = `ACME`.
+    temp17-label = `ACME GmbH`.
+    INSERT temp17 INTO TABLE temp16.
+    temp17-field = `EXAMPLE`.
+    temp17-label = `Example AG`.
+    INSERT temp17 INTO TABLE temp16.
+    temp17-field = `SAMPLE`.
+    temp17-label = `Sample Corp.`.
+    INSERT temp17 INTO TABLE temp16.
+    result = temp16.
 
   ENDMETHOD.
 
@@ -277,303 +473,728 @@ CLASS ltcl_samples IMPLEMENTATION.
 
     DATA lt_revenue TYPE ty_t_revenue.
 
-    DATA(ls_euro) = VALUE zabapdoc_cl_adoc_chart=>ty_s_format( group = `.` decimal = `,` ).
+    DATA temp18 TYPE zabapdoc_cl_adoc_chart=>ty_s_format.
+    DATA ls_euro LIKE temp18.
+        DATA temp19 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp3 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp4 LIKE LINE OF temp3.
+        DATA temp20 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp21 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp5 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp6 LIKE LINE OF temp5.
+        DATA temp22 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp7 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp8 LIKE LINE OF temp7.
+        DATA temp23 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp24 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp9 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp10 LIKE LINE OF temp9.
+        DATA temp25 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp11 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp12 LIKE LINE OF temp11.
+        DATA temp26 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp27 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp28 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp13 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp14 LIKE LINE OF temp13.
+        DATA temp29 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp15 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp16 LIKE LINE OF temp15.
+        DATA temp30 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp17 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp57 LIKE LINE OF temp17.
+        DATA lt_first TYPE ltcl_samples=>ty_t_revenue.
+        DATA temp31 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp32 TYPE ty_t_share.
+        DATA temp33 LIKE LINE OF temp32.
+        DATA temp58 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp1 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp2 LIKE LINE OF temp1.
+        DATA temp34 TYPE ty_t_share.
+        DATA temp35 LIKE LINE OF temp34.
+        DATA temp59 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp75 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp76 LIKE LINE OF temp75.
+        DATA temp36 TYPE ty_t_share.
+        DATA temp37 LIKE LINE OF temp36.
+        DATA temp60 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp77 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp78 LIKE LINE OF temp77.
+        DATA temp38 TYPE ty_t_share.
+        DATA temp39 LIKE LINE OF temp38.
+        DATA temp61 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp79 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp80 LIKE LINE OF temp79.
+        DATA temp40 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA lt_days TYPE ty_t_orders.
+          DATA temp41 TYPE ltcl_samples=>ty_s_orders.
+        DATA temp42 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp62 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp63 LIKE LINE OF temp62.
+        DATA temp43 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp64 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp65 LIKE LINE OF temp64.
+        DATA temp44 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp66 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp67 LIKE LINE OF temp66.
+        DATA temp45 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp68 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp69 LIKE LINE OF temp68.
+        DATA temp46 TYPE ty_t_share.
+        DATA temp47 LIKE LINE OF temp46.
+        DATA temp70 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp81 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp82 LIKE LINE OF temp81.
+        DATA temp48 TYPE ty_t_share.
+        DATA temp49 LIKE LINE OF temp48.
+        DATA temp71 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp83 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp84 LIKE LINE OF temp83.
+        DATA temp50 TYPE ty_t_measure.
+        DATA temp51 LIKE LINE OF temp50.
+        DATA temp72 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp85 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp86 LIKE LINE OF temp85.
+        DATA temp52 TYPE ty_t_measure.
+        DATA temp53 LIKE LINE OF temp52.
+        DATA temp73 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp87 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp88 LIKE LINE OF temp87.
+        DATA temp54 TYPE ty_t_measure.
+        DATA temp55 LIKE LINE OF temp54.
+        DATA temp74 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp89 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp90 LIKE LINE OF temp89.
+        DATA temp56 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+    CLEAR temp18.
+    temp18-group = `.`.
+    temp18-decimal = `,`.
+    ls_euro = temp18.
 
     CASE name.
       WHEN `bar-one-series`.
+        CLEAR temp19.
+        temp19-type = zabapdoc_cl_adoc_chart=>type-bar.
+        temp19-category = `QUARTER`.
+        CLEAR temp3.
+        temp4-field = `ACME`.
+        temp4-label = `ACME GmbH`.
+        INSERT temp4 INTO TABLE temp3.
+        temp19-t_series = temp3.
+        temp19-title = `Revenue of ACME GmbH per quarter`.
+        temp19-y_title = `EUR`.
+        temp19-format = ls_euro.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = revenue( )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                       category = `QUARTER`
-                                       t_series = VALUE #( ( field = `ACME` label = `ACME GmbH` ) )
-                                       title    = `Revenue of ACME GmbH per quarter`
-                                       y_title  = `EUR`
-                                       format   = ls_euro ) ).
+                     config = temp19 ).
       WHEN `bar-three-series`.
+        CLEAR temp20.
+        temp20-type = zabapdoc_cl_adoc_chart=>type-bar.
+        temp20-category = `QUARTER`.
+        temp20-t_series = companies( ).
+        temp20-title = `Revenue per quarter`.
+        temp20-y_title = `EUR`.
+        temp20-format = ls_euro.
         result = zabapdoc_cl_adoc_chart=>svg( data   = revenue( )
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 category = `QUARTER`
-                                                                 t_series = companies( )
-                                                                 title    = `Revenue per quarter`
-                                                                 y_title  = `EUR`
-                                                                 format   = ls_euro ) ).
+                                               config = temp20 ).
       WHEN `bar-negative`.
+        CLEAR temp21.
+        temp21-type = zabapdoc_cl_adoc_chart=>type-bar.
+        temp21-category = `MONTH`.
+        CLEAR temp5.
+        temp6-field = `ACME`.
+        temp6-label = `ACME GmbH`.
+        INSERT temp6 INTO TABLE temp5.
+        temp6-field = `EXAMPLE`.
+        temp6-label = `Example AG`.
+        INSERT temp6 INTO TABLE temp5.
+        temp21-t_series = temp5.
+        temp21-title = `Profit per month`.
+        temp21-y_title = `EUR thousand`.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = profit( )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                       category = `MONTH`
-                                       t_series = VALUE #( ( field = `ACME` label = `ACME GmbH` )
-                                                           ( field = `EXAMPLE` label = `Example AG` ) )
-                                       title    = `Profit per month`
-                                       y_title  = `EUR thousand` ) ).
+                     config = temp21 ).
       WHEN `bar-long-labels`.
+        CLEAR temp22.
+        temp22-type = zabapdoc_cl_adoc_chart=>type-bar.
+        temp22-category = `PRODUCT`.
+        CLEAR temp7.
+        temp8-field = `UNITS`.
+        temp8-label = `Units`.
+        INSERT temp8 INTO TABLE temp7.
+        temp22-t_series = temp7.
+        temp22-title = `Units sold per product`.
+        temp22-x_title = `Product`.
+        temp22-y_title = `Units`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = products( )
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 category = `PRODUCT`
-                                                                 t_series = VALUE #( ( field = `UNITS` label = `Units` ) )
-                                                                 title    = `Units sold per product`
-                                                                 x_title  = `Product`
-                                                                 y_title  = `Units` ) ).
+                                               config = temp22 ).
       WHEN `bar-stacked`.
+        CLEAR temp23.
+        temp23-type = zabapdoc_cl_adoc_chart=>type-bar.
+        temp23-stacked = abap_true.
+        temp23-category = `QUARTER`.
+        temp23-t_series = companies( ).
+        temp23-title = `Revenue per quarter, all companies`.
+        temp23-y_title = `EUR`.
+        temp23-format = ls_euro.
         result = zabapdoc_cl_adoc_chart=>svg( data   = revenue( )
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 stacked  = abap_true
-                                                                 category = `QUARTER`
-                                                                 t_series = companies( )
-                                                                 title    = `Revenue per quarter, all companies`
-                                                                 y_title  = `EUR`
-                                                                 format   = ls_euro ) ).
+                                               config = temp23 ).
       WHEN `bar-stacked-negative`.
+        CLEAR temp24.
+        temp24-type = zabapdoc_cl_adoc_chart=>type-bar.
+        temp24-stacked = abap_true.
+        temp24-category = `MONTH`.
+        CLEAR temp9.
+        temp10-field = `ACME`.
+        temp10-label = `ACME GmbH`.
+        INSERT temp10 INTO TABLE temp9.
+        temp10-field = `EXAMPLE`.
+        temp10-label = `Example AG`.
+        INSERT temp10 INTO TABLE temp9.
+        temp24-t_series = temp9.
+        temp24-title = `Profit per month, both companies`.
+        temp24-y_title = `EUR thousand`.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = profit( )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                       stacked  = abap_true
-                                       category = `MONTH`
-                                       t_series = VALUE #( ( field = `ACME` label = `ACME GmbH` )
-                                                           ( field = `EXAMPLE` label = `Example AG` ) )
-                                       title    = `Profit per month, both companies`
-                                       y_title  = `EUR thousand` ) ).
+                     config = temp24 ).
       WHEN `bar-horizontal`.
+        CLEAR temp25.
+        temp25-type = zabapdoc_cl_adoc_chart=>type-bar.
+        temp25-horizontal = abap_true.
+        temp25-category = `PRODUCT`.
+        CLEAR temp11.
+        temp12-field = `UNITS`.
+        temp12-label = `Units`.
+        INSERT temp12 INTO TABLE temp11.
+        temp25-t_series = temp11.
+        temp25-title = `Units sold per product`.
+        temp25-y_title = `Units`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = products( )
-                                               config = VALUE #( type       = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 horizontal = abap_true
-                                                                 category   = `PRODUCT`
-                                                                 t_series   = VALUE #( ( field = `UNITS` label = `Units` ) )
-                                                                 title      = `Units sold per product`
-                                                                 y_title    = `Units` ) ).
+                                               config = temp25 ).
       WHEN `bar-horizontal-grouped`.
+        CLEAR temp26.
+        temp26-type = zabapdoc_cl_adoc_chart=>type-bar.
+        temp26-horizontal = abap_true.
+        temp26-category = `REGION`.
+        temp26-t_series = companies( ).
+        temp26-title = `Revenue per region`.
+        temp26-y_title = `EUR thousand`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = regions( )
-                                               config = VALUE #( type       = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 horizontal = abap_true
-                                                                 category   = `REGION`
-                                                                 t_series   = companies( )
-                                                                 title      = `Revenue per region`
-                                                                 y_title    = `EUR thousand` ) ).
+                                               config = temp26 ).
       WHEN `bar-horizontal-stacked`.
+        CLEAR temp27.
+        temp27-type = zabapdoc_cl_adoc_chart=>type-bar.
+        temp27-horizontal = abap_true.
+        temp27-stacked = abap_true.
+        temp27-category = `REGION`.
+        temp27-t_series = companies( ).
+        temp27-title = `Revenue per region, all companies`.
+        temp27-x_title = `Region`.
+        temp27-y_title = `EUR thousand`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = regions( )
-                                               config = VALUE #( type       = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 horizontal = abap_true
-                                                                 stacked    = abap_true
-                                                                 category   = `REGION`
-                                                                 t_series   = companies( )
-                                                                 title      = `Revenue per region, all companies`
-                                                                 x_title    = `Region`
-                                                                 y_title    = `EUR thousand` ) ).
+                                               config = temp27 ).
       WHEN `line-one-series`.
+        CLEAR temp28.
+        temp28-type = zabapdoc_cl_adoc_chart=>type-line.
+        temp28-category = `QUARTER`.
+        CLEAR temp13.
+        temp14-field = `ACME`.
+        temp14-label = `ACME GmbH`.
+        INSERT temp14 INTO TABLE temp13.
+        temp28-t_series = temp13.
+        temp28-title = `Revenue of ACME GmbH per quarter`.
+        temp28-y_title = `EUR`.
+        temp28-format = ls_euro.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = revenue( )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-line
-                                       category = `QUARTER`
-                                       t_series = VALUE #( ( field = `ACME` label = `ACME GmbH` ) )
-                                       title    = `Revenue of ACME GmbH per quarter`
-                                       y_title  = `EUR`
-                                       format   = ls_euro ) ).
+                     config = temp28 ).
       WHEN `line-four-series`.
+        CLEAR temp29.
+        temp29-type = zabapdoc_cl_adoc_chart=>type-line.
+        temp29-category = `MONTH`.
+        CLEAR temp15.
+        temp16-field = `NORTH`.
+        temp16-label = `North`.
+        INSERT temp16 INTO TABLE temp15.
+        temp16-field = `SOUTH`.
+        temp16-label = `South`.
+        INSERT temp16 INTO TABLE temp15.
+        temp16-field = `EAST`.
+        temp16-label = `East`.
+        INSERT temp16 INTO TABLE temp15.
+        temp16-field = `WEST`.
+        temp16-label = `West`.
+        INSERT temp16 INTO TABLE temp15.
+        temp29-t_series = temp15.
+        temp29-title = `Orders per month and region`.
+        temp29-x_title = `Month`.
+        temp29-y_title = `Orders`.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = orders( )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-line
-                                       category = `MONTH`
-                                       t_series = VALUE #( ( field = `NORTH` label = `North` )
-                                                           ( field = `SOUTH` label = `South` )
-                                                           ( field = `EAST`  label = `East` )
-                                                           ( field = `WEST`  label = `West` ) )
-                                       title    = `Orders per month and region`
-                                       x_title  = `Month`
-                                       y_title  = `Orders` ) ).
+                     config = temp29 ).
       WHEN `line-negative`.
+        CLEAR temp30.
+        temp30-type = zabapdoc_cl_adoc_chart=>type-line.
+        temp30-category = `MONTH`.
+        CLEAR temp17.
+        temp57-field = `ACME`.
+        temp57-label = `ACME GmbH`.
+        INSERT temp57 INTO TABLE temp17.
+        temp57-field = `EXAMPLE`.
+        temp57-label = `Example AG`.
+        INSERT temp57 INTO TABLE temp17.
+        temp30-t_series = temp17.
+        temp30-title = `Profit per month`.
+        temp30-y_title = `EUR thousand`.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = profit( )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-line
-                                       category = `MONTH`
-                                       t_series = VALUE #( ( field = `ACME` label = `ACME GmbH` )
-                                                           ( field = `EXAMPLE` label = `Example AG` ) )
-                                       title    = `Profit per month`
-                                       y_title  = `EUR thousand` ) ).
+                     config = temp30 ).
       WHEN `line-single`.
-        DATA(lt_first) = revenue( ).
+        lt_first = revenue( ).
         DELETE lt_first FROM 2.
+        CLEAR temp31.
+        temp31-type = zabapdoc_cl_adoc_chart=>type-line.
+        temp31-category = `QUARTER`.
+        temp31-t_series = companies( ).
+        temp31-title = `Revenue in the first quarter`.
+        temp31-y_title = `EUR`.
+        temp31-format = ls_euro.
         result = zabapdoc_cl_adoc_chart=>svg( data   = lt_first
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-line
-                                                                 category = `QUARTER`
-                                                                 t_series = companies( )
-                                                                 title    = `Revenue in the first quarter`
-                                                                 y_title  = `EUR`
-                                                                 format   = ls_euro ) ).
+                                               config = temp31 ).
       WHEN `pie-three`.
+        CLEAR temp32.
+        temp33-name = `ACME GmbH`.
+        temp33-value = 45.
+        INSERT temp33 INTO TABLE temp32.
+        temp33-name = `Example AG`.
+        temp33-value = 35.
+        INSERT temp33 INTO TABLE temp32.
+        temp33-name = `Sample Corp.`.
+        temp33-value = 20.
+        INSERT temp33 INTO TABLE temp32.
+        CLEAR temp58.
+        temp58-type = zabapdoc_cl_adoc_chart=>type-pie.
+        temp58-category = `NAME`.
+        CLEAR temp1.
+        temp2-field = `VALUE`.
+        temp2-label = `Market share`.
+        INSERT temp2 INTO TABLE temp1.
+        temp58-t_series = temp1.
+        temp58-title = `Market share`.
         result = zabapdoc_cl_adoc_chart=>svg(
-                     data   = VALUE ty_t_share( ( name = `ACME GmbH` value = 45 )
-                                                ( name = `Example AG` value = 35 )
-                                                ( name = `Sample Corp.` value = 20 ) )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-pie
-                                       category = `NAME`
-                                       t_series = VALUE #( ( field = `VALUE` label = `Market share` ) )
-                                       title    = `Market share` ) ).
+                     data   = temp32
+                     config = temp58 ).
       WHEN `pie-eight`.
+        CLEAR temp34.
+        temp35-name = `Personnel`.
+        temp35-value = 4200.
+        INSERT temp35 INTO TABLE temp34.
+        temp35-name = `Material`.
+        temp35-value = 3100.
+        INSERT temp35 INTO TABLE temp34.
+        temp35-name = `Energy`.
+        temp35-value = 1250.
+        INSERT temp35 INTO TABLE temp34.
+        temp35-name = `Rent`.
+        temp35-value = 980.
+        INSERT temp35 INTO TABLE temp34.
+        temp35-name = `IT`.
+        temp35-value = 760.
+        INSERT temp35 INTO TABLE temp34.
+        temp35-name = `Marketing`.
+        temp35-value = 610.
+        INSERT temp35 INTO TABLE temp34.
+        temp35-name = `Travel`.
+        temp35-value = 420.
+        INSERT temp35 INTO TABLE temp34.
+        temp35-name = `Other`.
+        temp35-value = 290.
+        INSERT temp35 INTO TABLE temp34.
+        CLEAR temp59.
+        temp59-type = zabapdoc_cl_adoc_chart=>type-pie.
+        temp59-category = `NAME`.
+        CLEAR temp75.
+        temp76-field = `VALUE`.
+        temp76-label = `Costs`.
+        INSERT temp76 INTO TABLE temp75.
+        temp59-t_series = temp75.
+        temp59-title = `Costs by type`.
+        temp59-format = ls_euro.
         result = zabapdoc_cl_adoc_chart=>svg(
-                     data   = VALUE ty_t_share( ( name = `Personnel` value = 4200 )
-                                                ( name = `Material` value = 3100 )
-                                                ( name = `Energy` value = 1250 )
-                                                ( name = `Rent` value = 980 )
-                                                ( name = `IT` value = 760 )
-                                                ( name = `Marketing` value = 610 )
-                                                ( name = `Travel` value = 420 )
-                                                ( name = `Other` value = 290 ) )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-pie
-                                       category = `NAME`
-                                       t_series = VALUE #( ( field = `VALUE` label = `Costs` ) )
-                                       title    = `Costs by type`
-                                       format   = ls_euro ) ).
+                     data   = temp34
+                     config = temp59 ).
       WHEN `pie-whole`.
+        CLEAR temp36.
+        temp37-name = `Pumps`.
+        temp37-value = 1200.
+        INSERT temp37 INTO TABLE temp36.
+        temp37-name = `Valves`.
+        temp37-value = 0.
+        INSERT temp37 INTO TABLE temp36.
+        CLEAR temp60.
+        temp60-type = zabapdoc_cl_adoc_chart=>type-pie.
+        temp60-category = `NAME`.
+        CLEAR temp77.
+        temp78-field = `VALUE`.
+        temp78-label = `Revenue`.
+        INSERT temp78 INTO TABLE temp77.
+        temp60-t_series = temp77.
+        temp60-title = `Revenue by product group`.
         result = zabapdoc_cl_adoc_chart=>svg(
-                     data   = VALUE ty_t_share( ( name = `Pumps` value = 1200 )
-                                                ( name = `Valves` value = 0 ) )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-pie
-                                       category = `NAME`
-                                       t_series = VALUE #( ( field = `VALUE` label = `Revenue` ) )
-                                       title    = `Revenue by product group` ) ).
+                     data   = temp36
+                     config = temp60 ).
       WHEN `pie-small`.
+        CLEAR temp38.
+        temp39-name = `Germany`.
+        temp39-value = 960.
+        INSERT temp39 INTO TABLE temp38.
+        temp39-name = `Austria`.
+        temp39-value = 25.
+        INSERT temp39 INTO TABLE temp38.
+        temp39-name = `Switzerland`.
+        temp39-value = 8.
+        INSERT temp39 INTO TABLE temp38.
+        temp39-name = `Liechtenstein`.
+        temp39-value = 4.
+        INSERT temp39 INTO TABLE temp38.
+        temp39-name = `Luxembourg`.
+        temp39-value = 2.
+        INSERT temp39 INTO TABLE temp38.
+        temp39-name = `Belgium`.
+        temp39-value = 1.
+        INSERT temp39 INTO TABLE temp38.
+        CLEAR temp61.
+        temp61-type = zabapdoc_cl_adoc_chart=>type-pie.
+        temp61-category = `NAME`.
+        CLEAR temp79.
+        temp80-field = `VALUE`.
+        temp80-label = `Customers`.
+        INSERT temp80 INTO TABLE temp79.
+        temp61-t_series = temp79.
+        temp61-title = `Customers by country`.
         result = zabapdoc_cl_adoc_chart=>svg(
-                     data   = VALUE ty_t_share( ( name = `Germany` value = 960 )
-                                                ( name = `Austria` value = 25 )
-                                                ( name = `Switzerland` value = 8 )
-                                                ( name = `Liechtenstein` value = 4 )
-                                                ( name = `Luxembourg` value = 2 )
-                                                ( name = `Belgium` value = 1 ) )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-pie
-                                       category = `NAME`
-                                       t_series = VALUE #( ( field = `VALUE` label = `Customers` ) )
-                                       title    = `Customers by country` ) ).
+                     data   = temp38
+                     config = temp61 ).
       WHEN `readme`.
         result = readme( ).
       WHEN `bar-small`.
+        CLEAR temp40.
+        temp40-type = zabapdoc_cl_adoc_chart=>type-bar.
+        temp40-category = `QUARTER`.
+        temp40-t_series = companies( ).
+        temp40-title = `Revenue per quarter of the three companies, in EUR`.
+        temp40-y_title = `EUR`.
+        temp40-width = 320.
+        temp40-height = 200.
+        temp40-format = ls_euro.
         result = zabapdoc_cl_adoc_chart=>svg( data   = revenue( )
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 category = `QUARTER`
-                                                                 t_series = companies( )
-                                                                 title    = `Revenue per quarter of the three companies, in EUR`
-                                                                 y_title  = `EUR`
-                                                                 width    = 320
-                                                                 height   = 200
-                                                                 format   = ls_euro ) ).
+                                               config = temp40 ).
       WHEN `line-sixty-days`.
-        DATA lt_days TYPE ty_t_orders.
         DO 60 TIMES.
-          INSERT VALUE #( month = |Day { sy-index }|
-                          north = 100 + ( sy-index MOD 7 ) * 12 + sy-index
-                          south = 80 + ( sy-index MOD 5 ) * 9 ) INTO TABLE lt_days.
+          CLEAR temp41.
+          temp41-month = |Day { sy-index }|.
+          temp41-north = 100 + ( sy-index MOD 7 ) * 12 + sy-index.
+          temp41-south = 80 + ( sy-index MOD 5 ) * 9.
+          INSERT temp41 INTO TABLE lt_days.
         ENDDO.
+        CLEAR temp42.
+        temp42-type = zabapdoc_cl_adoc_chart=>type-line.
+        temp42-category = `MONTH`.
+        CLEAR temp62.
+        temp63-field = `NORTH`.
+        temp63-label = `North`.
+        INSERT temp63 INTO TABLE temp62.
+        temp63-field = `SOUTH`.
+        temp63-label = `South`.
+        INSERT temp63 INTO TABLE temp62.
+        temp42-t_series = temp62.
+        temp42-title = `Orders per day`.
+        temp42-y_title = `Orders`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = lt_days
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-line
-                                                                 category = `MONTH`
-                                                                 t_series = VALUE #( ( field = `NORTH` label = `North` )
-                                                                                     ( field = `SOUTH` label = `South` ) )
-                                                                 title    = `Orders per day`
-                                                                 y_title  = `Orders` ) ).
+                                               config = temp42 ).
       WHEN `area-one-series`.
+        CLEAR temp43.
+        temp43-type = zabapdoc_cl_adoc_chart=>type-area.
+        temp43-category = `MONTH`.
+        CLEAR temp64.
+        temp65-field = `NORTH`.
+        temp65-label = `North`.
+        INSERT temp65 INTO TABLE temp64.
+        temp43-t_series = temp64.
+        temp43-title = `Orders per month in the north`.
+        temp43-y_title = `Orders`.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = orders( )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-area
-                                       category = `MONTH`
-                                       t_series = VALUE #( ( field = `NORTH` label = `North` ) )
-                                       title    = `Orders per month in the north`
-                                       y_title  = `Orders` ) ).
+                     config = temp43 ).
       WHEN `area-stacked`.
+        CLEAR temp44.
+        temp44-type = zabapdoc_cl_adoc_chart=>type-area.
+        temp44-stacked = abap_true.
+        temp44-category = `MONTH`.
+        CLEAR temp66.
+        temp67-field = `NORTH`.
+        temp67-label = `North`.
+        INSERT temp67 INTO TABLE temp66.
+        temp67-field = `SOUTH`.
+        temp67-label = `South`.
+        INSERT temp67 INTO TABLE temp66.
+        temp67-field = `EAST`.
+        temp67-label = `East`.
+        INSERT temp67 INTO TABLE temp66.
+        temp44-t_series = temp66.
+        temp44-title = `Orders per month, three regions`.
+        temp44-x_title = `Month`.
+        temp44-y_title = `Orders`.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = orders( )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-area
-                                       stacked  = abap_true
-                                       category = `MONTH`
-                                       t_series = VALUE #( ( field = `NORTH` label = `North` )
-                                                           ( field = `SOUTH` label = `South` )
-                                                           ( field = `EAST`  label = `East` ) )
-                                       title    = `Orders per month, three regions`
-                                       x_title  = `Month`
-                                       y_title  = `Orders` ) ).
+                     config = temp44 ).
       WHEN `area-negative`.
+        CLEAR temp45.
+        temp45-type = zabapdoc_cl_adoc_chart=>type-area.
+        temp45-category = `MONTH`.
+        CLEAR temp68.
+        temp69-field = `ACME`.
+        temp69-label = `ACME GmbH`.
+        INSERT temp69 INTO TABLE temp68.
+        temp45-t_series = temp68.
+        temp45-title = `Profit of ACME GmbH per month`.
+        temp45-y_title = `EUR thousand`.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = profit( )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-area
-                                       category = `MONTH`
-                                       t_series = VALUE #( ( field = `ACME` label = `ACME GmbH` ) )
-                                       title    = `Profit of ACME GmbH per month`
-                                       y_title  = `EUR thousand` ) ).
+                     config = temp45 ).
       WHEN `donut-three`.
+        CLEAR temp46.
+        temp47-name = `ACME GmbH`.
+        temp47-value = 45.
+        INSERT temp47 INTO TABLE temp46.
+        temp47-name = `Example AG`.
+        temp47-value = 35.
+        INSERT temp47 INTO TABLE temp46.
+        temp47-name = `Sample Corp.`.
+        temp47-value = 20.
+        INSERT temp47 INTO TABLE temp46.
+        CLEAR temp70.
+        temp70-type = zabapdoc_cl_adoc_chart=>type-donut.
+        temp70-category = `NAME`.
+        CLEAR temp81.
+        temp82-field = `VALUE`.
+        temp82-label = `Market share`.
+        INSERT temp82 INTO TABLE temp81.
+        temp70-t_series = temp81.
+        temp70-title = `Market share`.
+        CLEAR temp70-format.
+        temp70-format-suffix = ` %`.
         result = zabapdoc_cl_adoc_chart=>svg(
-                     data   = VALUE ty_t_share( ( name = `ACME GmbH` value = 45 )
-                                                ( name = `Example AG` value = 35 )
-                                                ( name = `Sample Corp.` value = 20 ) )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-donut
-                                       category = `NAME`
-                                       t_series = VALUE #( ( field = `VALUE` label = `Market share` ) )
-                                       title    = `Market share`
-                                       format   = VALUE #( suffix = ` %` ) ) ).
+                     data   = temp46
+                     config = temp70 ).
       WHEN `donut-eight`.
+        CLEAR temp48.
+        temp49-name = `Personnel`.
+        temp49-value = 4200.
+        INSERT temp49 INTO TABLE temp48.
+        temp49-name = `Material`.
+        temp49-value = 3100.
+        INSERT temp49 INTO TABLE temp48.
+        temp49-name = `Energy`.
+        temp49-value = 1250.
+        INSERT temp49 INTO TABLE temp48.
+        temp49-name = `Rent`.
+        temp49-value = 980.
+        INSERT temp49 INTO TABLE temp48.
+        temp49-name = `IT`.
+        temp49-value = 760.
+        INSERT temp49 INTO TABLE temp48.
+        temp49-name = `Marketing`.
+        temp49-value = 610.
+        INSERT temp49 INTO TABLE temp48.
+        temp49-name = `Travel`.
+        temp49-value = 420.
+        INSERT temp49 INTO TABLE temp48.
+        temp49-name = `Other`.
+        temp49-value = 290.
+        INSERT temp49 INTO TABLE temp48.
+        CLEAR temp71.
+        temp71-type = zabapdoc_cl_adoc_chart=>type-donut.
+        temp71-category = `NAME`.
+        CLEAR temp83.
+        temp84-field = `VALUE`.
+        temp84-label = `Costs in EUR`.
+        INSERT temp84 INTO TABLE temp83.
+        temp71-t_series = temp83.
+        temp71-title = `Costs by type`.
+        temp71-hole = 45.
+        temp71-format = ls_euro.
         result = zabapdoc_cl_adoc_chart=>svg(
-                     data   = VALUE ty_t_share( ( name = `Personnel` value = 4200 )
-                                                ( name = `Material` value = 3100 )
-                                                ( name = `Energy` value = 1250 )
-                                                ( name = `Rent` value = 980 )
-                                                ( name = `IT` value = 760 )
-                                                ( name = `Marketing` value = 610 )
-                                                ( name = `Travel` value = 420 )
-                                                ( name = `Other` value = 290 ) )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-donut
-                                       category = `NAME`
-                                       t_series = VALUE #( ( field = `VALUE` label = `Costs in EUR` ) )
-                                       title    = `Costs by type`
-                                       hole     = 45
-                                       format   = ls_euro ) ).
+                     data   = temp48
+                     config = temp71 ).
       WHEN `scatter-one-series`.
+        CLEAR temp50.
+        temp51-x = '12.5'.
+        temp51-one = 340.
+        INSERT temp51 INTO TABLE temp50.
+        temp51-x = 18.
+        temp51-one = 280.
+        INSERT temp51 INTO TABLE temp50.
+        temp51-x = 22.
+        temp51-one = 210.
+        INSERT temp51 INTO TABLE temp50.
+        temp51-x = '9.9'.
+        temp51-one = 450.
+        INSERT temp51 INTO TABLE temp50.
+        temp51-x = 35.
+        temp51-one = 120.
+        INSERT temp51 INTO TABLE temp50.
+        temp51-x = '27.5'.
+        temp51-one = 160.
+        INSERT temp51 INTO TABLE temp50.
+        temp51-x = 15.
+        temp51-one = 300.
+        INSERT temp51 INTO TABLE temp50.
+        temp51-x = 40.
+        temp51-one = 95.
+        INSERT temp51 INTO TABLE temp50.
+        temp51-x = '6.5'.
+        temp51-one = 520.
+        INSERT temp51 INTO TABLE temp50.
+        temp51-x = 30.
+        temp51-one = 150.
+        INSERT temp51 INTO TABLE temp50.
+        CLEAR temp72.
+        temp72-type = zabapdoc_cl_adoc_chart=>type-scatter.
+        temp72-category = `X`.
+        CLEAR temp85.
+        temp86-field = `ONE`.
+        temp86-label = `Units sold`.
+        INSERT temp86 INTO TABLE temp85.
+        temp72-t_series = temp85.
+        temp72-title = `Units sold by price`.
+        temp72-x_title = `Price in EUR`.
+        temp72-y_title = `Units`.
         result = zabapdoc_cl_adoc_chart=>svg(
-                     data   = VALUE ty_t_measure( ( x = '12.5' one = 340 ) ( x = 18 one = 280 ) ( x = 22 one = 210 )
-                                                  ( x = '9.9' one = 450 ) ( x = 35 one = 120 ) ( x = '27.5' one = 160 )
-                                                  ( x = 15 one = 300 ) ( x = 40 one = 95 ) ( x = '6.5' one = 520 )
-                                                  ( x = 30 one = 150 ) )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-scatter
-                                       category = `X`
-                                       t_series = VALUE #( ( field = `ONE` label = `Units sold` ) )
-                                       title    = `Units sold by price`
-                                       x_title  = `Price in EUR`
-                                       y_title  = `Units` ) ).
+                     data   = temp50
+                     config = temp72 ).
       WHEN `scatter-three-series`.
+        CLEAR temp52.
+        temp53-x = 10.
+        temp53-one = 52.
+        temp53-two = 38.
+        temp53-three = 20.
+        INSERT temp53 INTO TABLE temp52.
+        temp53-x = 20.
+        temp53-one = 61.
+        temp53-two = 45.
+        temp53-three = 31.
+        INSERT temp53 INTO TABLE temp52.
+        temp53-x = 30.
+        temp53-one = 70.
+        temp53-two = 49.
+        temp53-three = 37.
+        INSERT temp53 INTO TABLE temp52.
+        temp53-x = 40.
+        temp53-one = 74.
+        temp53-two = 58.
+        temp53-three = 46.
+        INSERT temp53 INTO TABLE temp52.
+        temp53-x = 50.
+        temp53-one = 83.
+        temp53-two = 61.
+        temp53-three = 52.
+        INSERT temp53 INTO TABLE temp52.
+        temp53-x = 60.
+        temp53-one = 88.
+        temp53-two = 70.
+        temp53-three = 63.
+        INSERT temp53 INTO TABLE temp52.
+        CLEAR temp73.
+        temp73-type = zabapdoc_cl_adoc_chart=>type-scatter.
+        temp73-category = `X`.
+        CLEAR temp87.
+        temp88-field = `ONE`.
+        temp88-label = `Pump CP-100`.
+        INSERT temp88 INTO TABLE temp87.
+        temp88-field = `TWO`.
+        temp88-label = `Pump SP-20`.
+        INSERT temp88 INTO TABLE temp87.
+        temp88-field = `THREE`.
+        temp88-label = `Pump MP-5`.
+        INSERT temp88 INTO TABLE temp87.
+        temp73-t_series = temp87.
+        temp73-title = `Flow by power`.
+        temp73-x_title = `Power in kW`.
+        temp73-y_title = `Flow in m3/h`.
         result = zabapdoc_cl_adoc_chart=>svg(
-                     data   = VALUE ty_t_measure( ( x = 10 one = 52 two = 38 three = 20 )
-                                                  ( x = 20 one = 61 two = 45 three = 31 )
-                                                  ( x = 30 one = 70 two = 49 three = 37 )
-                                                  ( x = 40 one = 74 two = 58 three = 46 )
-                                                  ( x = 50 one = 83 two = 61 three = 52 )
-                                                  ( x = 60 one = 88 two = 70 three = 63 ) )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-scatter
-                                       category = `X`
-                                       t_series = VALUE #( ( field = `ONE` label = `Pump CP-100` )
-                                                           ( field = `TWO` label = `Pump SP-20` )
-                                                           ( field = `THREE` label = `Pump MP-5` ) )
-                                       title    = `Flow by power`
-                                       x_title  = `Power in kW`
-                                       y_title  = `Flow in m3/h` ) ).
+                     data   = temp52
+                     config = temp73 ).
       WHEN `scatter-negative`.
+        CLEAR temp54.
+        temp55-x = -8.
+        temp55-one = 14.
+        temp55-two = 9.
+        INSERT temp55 INTO TABLE temp54.
+        temp55-x = -5.
+        temp55-one = 9.
+        temp55-two = 7.
+        INSERT temp55 INTO TABLE temp54.
+        temp55-x = -2.
+        temp55-one = 4.
+        temp55-two = 2.
+        INSERT temp55 INTO TABLE temp54.
+        temp55-x = 0.
+        temp55-one = 1.
+        temp55-two = 1.
+        INSERT temp55 INTO TABLE temp54.
+        temp55-x = 3.
+        temp55-one = -3.
+        temp55-two = -1.
+        INSERT temp55 INTO TABLE temp54.
+        temp55-x = 6.
+        temp55-one = -7.
+        temp55-two = -4.
+        INSERT temp55 INTO TABLE temp54.
+        temp55-x = 9.
+        temp55-one = -11.
+        temp55-two = -6.
+        INSERT temp55 INTO TABLE temp54.
+        temp55-x = 12.
+        temp55-one = -15.
+        temp55-two = -9.
+        INSERT temp55 INTO TABLE temp54.
+        temp55-x = '-6.5'.
+        temp55-one = 11.
+        temp55-two = 8.
+        INSERT temp55 INTO TABLE temp54.
+        temp55-x = '4.5'.
+        temp55-one = -6.
+        temp55-two = -2.
+        INSERT temp55 INTO TABLE temp54.
+        CLEAR temp74.
+        temp74-type = zabapdoc_cl_adoc_chart=>type-scatter.
+        temp74-category = `X`.
+        CLEAR temp89.
+        temp90-field = `ONE`.
+        temp90-label = `Energy`.
+        INSERT temp90 INTO TABLE temp89.
+        temp90-field = `TWO`.
+        temp90-label = `Water`.
+        INSERT temp90 INTO TABLE temp89.
+        temp74-t_series = temp89.
+        temp74-title = `Change of demand by temperature`.
+        temp74-x_title = `Difference to the mean in degrees`.
+        temp74-y_title = `Change of demand in %`.
         result = zabapdoc_cl_adoc_chart=>svg(
-                     data   = VALUE ty_t_measure( ( x = -8 one = 14 two = 9 ) ( x = -5 one = 9 two = 7 )
-                                                  ( x = -2 one = 4 two = 2 ) ( x = 0 one = 1 two = 1 )
-                                                  ( x = 3 one = -3 two = -1 ) ( x = 6 one = -7 two = -4 )
-                                                  ( x = 9 one = -11 two = -6 ) ( x = 12 one = -15 two = -9 )
-                                                  ( x = '-6.5' one = 11 two = 8 ) ( x = '4.5' one = -6 two = -2 ) )
-                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-scatter
-                                       category = `X`
-                                       t_series = VALUE #( ( field = `ONE` label = `Energy` )
-                                                           ( field = `TWO` label = `Water` ) )
-                                       title    = `Change of demand by temperature`
-                                       x_title  = `Difference to the mean in degrees`
-                                       y_title  = `Change of demand in %` ) ).
+                     data   = temp54
+                     config = temp74 ).
       WHEN `demo-bar` OR `demo-line` OR `demo-area` OR `demo-pie` OR `demo-donut` OR `demo-scatter`.
         result = zabapdoc_cl_adoc_chart_demo=>chart( substring_after( val = name
                                                                        sub = `-` ) ).
       WHEN `bar-empty`.
+        CLEAR temp56.
+        temp56-type = zabapdoc_cl_adoc_chart=>type-bar.
+        temp56-category = `QUARTER`.
+        temp56-t_series = companies( ).
+        temp56-title = `Revenue per quarter`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = lt_revenue
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 category = `QUARTER`
-                                                                 t_series = companies( )
-                                                                 title    = `Revenue per quarter` ) ).
+                                               config = temp56 ).
     ENDCASE.
 
   ENDMETHOD.
@@ -2701,7 +3322,10 @@ CLASS ltcl_samples IMPLEMENTATION.
 
   METHOD all.
 
-    LOOP AT names( ) INTO DATA(lv_name).
+    DATA temp57 TYPE string_table.
+    DATA lv_name LIKE LINE OF temp57.
+    temp57 = names( ).
+    LOOP AT temp57 INTO lv_name.
       cl_abap_unit_assert=>assert_equals( exp = expected( lv_name )
                                           act = svg( lv_name )
                                           msg = |sample { lv_name }: the SVG differs from test/svg/{ lv_name }.svg| ).
@@ -2736,19 +3360,45 @@ CLASS ltd_canvas IMPLEMENTATION.
 
   METHOD zabapdoc_if_adoc_chart_draw~begin.
 
-    INSERT |begin { CONV i( width ) } { CONV i( height ) } { title } / { description }| INTO TABLE mt_call.
+    DATA temp58 TYPE i.
+    DATA temp75 TYPE i.
+    DATA temp91 LIKE LINE OF mt_call.
+    temp58 = width.
+    temp75 = height.
+    temp91 = |begin { temp58 } { temp75 } { title } / { description }|.
+    INSERT temp91 INTO TABLE mt_call.
 
   ENDMETHOD.
 
   METHOD zabapdoc_if_adoc_chart_draw~line.
 
-    INSERT |line { CONV i( x1 ) } { CONV i( y1 ) } { CONV i( x2 ) } { CONV i( y2 ) }{ style( style ) }| INTO TABLE mt_call.
+    DATA temp59 TYPE i.
+    DATA temp76 TYPE i.
+    DATA temp92 TYPE i.
+    DATA temp1 TYPE i.
+    DATA temp2 LIKE LINE OF mt_call.
+    temp59 = x1.
+    temp76 = y1.
+    temp92 = x2.
+    temp1 = y2.
+    temp2 = |line { temp59 } { temp76 } { temp92 } { temp1 }{ style( style ) }|.
+    INSERT temp2 INTO TABLE mt_call.
 
   ENDMETHOD.
 
   METHOD zabapdoc_if_adoc_chart_draw~rect.
 
-    INSERT |rect { CONV i( x ) } { CONV i( y ) } { CONV i( width ) } { CONV i( height ) }{ style( style ) }| INTO TABLE mt_call.
+    DATA temp60 TYPE i.
+    DATA temp77 TYPE i.
+    DATA temp93 TYPE i.
+    DATA temp2 TYPE i.
+    DATA temp3 LIKE LINE OF mt_call.
+    temp60 = x.
+    temp77 = y.
+    temp93 = width.
+    temp2 = height.
+    temp3 = |rect { temp60 } { temp77 } { temp93 } { temp2 }{ style( style ) }|.
+    INSERT temp3 INTO TABLE mt_call.
 
   ENDMETHOD.
 
@@ -2756,19 +3406,32 @@ CLASS ltd_canvas IMPLEMENTATION.
 
     DATA lv_path TYPE string.
 
-    LOOP AT segments INTO DATA(ls_segment).
+    DATA ls_segment LIKE LINE OF segments.
+        DATA temp61 TYPE i.
+        DATA temp78 TYPE i.
+    DATA temp62 LIKE LINE OF mt_call.
+    LOOP AT segments INTO ls_segment.
       lv_path = |{ lv_path } { ls_segment-command }|.
       IF ls_segment-command <> zabapdoc_if_adoc_chart_draw=>command-close.
-        lv_path = |{ lv_path } { CONV i( ls_segment-x ) } { CONV i( ls_segment-y ) }|.
+        temp61 = ls_segment-x.
+        temp78 = ls_segment-y.
+        lv_path = |{ lv_path } { temp61 } { temp78 }|.
       ENDIF.
     ENDLOOP.
-    INSERT |path{ lv_path }{ style( style ) }| INTO TABLE mt_call.
+    temp62 = |path{ lv_path }{ style( style ) }|.
+    INSERT temp62 INTO TABLE mt_call.
 
   ENDMETHOD.
 
   METHOD zabapdoc_if_adoc_chart_draw~text.
 
-    INSERT |text { CONV i( x ) } { CONV i( y ) } { val }{ style( style ) }| INTO TABLE mt_call.
+    DATA temp63 TYPE i.
+    DATA temp79 TYPE i.
+    DATA temp94 LIKE LINE OF mt_call.
+    temp63 = x.
+    temp79 = y.
+    temp94 = |text { temp63 } { temp79 } { val }{ style( style ) }|.
+    INSERT temp94 INTO TABLE mt_call.
 
   ENDMETHOD.
 
@@ -2807,7 +3470,7 @@ CLASS ltcl_chart DEFINITION FINAL
         other   TYPE f,
         text    TYPE c LENGTH 10,
       END OF ty_s_revenue.
-    TYPES ty_t_revenue TYPE STANDARD TABLE OF ty_s_revenue WITH EMPTY KEY.
+    TYPES ty_t_revenue TYPE STANDARD TABLE OF ty_s_revenue WITH DEFAULT KEY.
 
     METHODS product FOR TESTING.
     METHODS canvas_records FOR TESTING.
@@ -2840,52 +3503,203 @@ CLASS ltcl_chart IMPLEMENTATION.
 
   METHOD read.
 
-    DATA(lt_revenue) = VALUE ty_t_revenue( ( quarter = `Q1` acme = '1200.50' example = 980 other = '0.5' text = `12.5` )
-                                           ( quarter = `Q2` acme = '-30.25' example = -5 other = 3 text = `-7` ) ).
-    DATA(ls_data) = zabapdoc_cl_adoc_chart=>read(
+    DATA temp64 TYPE ty_t_revenue.
+    DATA temp65 LIKE LINE OF temp64.
+    DATA lt_revenue LIKE temp64.
+    DATA temp66 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+    DATA temp80 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+    DATA temp81 LIKE LINE OF temp80.
+    DATA ls_data TYPE zabapdoc_cl_adoc_chart=>ty_s_data.
+    DATA temp67 TYPE string_table.
+    DATA temp69 TYPE zabapdoc_cl_adoc_chart=>ty_t_data_series.
+    DATA temp70 LIKE LINE OF temp69.
+    DATA temp82 TYPE zabapdoc_cl_adoc_chart=>ty_t_value.
+    DATA temp83 LIKE LINE OF temp82.
+    DATA temp84 TYPE zabapdoc_cl_adoc_chart=>ty_t_value.
+    DATA temp85 LIKE LINE OF temp84.
+    DATA temp86 TYPE zabapdoc_cl_adoc_chart=>ty_t_value.
+    DATA temp87 LIKE LINE OF temp86.
+    DATA temp88 TYPE zabapdoc_cl_adoc_chart=>ty_t_value.
+    DATA temp89 LIKE LINE OF temp88.
+    CLEAR temp64.
+    temp65-quarter = `Q1`.
+    temp65-acme = '1200.50'.
+    temp65-example = 980.
+    temp65-other = '0.5'.
+    temp65-text = `12.5`.
+    INSERT temp65 INTO TABLE temp64.
+    temp65-quarter = `Q2`.
+    temp65-acme = '-30.25'.
+    temp65-example = -5.
+    temp65-other = 3.
+    temp65-text = `-7`.
+    INSERT temp65 INTO TABLE temp64.
+    lt_revenue = temp64.
+    CLEAR temp66.
+    temp66-category = `quarter`.
+    CLEAR temp80.
+    temp81-field = `ACME`.
+    INSERT temp81 INTO TABLE temp80.
+    temp81-field = `example`.
+    INSERT temp81 INTO TABLE temp80.
+    temp81-field = `OTHER`.
+    INSERT temp81 INTO TABLE temp80.
+    temp81-field = `TEXT`.
+    INSERT temp81 INTO TABLE temp80.
+    temp66-t_series = temp80.
+    ls_data = zabapdoc_cl_adoc_chart=>read(
                         data   = lt_revenue
-                        config = VALUE #( category = `quarter`
-                                          t_series = VALUE #( ( field = `ACME` ) ( field = `example` )
-                                                              ( field = `OTHER` ) ( field = `TEXT` ) ) ) ).
-    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `Q1` ) ( `Q2` ) )
+                        config = temp66 ).
+    CLEAR temp67.
+    INSERT `Q1` INTO TABLE temp67.
+    INSERT `Q2` INTO TABLE temp67.
+    cl_abap_unit_assert=>assert_equals( exp = temp67
                                         act = ls_data-t_category ).
     cl_abap_unit_assert=>assert_equals( exp = 4
                                         act = lines( ls_data-t_series ) ).
+    CLEAR temp69.
+    temp70-label = `ACME`.
+    temp70-color = `#004488`.
+    CLEAR temp82.
+    temp83 = '1200.5'.
+    INSERT temp83 INTO TABLE temp82.
+    temp83 = '-30.25'.
+    INSERT temp83 INTO TABLE temp82.
+    temp70-t_value = temp82.
+    INSERT temp70 INTO TABLE temp69.
+    temp70-label = `example`.
+    temp70-color = `#DDAA33`.
+    CLEAR temp84.
+    temp85 = '980'.
+    INSERT temp85 INTO TABLE temp84.
+    temp85 = '-5'.
+    INSERT temp85 INTO TABLE temp84.
+    temp70-t_value = temp84.
+    INSERT temp70 INTO TABLE temp69.
+    temp70-label = `OTHER`.
+    temp70-color = `#BB5566`.
+    CLEAR temp86.
+    temp87 = '0.5'.
+    INSERT temp87 INTO TABLE temp86.
+    temp87 = '3'.
+    INSERT temp87 INTO TABLE temp86.
+    temp70-t_value = temp86.
+    INSERT temp70 INTO TABLE temp69.
+    temp70-label = `TEXT`.
+    temp70-color = `#88CCEE`.
+    CLEAR temp88.
+    temp89 = '12.5'.
+    INSERT temp89 INTO TABLE temp88.
+    temp89 = '-7'.
+    INSERT temp89 INTO TABLE temp88.
+    temp70-t_value = temp88.
+    INSERT temp70 INTO TABLE temp69.
     cl_abap_unit_assert=>assert_equals(
-        exp = VALUE zabapdoc_cl_adoc_chart=>ty_t_data_series(
-                  ( label = `ACME`    color = `#004488` t_value = VALUE #( ( '1200.5' ) ( '-30.25' ) ) )
-                  ( label = `example` color = `#DDAA33` t_value = VALUE #( ( '980' ) ( '-5' ) ) )
-                  ( label = `OTHER`   color = `#BB5566` t_value = VALUE #( ( '0.5' ) ( '3' ) ) )
-                  ( label = `TEXT`    color = `#88CCEE` t_value = VALUE #( ( '12.5' ) ( '-7' ) ) ) )
+        exp = temp69
         act = ls_data-t_series ).
 
   ENDMETHOD.
 
   METHOD read_label_and_color.
 
-    DATA(lt_revenue) = VALUE ty_t_revenue( ( quarter = `Q1` acme = 1 example = 2 ) ).
-    DATA(ls_data) = zabapdoc_cl_adoc_chart=>read(
+    DATA temp71 TYPE ty_t_revenue.
+    DATA temp72 LIKE LINE OF temp71.
+    DATA lt_revenue LIKE temp71.
+    DATA temp73 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+    DATA temp90 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+    DATA temp91 LIKE LINE OF temp90.
+    DATA temp92 TYPE string_table.
+    DATA ls_data TYPE zabapdoc_cl_adoc_chart=>ty_s_data.
+    FIELD-SYMBOLS <temp74> LIKE LINE OF ls_data-t_series.
+    DATA temp75 LIKE sy-tabix.
+    FIELD-SYMBOLS <temp76> LIKE LINE OF ls_data-t_series.
+    DATA temp77 LIKE sy-tabix.
+    FIELD-SYMBOLS <temp78> LIKE LINE OF ls_data-t_series.
+    DATA temp79 LIKE sy-tabix.
+    CLEAR temp71.
+    temp72-quarter = `Q1`.
+    temp72-acme = 1.
+    temp72-example = 2.
+    INSERT temp72 INTO TABLE temp71.
+    lt_revenue = temp71.
+    CLEAR temp73.
+    temp73-category = `QUARTER`.
+    CLEAR temp90.
+    CLEAR temp91.
+    temp91-field = `ACME`.
+    temp91-label = `ACME GmbH`.
+    temp91-color = `#00ff00`.
+    INSERT temp91 INTO TABLE temp90.
+    CLEAR temp91.
+    temp91-field = `EXAMPLE`.
+    temp91-label = `Example AG`.
+    INSERT temp91 INTO TABLE temp90.
+    temp73-t_series = temp90.
+    CLEAR temp92.
+    INSERT `#111111` INTO TABLE temp92.
+    INSERT `#222222` INTO TABLE temp92.
+    temp73-t_color = temp92.
+    ls_data = zabapdoc_cl_adoc_chart=>read(
                         data   = lt_revenue
-                        config = VALUE #( category = `QUARTER`
-                                          t_series = VALUE #( ( field = `ACME` label = `ACME GmbH` color = `#00ff00` )
-                                                              ( field = `EXAMPLE` label = `Example AG` ) )
-                                          t_color  = VALUE #( ( `#111111` ) ( `#222222` ) ) ) ).
+                        config = temp73 ).
+    temp75 = sy-tabix.
+    READ TABLE ls_data-t_series INDEX 1 ASSIGNING <temp74>.
+    sy-tabix = temp75.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_equals( exp = `ACME GmbH`
-                                        act = ls_data-t_series[ 1 ]-label ).
+                                        act = <temp74>-label ).
+    temp77 = sy-tabix.
+    READ TABLE ls_data-t_series INDEX 1 ASSIGNING <temp76>.
+    sy-tabix = temp77.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_equals( exp = `#00FF00`
-                                        act = ls_data-t_series[ 1 ]-color ).
+                                        act = <temp76>-color ).
     " the second series takes the second colour of the caller's palette
+    temp79 = sy-tabix.
+    READ TABLE ls_data-t_series INDEX 2 ASSIGNING <temp78>.
+    sy-tabix = temp79.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_equals( exp = `#222222`
-                                        act = ls_data-t_series[ 2 ]-color ).
+                                        act = <temp78>-color ).
 
   ENDMETHOD.
 
   METHOD read_row_numbers.
 
-    DATA(lt_revenue) = VALUE ty_t_revenue( ( acme = 1 ) ( acme = 2 ) ( acme = 3 ) ).
-    DATA(ls_data) = zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                                   config = VALUE #( t_series = VALUE #( ( field = `ACME` ) ) ) ).
-    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `1` ) ( `2` ) ( `3` ) )
+    DATA temp80 TYPE ty_t_revenue.
+    DATA temp81 LIKE LINE OF temp80.
+    DATA lt_revenue LIKE temp80.
+    DATA temp82 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+    DATA temp94 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+    DATA temp95 LIKE LINE OF temp94.
+    DATA ls_data TYPE zabapdoc_cl_adoc_chart=>ty_s_data.
+    DATA temp83 TYPE string_table.
+    CLEAR temp80.
+    temp81-acme = 1.
+    INSERT temp81 INTO TABLE temp80.
+    temp81-acme = 2.
+    INSERT temp81 INTO TABLE temp80.
+    temp81-acme = 3.
+    INSERT temp81 INTO TABLE temp80.
+    lt_revenue = temp80.
+    CLEAR temp82.
+    CLEAR temp94.
+    temp95-field = `ACME`.
+    INSERT temp95 INTO TABLE temp94.
+    temp82-t_series = temp94.
+    ls_data = zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
+                                                   config = temp82 ).
+    CLEAR temp83.
+    INSERT `1` INTO TABLE temp83.
+    INSERT `2` INTO TABLE temp83.
+    INSERT `3` INTO TABLE temp83.
+    cl_abap_unit_assert=>assert_equals( exp = temp83
                                         act = ls_data-t_category ).
 
   ENDMETHOD.
@@ -2894,13 +3708,30 @@ CLASS ltcl_chart IMPLEMENTATION.
 
     DATA lt_revenue TYPE ty_t_revenue.
 
-    DATA(ls_data) = zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                                   config = VALUE #( category = `QUARTER`
-                                                                     t_series = VALUE #( ( field = `ACME` ) ) ) ).
+    DATA temp85 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+    DATA temp96 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+    DATA temp97 LIKE LINE OF temp96.
+    DATA ls_data TYPE zabapdoc_cl_adoc_chart=>ty_s_data.
+    FIELD-SYMBOLS <temp86> LIKE LINE OF ls_data-t_series.
+    DATA temp87 LIKE sy-tabix.
+    CLEAR temp85.
+    temp85-category = `QUARTER`.
+    CLEAR temp96.
+    temp97-field = `ACME`.
+    INSERT temp97 INTO TABLE temp96.
+    temp85-t_series = temp96.
+    ls_data = zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
+                                                   config = temp85 ).
     cl_abap_unit_assert=>assert_initial( ls_data-t_category ).
     cl_abap_unit_assert=>assert_equals( exp = 1
                                         act = lines( ls_data-t_series ) ).
-    cl_abap_unit_assert=>assert_initial( ls_data-t_series[ 1 ]-t_value ).
+    temp87 = sy-tabix.
+    READ TABLE ls_data-t_series INDEX 1 ASSIGNING <temp86>.
+    sy-tabix = temp87.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    cl_abap_unit_assert=>assert_initial( <temp86>-t_value ).
 
   ENDMETHOD.
 
@@ -2908,23 +3739,59 @@ CLASS ltcl_chart IMPLEMENTATION.
 
     DATA lt_revenue TYPE HASHED TABLE OF ty_s_revenue WITH UNIQUE KEY quarter.
 
-    INSERT VALUE #( quarter = `Q1` acme = 5 ) INTO TABLE lt_revenue.
-    DATA(ls_data) = zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                                   config = VALUE #( category = `QUARTER`
-                                                                     t_series = VALUE #( ( field = `ACME` ) ) ) ).
-    cl_abap_unit_assert=>assert_equals( exp = VALUE zabapdoc_cl_adoc_chart=>ty_t_value( ( '5' ) )
-                                        act = ls_data-t_series[ 1 ]-t_value ).
+    DATA temp88 TYPE ltcl_chart=>ty_s_revenue.
+    DATA temp89 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+    DATA temp98 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+    DATA temp99 LIKE LINE OF temp98.
+    DATA ls_data TYPE zabapdoc_cl_adoc_chart=>ty_s_data.
+    DATA temp90 TYPE zabapdoc_cl_adoc_chart=>ty_t_value.
+    DATA temp91 LIKE LINE OF temp90.
+    FIELD-SYMBOLS <temp100> LIKE LINE OF ls_data-t_series.
+    DATA temp101 LIKE sy-tabix.
+    CLEAR temp88.
+    temp88-quarter = `Q1`.
+    temp88-acme = 5.
+    INSERT temp88 INTO TABLE lt_revenue.
+    CLEAR temp89.
+    temp89-category = `QUARTER`.
+    CLEAR temp98.
+    temp99-field = `ACME`.
+    INSERT temp99 INTO TABLE temp98.
+    temp89-t_series = temp98.
+    ls_data = zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
+                                                   config = temp89 ).
+    CLEAR temp90.
+    temp91 = '5'.
+    INSERT temp91 INTO TABLE temp90.
+    temp101 = sy-tabix.
+    READ TABLE ls_data-t_series INDEX 1 ASSIGNING <temp100>.
+    sy-tabix = temp101.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    cl_abap_unit_assert=>assert_equals( exp = temp90
+                                        act = <temp100>-t_value ).
 
   ENDMETHOD.
 
   METHOD read_no_series.
 
-    DATA(lt_revenue) = VALUE ty_t_revenue( ( quarter = `Q1` ) ).
+    DATA temp92 TYPE ty_t_revenue.
+    DATA temp93 LIKE LINE OF temp92.
+    DATA lt_revenue LIKE temp92.
+        DATA temp94 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA lx_error TYPE REF TO zabapdoc_cx_adoc_chart_error.
+    CLEAR temp92.
+    temp93-quarter = `Q1`.
+    INSERT temp93 INTO TABLE temp92.
+    lt_revenue = temp92.
     TRY.
+        CLEAR temp94.
+        temp94-category = `QUARTER`.
         zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                       config = VALUE #( category = `QUARTER` ) ).
+                                       config = temp94 ).
         cl_abap_unit_assert=>fail( `no exception` ).
-      CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
+      CATCH zabapdoc_cx_adoc_chart_error INTO lx_error.
         cl_abap_unit_assert=>assert_char_cp( exp = `Chart: no series*`
                                              act = lx_error->get_text( ) ).
     ENDTRY.
@@ -2933,20 +3800,43 @@ CLASS ltcl_chart IMPLEMENTATION.
 
   METHOD read_unknown_component.
 
-    DATA(lt_revenue) = VALUE ty_t_revenue( ( quarter = `Q1` ) ).
+    DATA temp95 TYPE ty_t_revenue.
+    DATA temp96 LIKE LINE OF temp95.
+    DATA lt_revenue LIKE temp95.
+        DATA temp97 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp102 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp103 LIKE LINE OF temp102.
+        DATA lx_error TYPE REF TO zabapdoc_cx_adoc_chart_error.
+        DATA temp98 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp104 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp105 LIKE LINE OF temp104.
+    CLEAR temp95.
+    temp96-quarter = `Q1`.
+    INSERT temp96 INTO TABLE temp95.
+    lt_revenue = temp95.
     TRY.
+        CLEAR temp97.
+        temp97-category = `MONTH`.
+        CLEAR temp102.
+        temp103-field = `ACME`.
+        INSERT temp103 INTO TABLE temp102.
+        temp97-t_series = temp102.
         zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                       config = VALUE #( category = `MONTH`
-                                                         t_series = VALUE #( ( field = `ACME` ) ) ) ).
+                                       config = temp97 ).
         cl_abap_unit_assert=>fail( `no exception` ).
-      CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
+      CATCH zabapdoc_cx_adoc_chart_error INTO lx_error.
         cl_abap_unit_assert=>assert_char_cp( exp = `*no component MONTH*`
                                              act = lx_error->get_text( ) ).
     ENDTRY.
     TRY.
+        CLEAR temp98.
+        temp98-category = `QUARTER`.
+        CLEAR temp104.
+        temp105-field = `PROFIT`.
+        INSERT temp105 INTO TABLE temp104.
+        temp98-t_series = temp104.
         zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                       config = VALUE #( category = `QUARTER`
-                                                         t_series = VALUE #( ( field = `PROFIT` ) ) ) ).
+                                       config = temp98 ).
         cl_abap_unit_assert=>fail( `no exception` ).
       CATCH zabapdoc_cx_adoc_chart_error INTO lx_error.
         cl_abap_unit_assert=>assert_char_cp( exp = `*no component PROFIT*`
@@ -2957,13 +3847,32 @@ CLASS ltcl_chart IMPLEMENTATION.
 
   METHOD read_no_number.
 
-    DATA(lt_revenue) = VALUE ty_t_revenue( ( quarter = `Q1` text = `12` ) ( quarter = `Q2` text = `n/a` ) ).
+    DATA temp99 TYPE ty_t_revenue.
+    DATA temp100 LIKE LINE OF temp99.
+    DATA lt_revenue LIKE temp99.
+        DATA temp101 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA temp106 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+        DATA temp107 LIKE LINE OF temp106.
+        DATA lx_error TYPE REF TO zabapdoc_cx_adoc_chart_error.
+    CLEAR temp99.
+    temp100-quarter = `Q1`.
+    temp100-text = `12`.
+    INSERT temp100 INTO TABLE temp99.
+    temp100-quarter = `Q2`.
+    temp100-text = `n/a`.
+    INSERT temp100 INTO TABLE temp99.
+    lt_revenue = temp99.
     TRY.
+        CLEAR temp101.
+        temp101-category = `QUARTER`.
+        CLEAR temp106.
+        temp107-field = `TEXT`.
+        INSERT temp107 INTO TABLE temp106.
+        temp101-t_series = temp106.
         zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                       config = VALUE #( category = `QUARTER`
-                                                         t_series = VALUE #( ( field = `TEXT` ) ) ) ).
+                                       config = temp101 ).
         cl_abap_unit_assert=>fail( `no exception` ).
-      CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
+      CATCH zabapdoc_cx_adoc_chart_error INTO lx_error.
         cl_abap_unit_assert=>assert_char_cp( exp = `*TEXT in row 2 is no number: n/a*`
                                              act = lx_error->get_text( ) ).
     ENDTRY.
@@ -2972,10 +3881,20 @@ CLASS ltcl_chart IMPLEMENTATION.
 
   METHOD describe.
 
-    DATA(ls_config) = VALUE zabapdoc_cl_adoc_chart=>ty_s_config( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                  category = `QUARTER`
-                                                                  t_series = ltcl_samples=>companies( )
-                                                                  format   = VALUE #( group = `.` decimal = `,` ) ).
+    DATA temp102 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+    DATA ls_config LIKE temp102.
+    DATA temp103 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+    DATA temp104 LIKE LINE OF temp103.
+    DATA temp105 TYPE ltcl_samples=>ty_t_revenue.
+    DATA temp106 LIKE LINE OF temp105.
+    CLEAR temp102.
+    temp102-type = zabapdoc_cl_adoc_chart=>type-bar.
+    temp102-category = `QUARTER`.
+    temp102-t_series = ltcl_samples=>companies( ).
+    CLEAR temp102-format.
+    temp102-format-group = `.`.
+    temp102-format-decimal = `,`.
+    ls_config = temp102.
     cl_abap_unit_assert=>assert_equals(
         exp = `Bar chart: 4 categories from Q1 to Q4, 3 series (ACME GmbH, Example AG, Sample Corp.), `
            && `values from 640 to 1.625.`
@@ -2983,11 +3902,19 @@ CLASS ltcl_chart IMPLEMENTATION.
                                                                                          config = ls_config )
                                                  config = ls_config ) ).
     ls_config-stacked = abap_true.
-    ls_config-t_series = VALUE #( ( field = `ACME` label = `ACME GmbH` ) ).
+    CLEAR temp103.
+    temp104-field = `ACME`.
+    temp104-label = `ACME GmbH`.
+    INSERT temp104 INTO TABLE temp103.
+    ls_config-t_series = temp103.
+    CLEAR temp105.
+    temp106-quarter = `Q1`.
+    temp106-acme = '1200.50'.
+    INSERT temp106 INTO TABLE temp105.
     cl_abap_unit_assert=>assert_equals(
         exp = `Stacked bar chart: 1 category (Q1), 1 series (ACME GmbH), values from 1.200,5 to 1.200,5.`
         act = zabapdoc_cl_adoc_chart=>describe(
-                  data   = zabapdoc_cl_adoc_chart=>read( data   = VALUE ltcl_samples=>ty_t_revenue( ( quarter = `Q1` acme = '1200.50' ) )
+                  data   = zabapdoc_cl_adoc_chart=>read( data   = temp105
                                                           config = ls_config )
                   config = ls_config ) ).
 
@@ -2995,14 +3922,32 @@ CLASS ltcl_chart IMPLEMENTATION.
 
   METHOD describe_scatter.
 
-    DATA(ls_config) = VALUE zabapdoc_cl_adoc_chart=>ty_s_config( type     = zabapdoc_cl_adoc_chart=>type-scatter
-                                                                  category = `X`
-                                                                  t_series = VALUE #( ( field = `ONE` label = `Energy` ) ) ).
+    DATA temp107 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+    DATA temp110 TYPE zabapdoc_cl_adoc_chart=>ty_t_series.
+    DATA temp111 LIKE LINE OF temp110.
+    DATA ls_config LIKE temp107.
+    DATA temp108 TYPE ltcl_samples=>ty_t_measure.
+    DATA temp109 LIKE LINE OF temp108.
+    CLEAR temp107.
+    temp107-type = zabapdoc_cl_adoc_chart=>type-scatter.
+    temp107-category = `X`.
+    CLEAR temp110.
+    temp111-field = `ONE`.
+    temp111-label = `Energy`.
+    INSERT temp111 INTO TABLE temp110.
+    temp107-t_series = temp110.
+    ls_config = temp107.
+    CLEAR temp108.
+    temp109-x = -8.
+    temp109-one = 14.
+    INSERT temp109 INTO TABLE temp108.
+    temp109-x = 3.
+    temp109-one = -3.
+    INSERT temp109 INTO TABLE temp108.
     cl_abap_unit_assert=>assert_equals(
         exp = `Scatter chart: 2 points per series, 1 series (Energy), values from -3 to 14.`
         act = zabapdoc_cl_adoc_chart=>describe(
-                  data   = zabapdoc_cl_adoc_chart=>read( data   = VALUE ltcl_samples=>ty_t_measure( ( x = -8 one = 14 )
-                                                                                                     ( x = 3 one = -3 ) )
+                  data   = zabapdoc_cl_adoc_chart=>read( data   = temp108
                                                           config = ls_config )
                   config = ls_config ) ).
 
@@ -3012,8 +3957,12 @@ CLASS ltcl_chart IMPLEMENTATION.
 
     DATA lt_revenue TYPE ltcl_samples=>ty_t_revenue.
 
-    DATA(ls_config) = VALUE zabapdoc_cl_adoc_chart=>ty_s_config( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                  t_series = ltcl_samples=>companies( ) ).
+    DATA temp110 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+    DATA ls_config LIKE temp110.
+    CLEAR temp110.
+    temp110-type = zabapdoc_cl_adoc_chart=>type-bar.
+    temp110-t_series = ltcl_samples=>companies( ).
+    ls_config = temp110.
     cl_abap_unit_assert=>assert_equals( exp = `Bar chart without data.`
                                         act = zabapdoc_cl_adoc_chart=>describe(
                                                   data   = zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
@@ -3023,14 +3972,18 @@ CLASS ltcl_chart IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD type_not_built.
+        DATA temp111 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA lx_error TYPE REF TO zabapdoc_cx_adoc_chart_error.
 
     TRY.
+        CLEAR temp111.
+        temp111-type = `RADAR`.
+        temp111-category = `QUARTER`.
+        temp111-t_series = ltcl_samples=>companies( ).
         zabapdoc_cl_adoc_chart=>svg( data   = ltcl_samples=>revenue( )
-                                      config = VALUE #( type     = `RADAR`
-                                                        category = `QUARTER`
-                                                        t_series = ltcl_samples=>companies( ) ) ).
+                                      config = temp111 ).
         cl_abap_unit_assert=>fail( `no exception` ).
-      CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
+      CATCH zabapdoc_cx_adoc_chart_error INTO lx_error.
         cl_abap_unit_assert=>assert_equals( exp = `Chart: the type RADAR is not built`
                                             act = lx_error->get_text( ) ).
     ENDTRY.
@@ -3038,13 +3991,17 @@ CLASS ltcl_chart IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD type_missing.
+        DATA temp112 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+        DATA lx_error TYPE REF TO zabapdoc_cx_adoc_chart_error.
 
     TRY.
+        CLEAR temp112.
+        temp112-category = `QUARTER`.
+        temp112-t_series = ltcl_samples=>companies( ).
         zabapdoc_cl_adoc_chart=>svg( data   = ltcl_samples=>revenue( )
-                                      config = VALUE #( category = `QUARTER`
-                                                        t_series = ltcl_samples=>companies( ) ) ).
+                                      config = temp112 ).
         cl_abap_unit_assert=>fail( `no exception` ).
-      CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
+      CATCH zabapdoc_cx_adoc_chart_error INTO lx_error.
         cl_abap_unit_assert=>assert_equals( exp = `Chart: no type - set type to one of the constants type`
                                             act = lx_error->get_text( ) ).
     ENDTRY.
@@ -3054,24 +4011,48 @@ CLASS ltcl_chart IMPLEMENTATION.
   METHOD draw_on_canvas.
 
     " the same chart on another canvas: begun, drawn, ended
-    DATA(lo_double) = NEW ltd_canvas( ).
+    DATA lo_double TYPE REF TO ltd_canvas.
+    DATA temp113 TYPE zabapdoc_cl_adoc_chart=>ty_s_config.
+    FIELD-SYMBOLS <temp114> LIKE LINE OF lo_double->mt_call.
+    DATA temp115 LIKE sy-tabix.
+    FIELD-SYMBOLS <temp116> LIKE LINE OF lo_double->mt_call.
+    DATA temp117 LIKE sy-tabix.
+    DATA temp118 TYPE string_table.
+    DATA lv_call LIKE LINE OF lo_double->mt_call.
+    CREATE OBJECT lo_double TYPE ltd_canvas.
+    CLEAR temp113.
+    temp113-type = `bar`.
+    temp113-category = `QUARTER`.
+    temp113-t_series = ltcl_samples=>companies( ).
+    temp113-title = `Revenue`.
+    temp113-width = 300.
+    temp113-height = 200.
     zabapdoc_cl_adoc_chart=>draw( data   = ltcl_samples=>revenue( )
-                                   config = VALUE #( type     = `bar`
-                                                     category = `QUARTER`
-                                                     t_series = ltcl_samples=>companies( )
-                                                     title    = `Revenue`
-                                                     width    = 300
-                                                     height   = 200 )
+                                   config = temp113
                                    canvas = lo_double ).
+    temp115 = sy-tabix.
+    READ TABLE lo_double->mt_call INDEX 1 ASSIGNING <temp114>.
+    sy-tabix = temp115.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_char_cp( exp = `begin 300 200 Revenue / Bar chart: 4 categories*`
-                                         act = lo_double->mt_call[ 1 ] ).
+                                         act = <temp114> ).
+    temp117 = sy-tabix.
+    READ TABLE lo_double->mt_call INDEX lines( lo_double->mt_call ) ASSIGNING <temp116>.
+    sy-tabix = temp117.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_equals( exp = `end`
-                                        act = lo_double->mt_call[ lines( lo_double->mt_call ) ] ).
+                                        act = <temp116> ).
     " a bar per series and quarter, the background and the swatches of the legend
+    CLEAR temp118.
+    LOOP AT lo_double->mt_call INTO lv_call WHERE table_line CP `rect*`.
+      INSERT lv_call INTO TABLE temp118.
+    ENDLOOP.
     cl_abap_unit_assert=>assert_equals( exp = 16
-                                        act = lines( VALUE string_table( FOR lv_call IN lo_double->mt_call
-                                                                         WHERE ( table_line CP `rect*` )
-                                                                         ( lv_call ) ) ) ).
+                                        act = lines( temp118 ) ).
 
   ENDMETHOD.
 
@@ -3079,40 +4060,82 @@ CLASS ltcl_chart IMPLEMENTATION.
 
     DATA lo_double TYPE REF TO ltd_canvas.
     DATA lo_canvas TYPE REF TO zabapdoc_if_adoc_chart_draw.
+    DATA temp120 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA temp121 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA temp122 TYPE zabapdoc_if_adoc_chart_draw=>ty_t_segment.
+    DATA temp123 LIKE LINE OF temp122.
+    DATA temp112 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA temp124 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    FIELD-SYMBOLS <temp125> LIKE LINE OF lo_double->mt_call.
+    DATA temp126 LIKE sy-tabix.
+    FIELD-SYMBOLS <temp127> LIKE LINE OF lo_double->mt_call.
+    DATA temp128 LIKE sy-tabix.
 
-    lo_double = NEW #( ).
+    CREATE OBJECT lo_double.
     lo_canvas = lo_double.
     lo_canvas->begin( width       = 100
                       height      = 50
                       title       = `T`
                       description = `D` ).
+    CLEAR temp120.
+    temp120-stroke = `#000000`.
     lo_canvas->line( x1    = 0
                      y1    = 1
                      x2    = 2
                      y2    = 3
-                     style = VALUE #( stroke = `#000000` ) ).
+                     style = temp120 ).
+    CLEAR temp121.
+    temp121-fill = `#FFFFFF`.
     lo_canvas->rect( x      = 1
                      y      = 2
                      width  = 3
                      height = 4
-                     style  = VALUE #( fill = `#FFFFFF` ) ).
-    lo_canvas->path( segments = VALUE #( ( command = zabapdoc_if_adoc_chart_draw=>command-move x = 1 y = 1 )
-                                         ( command = zabapdoc_if_adoc_chart_draw=>command-line x = 2 y = 2 )
-                                         ( command = zabapdoc_if_adoc_chart_draw=>command-close ) )
-                     style    = VALUE #( fill = `#FF0000` ) ).
+                     style  = temp121 ).
+    CLEAR temp122.
+    CLEAR temp123.
+    temp123-command = zabapdoc_if_adoc_chart_draw=>command-move.
+    temp123-x = 1.
+    temp123-y = 1.
+    INSERT temp123 INTO TABLE temp122.
+    CLEAR temp123.
+    temp123-command = zabapdoc_if_adoc_chart_draw=>command-line.
+    temp123-x = 2.
+    temp123-y = 2.
+    INSERT temp123 INTO TABLE temp122.
+    CLEAR temp123.
+    temp123-command = zabapdoc_if_adoc_chart_draw=>command-close.
+    INSERT temp123 INTO TABLE temp122.
+    CLEAR temp112.
+    temp112-fill = `#FF0000`.
+    lo_canvas->path( segments = temp122
+                     style    = temp112 ).
+    CLEAR temp124.
+    temp124-fill = `#000000`.
+    temp124-anchor = zabapdoc_if_adoc_chart_draw=>anchor-end.
     lo_canvas->text( x     = 5
                      y     = 6
                      val   = `abc`
-                     style = VALUE #( fill   = `#000000`
-                                      anchor = zabapdoc_if_adoc_chart_draw=>anchor-end ) ).
+                     style = temp124 ).
     lo_canvas->end( ).
 
     cl_abap_unit_assert=>assert_equals( exp = 6
                                         act = lines( lo_double->mt_call ) ).
+    temp126 = sy-tabix.
+    READ TABLE lo_double->mt_call INDEX 4 ASSIGNING <temp125>.
+    sy-tabix = temp126.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_equals( exp = `path M 1 1 L 2 2 Z fill #FF0000`
-                                        act = lo_double->mt_call[ 4 ] ).
+                                        act = <temp125> ).
+    temp128 = sy-tabix.
+    READ TABLE lo_double->mt_call INDEX 5 ASSIGNING <temp127>.
+    sy-tabix = temp128.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_equals( exp = `text 5 6 abc fill #000000 end`
-                                        act = lo_double->mt_call[ 5 ] ).
+                                        act = <temp127> ).
 
   ENDMETHOD.
 

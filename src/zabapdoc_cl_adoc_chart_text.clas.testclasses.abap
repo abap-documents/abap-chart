@@ -39,7 +39,7 @@ CLASS ltcl_text IMPLEMENTATION.
 
   METHOD setup.
 
-    mo_font = NEW zabapdoc_cl_adoc_chart_text( ).
+    CREATE OBJECT mo_font TYPE zabapdoc_cl_adoc_chart_text.
 
   ENDMETHOD.
 
@@ -101,8 +101,10 @@ CLASS ltcl_text IMPLEMENTATION.
 
   METHOD height.
 
+    DATA temp1 TYPE ty_width.
+    temp1 = mo_font->height( 12 ).
     cl_abap_unit_assert=>assert_equals( exp = '14.4'
-                                        act = CONV ty_width( mo_font->height( 12 ) ) ).
+                                        act = temp1 ).
 
   ENDMETHOD.
 
@@ -179,12 +181,19 @@ CLASS ltcl_text IMPLEMENTATION.
   METHOD wrap_two_lines.
 
     " Example AG is 56.13 wide at 10: one line of 60; Example AG Holding needs two
-    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `Example AG` ) )
+    DATA temp2 TYPE string_table.
+    DATA temp4 TYPE string_table.
+    CLEAR temp2.
+    INSERT `Example AG` INTO TABLE temp2.
+    cl_abap_unit_assert=>assert_equals( exp = temp2
                                         act = zabapdoc_cl_adoc_chart_text=>wrap( font  = mo_font
                                                                                   val   = `Example AG`
                                                                                   width = 60
                                                                                   size  = 10 ) ).
-    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `Example AG` ) ( `Holding` ) )
+    CLEAR temp4.
+    INSERT `Example AG` INTO TABLE temp4.
+    INSERT `Holding` INTO TABLE temp4.
+    cl_abap_unit_assert=>assert_equals( exp = temp4
                                         act = zabapdoc_cl_adoc_chart_text=>wrap( font  = mo_font
                                                                                   val   = `Example AG Holding`
                                                                                   width = 60
@@ -195,8 +204,12 @@ CLASS ltcl_text IMPLEMENTATION.
   METHOD wrap_long_word.
 
     " a word wider than the width stands on its line, shortened
+    DATA temp6 TYPE string_table.
+    CLEAR temp6.
+    INSERT `Donau...` INTO TABLE temp6.
+    INSERT `GmbH` INTO TABLE temp6.
     cl_abap_unit_assert=>assert_equals(
-        exp = VALUE string_table( ( `Donau...` ) ( `GmbH` ) )
+        exp = temp6
         act = zabapdoc_cl_adoc_chart_text=>wrap( font  = mo_font
                                                   val   = `Donaudampfschifffahrt GmbH`
                                                   width = 40
@@ -207,8 +220,12 @@ CLASS ltcl_text IMPLEMENTATION.
   METHOD wrap_rest_shortened.
 
     " three lines of words into two: the second line takes the rest
+    DATA temp8 TYPE string_table.
+    CLEAR temp8.
+    INSERT `ACME GmbH` INTO TABLE temp8.
+    INSERT `North East R...` INTO TABLE temp8.
     cl_abap_unit_assert=>assert_equals(
-        exp = VALUE string_table( ( `ACME GmbH` ) ( `North East R...` ) )
+        exp = temp8
         act = zabapdoc_cl_adoc_chart_text=>wrap( font  = mo_font
                                                   val   = `ACME GmbH   North East Region`
                                                   width = 70
@@ -218,8 +235,11 @@ CLASS ltcl_text IMPLEMENTATION.
 
   METHOD wrap_one_line.
 
+    DATA temp10 TYPE string_table.
+    CLEAR temp10.
+    INSERT `ACME G...` INTO TABLE temp10.
     cl_abap_unit_assert=>assert_equals(
-        exp = VALUE string_table( ( `ACME G...` ) )
+        exp = temp10
         act = zabapdoc_cl_adoc_chart_text=>wrap( font  = mo_font
                                                   val   = `ACME GmbH North`
                                                   width = 50

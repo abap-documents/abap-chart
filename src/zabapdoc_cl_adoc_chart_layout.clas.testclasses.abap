@@ -85,29 +85,42 @@ CLASS ltcl_layout IMPLEMENTATION.
 
   METHOD setup.
 
-    mo_font = NEW ltd_font( ).
+    CREATE OBJECT mo_font TYPE ltd_font.
 
   ENDMETHOD.
 
   METHOD layout.
+      DATA temp1 TYPE zabapdoc_cl_adoc_chart_legend=>ty_t_entry.
+      DATA temp2 LIKE LINE OF temp1.
+    DATA temp3 TYPE string_table.
 
     result = zabapdoc_cl_adoc_chart_layout=>create( width  = width
                                                      height = height
                                                      font   = mo_font
                                                      title  = title ).
     IF legend = abap_true.
+      CLEAR temp1.
+      temp2-label = `ACME GmbH`.
+      temp2-color = `#004488`.
+      INSERT temp2 INTO TABLE temp1.
+      temp2-label = `Example AG`.
+      temp2-color = `#DDAA33`.
+      INSERT temp2 INTO TABLE temp1.
       result->set_legend( zabapdoc_cl_adoc_chart_legend=>create(
-                              entries = VALUE #( ( label = `ACME GmbH` color = `#004488` )
-                                                 ( label = `Example AG` color = `#DDAA33` ) )
+                              entries = temp1
                               font    = mo_font ) ).
     ENDIF.
+    CLEAR temp3.
+    INSERT `Q1` INTO TABLE temp3.
+    INSERT `Q2` INTO TABLE temp3.
+    INSERT `Q3` INTO TABLE temp3.
     result->set_axes( left         = zabapdoc_cl_adoc_chart_axis=>value(
                                          min  = 0
                                          max  = 100
                                          side = zabapdoc_cl_adoc_chart_axis=>side-left
                                          font = mo_font )
                       bottom       = zabapdoc_cl_adoc_chart_axis=>category(
-                                         labels = VALUE #( ( `Q1` ) ( `Q2` ) ( `Q3` ) )
+                                         labels = temp3
                                          side   = zabapdoc_cl_adoc_chart_axis=>side-bottom
                                          font   = mo_font )
                       left_title   = left_title
@@ -117,18 +130,25 @@ CLASS ltcl_layout IMPLEMENTATION.
 
   METHOD rounded.
 
-    result = VALUE #( x      = box-x
-                      y      = box-y
-                      width  = box-width
-                      height = box-height ).
+    CLEAR result.
+    result-x = box-x.
+    result-y = box-y.
+    result-width = box-width.
+    result-height = box-height.
 
   ENDMETHOD.
 
   METHOD assert_inside.
 
-    cl_abap_unit_assert=>assert_true( xsdbool( box-x >= 0 AND box-y >= 0 ) ).
-    cl_abap_unit_assert=>assert_true( xsdbool( box-x + box-width <= width AND box-y + box-height <= height ) ).
-    cl_abap_unit_assert=>assert_true( xsdbool( box-width > 0 AND box-height > 0 ) ).
+    DATA temp1 TYPE xsdboolean.
+    DATA temp2 TYPE xsdboolean.
+    DATA temp3 TYPE xsdboolean.
+    temp1 = boolc( box-x >= 0 AND box-y >= 0 ).
+    cl_abap_unit_assert=>assert_true( temp1 ).
+    temp2 = boolc( box-x + box-width <= width AND box-y + box-height <= height ).
+    cl_abap_unit_assert=>assert_true( temp2 ).
+    temp3 = boolc( box-width > 0 AND box-height > 0 ).
+    cl_abap_unit_assert=>assert_true( temp3 ).
 
   ENDMETHOD.
 
@@ -136,10 +156,13 @@ CLASS ltcl_layout IMPLEMENTATION.
 
     " the margin and the labels of 100 (18 and the gap) on the left; half
     " a capital above; a line of labels below (capitals, descenders, gap)
-    cl_abap_unit_assert=>assert_equals( exp = VALUE ty_s_box( x      = 36
-                                                              y      = '16.308'
-                                                              width  = 592
-                                                              height = '354.076' )
+    DATA temp5 TYPE ty_s_box.
+    CLEAR temp5.
+    temp5-x = 36.
+    temp5-y = '16.308'.
+    temp5-width = 592.
+    temp5-height = '354.076'.
+    cl_abap_unit_assert=>assert_equals( exp = temp5
                                         act = rounded( layout( width  = 640
                                                                height = 400 )->plot( ) ) ).
 
@@ -150,10 +173,13 @@ CLASS ltcl_layout IMPLEMENTATION.
     " the title takes a line of 16 and the gap; the left axis title a line
     " of 12 and its gap; the legend a row and the gap; the bottom axis title
     " a line and its gap
-    cl_abap_unit_assert=>assert_equals( exp = VALUE ty_s_box( x      = 36
-                                                              y      = '65.908'
-                                                              width  = 592
-                                                              height = '259.676' )
+    DATA temp6 TYPE ty_s_box.
+    CLEAR temp6.
+    temp6-x = 36.
+    temp6-y = '65.908'.
+    temp6-width = 592.
+    temp6-height = '259.676'.
+    cl_abap_unit_assert=>assert_equals( exp = temp6
                                         act = rounded( layout( width        = 640
                                                                height       = 400
                                                                title        = `Revenue`
@@ -166,22 +192,35 @@ CLASS ltcl_layout IMPLEMENTATION.
   METHOD area.
 
     " without axes: between title and legend, within the margins
-    DATA(lo_layout) = zabapdoc_cl_adoc_chart_layout=>create( width  = 640
+    DATA lo_layout TYPE REF TO zabapdoc_cl_adoc_chart_layout.
+    DATA temp7 TYPE zabapdoc_cl_adoc_chart_legend=>ty_t_entry.
+    DATA temp8 LIKE LINE OF temp7.
+    DATA temp9 TYPE ty_s_box.
+    DATA temp10 TYPE ty_s_box.
+    lo_layout = zabapdoc_cl_adoc_chart_layout=>create( width  = 640
                                                               height = 400
                                                               font   = mo_font
                                                               title  = `Share` ).
+    CLEAR temp7.
+    temp8-label = `North`.
+    temp8-color = `#004488`.
+    INSERT temp8 INTO TABLE temp7.
     lo_layout->set_legend( zabapdoc_cl_adoc_chart_legend=>create(
-                               entries = VALUE #( ( label = `North` color = `#004488` ) )
+                               entries = temp7
                                font    = mo_font ) ).
-    cl_abap_unit_assert=>assert_equals( exp = VALUE ty_s_box( x      = 12
-                                                              y      = '41.2'
-                                                              width  = 616
-                                                              height = '322.4' )
+    CLEAR temp9.
+    temp9-x = 12.
+    temp9-y = '41.2'.
+    temp9-width = 616.
+    temp9-height = '322.4'.
+    cl_abap_unit_assert=>assert_equals( exp = temp9
                                         act = rounded( lo_layout->area( ) ) ).
-    cl_abap_unit_assert=>assert_equals( exp = VALUE ty_s_box( x      = 12
-                                                              y      = '373.6'
-                                                              width  = 616
-                                                              height = '14.4' )
+    CLEAR temp10.
+    temp10-x = 12.
+    temp10-y = '373.6'.
+    temp10-width = 616.
+    temp10-height = '14.4'.
+    cl_abap_unit_assert=>assert_equals( exp = temp10
                                         act = rounded( lo_layout->legend_box( ) ) ).
 
   ENDMETHOD.
@@ -189,7 +228,8 @@ CLASS ltcl_layout IMPLEMENTATION.
   METHOD title_shortened.
 
     " 176 pixels for a bold title of 16: 22 characters with ...
-    DATA(lo_layout) = zabapdoc_cl_adoc_chart_layout=>create(
+    DATA lo_layout TYPE REF TO zabapdoc_cl_adoc_chart_layout.
+    lo_layout = zabapdoc_cl_adoc_chart_layout=>create(
                           width  = 200
                           height = 120
                           font   = mo_font
@@ -201,7 +241,9 @@ CLASS ltcl_layout IMPLEMENTATION.
 
   METHOD small_chart.
 
-    DATA(lo_layout) = layout( width        = 200
+    DATA lo_layout TYPE REF TO zabapdoc_cl_adoc_chart_layout.
+    DATA temp4 TYPE xsdboolean.
+    lo_layout = layout( width        = 200
                               height       = 120
                               title        = `Revenue per quarter and region`
                               legend       = abap_true
@@ -213,16 +255,30 @@ CLASS ltcl_layout IMPLEMENTATION.
     assert_inside( box    = lo_layout->legend_box( )
                    width  = 200
                    height = 120 ).
-    cl_abap_unit_assert=>assert_true( xsdbool( mo_font->width( val  = lo_layout->title( )
-                                                               size = 16 ) <= 176 ) ).
+    temp4 = boolc( mo_font->width( val = lo_layout->title( )
+size = 16 ) <= 176 ).
+    cl_abap_unit_assert=>assert_true( temp4 ).
 
   ENDMETHOD.
 
   METHOD draw.
 
-    DATA(lo_svg) = NEW zabapdoc_cl_adoc_chart_svg( ).
-    DATA(lo_canvas) = CAST zabapdoc_if_adoc_chart_draw( lo_svg ).
-    DATA(lo_layout) = layout( width        = 640
+    DATA lo_svg TYPE REF TO zabapdoc_cl_adoc_chart_svg.
+    DATA temp11 TYPE REF TO zabapdoc_if_adoc_chart_draw.
+    DATA lo_canvas LIKE temp11.
+    DATA lo_layout TYPE REF TO zabapdoc_cl_adoc_chart_layout.
+    TYPES temp1 TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+DATA lt_line TYPE temp1.
+    FIELD-SYMBOLS <temp12> LIKE LINE OF lt_line.
+    DATA temp13 LIKE sy-tabix.
+    FIELD-SYMBOLS <temp14> LIKE LINE OF lt_line.
+    DATA temp15 LIKE sy-tabix.
+    FIELD-SYMBOLS <temp16> LIKE LINE OF lt_line.
+    DATA temp17 LIKE sy-tabix.
+    CREATE OBJECT lo_svg TYPE zabapdoc_cl_adoc_chart_svg.
+    temp11 ?= lo_svg.
+    lo_canvas = temp11.
+    lo_layout = layout( width        = 640
                               height       = 400
                               title        = `Revenue`
                               left_title   = `EUR`
@@ -235,15 +291,33 @@ CLASS ltcl_layout IMPLEMENTATION.
     lo_layout->draw( lo_canvas ).
     lo_layout->draw_base( lo_canvas ).
     lo_canvas->end( ).
-    SPLIT lo_svg->result( ) AT |\n| INTO TABLE DATA(lt_line).
+    SPLIT lo_svg->result( ) AT |\n| INTO TABLE lt_line.
 
+    temp13 = sy-tabix.
+    READ TABLE lt_line INDEX 4 ASSIGNING <temp12>.
+    sy-tabix = temp13.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_equals( exp = `<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>`
-                                        act = lt_line[ 4 ] ).
+                                        act = <temp12> ).
+    temp15 = sy-tabix.
+    READ TABLE lt_line INDEX 5 ASSIGNING <temp14>.
+    sy-tabix = temp15.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_equals(
         exp = `<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Revenue</text>`
-        act = lt_line[ 5 ] ).
+        act = <temp14> ).
+    temp17 = sy-tabix.
+    READ TABLE lt_line INDEX 6 ASSIGNING <temp16>.
+    sy-tabix = temp17.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_equals( exp = `<text x="12" y="49.82" font-size="12" font-weight="bold" fill="#444444">EUR</text>`
-                                        act = lt_line[ 6 ] ).
+                                        act = <temp16> ).
     cl_abap_unit_assert=>assert_table_contains(
         line  = `<text x="332" y="382.22" font-size="12" font-weight="bold" text-anchor="middle" fill="#444444">Quarter</text>`
         table = lt_line ).

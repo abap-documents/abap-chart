@@ -67,7 +67,7 @@ CLASS zabapdoc_cl_adoc_chart_axis DEFINITION
         "! how far it reaches away from the plot
         depth    TYPE f,
       END OF ty_s_label.
-    TYPES ty_t_label TYPE STANDARD TABLE OF ty_s_label WITH EMPTY KEY.
+    TYPES ty_t_label TYPE STANDARD TABLE OF ty_s_label WITH DEFAULT KEY.
 
     "! A value axis
     "! @parameter min    | the smallest value
@@ -263,7 +263,7 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
 
   METHOD value.
 
-    result = NEW #( ).
+    CREATE OBJECT result.
     result->mv_side = side.
     result->mo_font = font.
     result->ms_format = format.
@@ -278,7 +278,7 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
 
   METHOD category.
 
-    result = NEW #( ).
+    CREATE OBJECT result.
     result->mv_category = abap_true.
     result->mv_side = side.
     result->mo_font = font.
@@ -314,7 +314,8 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
 
   METHOD width.
 
-    LOOP AT lines INTO DATA(lv_line).
+    DATA lv_line LIKE LINE OF lines.
+    LOOP AT lines INTO lv_line.
       result = nmax( val1 = result
                      val2 = mo_font->width( val  = lv_line
                                             size = label_size ) ).
@@ -323,14 +324,16 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD wrapped.
+    DATA temp2 TYPE xsdboolean.
 
     result = zabapdoc_cl_adoc_chart_text=>wrap( font  = mo_font
                                                  val   = val
                                                  width = width
                                                  size  = label_size
                                                  lines = lines ).
-    shortened = xsdbool( concat_lines_of( table = result
-                                          sep   = ` ` ) <> condense( val ) ).
+    temp2 = boolc( concat_lines_of( table = result
+sep = ` ` ) <> condense( val ) ).
+    shortened = temp2.
 
   ENDMETHOD.
 
@@ -354,8 +357,11 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
 
     " as many steps as the length has room for, at least two, fewer while
     " labels overlap
-    DATA(lv_count) = nmax( val1 = 2
-                           val2 = CONV i( trunc( mv_length / step_length ) ) ).
+    DATA temp43 TYPE i.
+    DATA lv_count TYPE i.
+    temp43 = trunc( mv_length / step_length ).
+    lv_count = nmax( val1 = 2
+                           val2 = temp43 ).
     WHILE lv_count >= 1.
       mo_scale = zabapdoc_cl_adoc_chart_scale=>linear( min   = mv_min
                                                         max   = mv_max
@@ -372,7 +378,12 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
 
   METHOD tick_labels.
 
-    DATA(lv_decimals) = zabapdoc_cl_adoc_chart_format=>tick_decimals( scale->step( ) ).
+    DATA lv_decimals TYPE i.
+    DATA temp44 TYPE zabapdoc_cl_adoc_chart_scale=>ty_t_tick.
+    DATA lv_tick LIKE LINE OF temp44.
+      DATA temp45 TYPE ty_s_label.
+      DATA ls_label LIKE temp45.
+    lv_decimals = zabapdoc_cl_adoc_chart_format=>tick_decimals( scale->step( ) ).
     IF mv_side = side-bottom.
       scale->set_range( from = 0
                         to   = mv_length ).
@@ -380,9 +391,12 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
       scale->set_range( from = mv_length
                         to   = 0 ).
     ENDIF.
-    LOOP AT scale->ticks( ) INTO DATA(lv_tick).
-      DATA(ls_label) = VALUE ty_s_label( index    = sy-tabix
-                                         position = scale->position( lv_tick ) ).
+    temp44 = scale->ticks( ).
+    LOOP AT temp44 INTO lv_tick.
+      CLEAR temp45.
+      temp45-index = sy-tabix.
+      temp45-position = scale->position( lv_tick ).
+      ls_label = temp45.
       INSERT zabapdoc_cl_adoc_chart_format=>number( val      = lv_tick
                                                      format   = ms_format
                                                      decimals = lv_decimals ) INTO TABLE ls_label-t_line.
@@ -402,11 +416,20 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
 
     DATA lv_before TYPE f.
 
-    LOOP AT labels INTO DATA(ls_label).
+    DATA ls_label LIKE LINE OF labels.
+          FIELD-SYMBOLS <temp46> LIKE LINE OF labels.
+          DATA temp47 LIKE sy-tabix.
+    LOOP AT labels INTO ls_label.
       IF sy-tabix > 1.
         IF mv_side = side-bottom.
           " side by side: a gap between the texts
-          IF abs( ls_label-position - lv_before ) < ls_label-extent + width( labels[ sy-tabix - 1 ]-t_line ) / 2 + gap.
+          temp47 = sy-tabix.
+          READ TABLE labels INDEX sy-tabix - 1 ASSIGNING <temp46>.
+          sy-tabix = temp47.
+          IF sy-subrc <> 0.
+            ASSERT 1 = 0.
+          ENDIF.
+          IF abs( ls_label-position - lv_before ) < ls_label-extent + width( <temp46>-t_line ) / 2 + gap.
             result = abap_true.
             RETURN.
           ENDIF.
@@ -427,16 +450,25 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
     DATA lv_shortened TYPE abap_bool.
     DATA lv_any       TYPE abap_bool.
 
-    DATA(lv_count) = lines( mt_text ).
+    DATA lv_count TYPE i.
+    DATA lv_band TYPE f.
+    DATA lv_room TYPE f.
+    DATA lv_text LIKE LINE OF mt_text.
+        DATA temp48 TYPE string.
+    DATA lv_every TYPE i.
+      DATA lv_index LIKE sy-tabix.
+        DATA temp49 TYPE string_table.
+      DATA temp51 TYPE zabapdoc_cl_adoc_chart_axis=>ty_s_label.
+    lv_count = lines( mt_text ).
     IF lv_count = 0.
       RETURN.
     ENDIF.
-    DATA(lv_band) = mv_length / lv_count.
-    DATA(lv_room) = lv_band - gap.
+    lv_band = mv_length / lv_count.
+    lv_room = lv_band - gap.
 
     " every label on one line
     mv_mode = modes-full.
-    LOOP AT mt_text INTO DATA(lv_text).
+    LOOP AT mt_text INTO lv_text.
       IF mo_font->width( val  = lv_text
                          size = label_size ) > lv_room.
         mv_mode = modes-wrap.
@@ -458,35 +490,44 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
         ENDIF.
       ENDLOOP.
       IF lv_any = abap_true.
-        mv_mode = COND #( WHEN lv_room >= min_width( ) THEN modes-short ELSE modes-thin ).
+        IF lv_room >= min_width( ).
+          temp48 = modes-short.
+        ELSE.
+          temp48 = modes-thin.
+        ENDIF.
+        mv_mode = temp48.
       ENDIF.
     ENDIF.
 
     " only every n-th label, with the room of n bands
-    DATA(lv_every) = 1.
+    lv_every = 1.
     IF mv_mode = modes-thin.
       lv_every = ceil( ( min_width( ) + gap ) / lv_band ).
       lv_room = lv_every * lv_band - gap.
     ENDIF.
 
     LOOP AT mt_text INTO lv_text.
-      DATA(lv_index) = sy-tabix.
+      lv_index = sy-tabix.
       IF ( lv_index - 1 ) MOD lv_every <> 0.
         CONTINUE.
       ENDIF.
       IF mv_mode = modes-full.
-        lt_line = VALUE #( ( lv_text ) ).
+        CLEAR temp49.
+        INSERT lv_text INTO TABLE temp49.
+        lt_line = temp49.
       ELSE.
         wrapped( EXPORTING val    = lv_text
                            width  = lv_room
                            lines  = 2
                  IMPORTING result = lt_line ).
       ENDIF.
-      INSERT VALUE #( index    = lv_index
-                      position = ( lv_index - 1 ) * lv_band + lv_band / 2
-                      t_line   = lt_line
-                      extent   = width( lt_line ) / 2
-                      depth    = depth( lines( lt_line ) ) ) INTO TABLE mt_label.
+      CLEAR temp51.
+      temp51-index = lv_index.
+      temp51-position = ( lv_index - 1 ) * lv_band + lv_band / 2.
+      temp51-t_line = lt_line.
+      temp51-extent = width( lt_line ) / 2.
+      temp51-depth = depth( lines( lt_line ) ).
+      INSERT temp51 INTO TABLE mt_label.
     ENDLOOP.
 
   ENDMETHOD.
@@ -496,29 +537,58 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
     DATA lt_line      TYPE string_table.
     DATA lv_shortened TYPE abap_bool.
 
-    DATA(lv_count) = lines( mt_text ).
+    DATA lv_count TYPE i.
+    DATA lv_band TYPE f.
+    DATA temp52 TYPE f.
+    DATA lv_room LIKE temp52.
+    DATA lv_every TYPE i.
+    DATA temp53 TYPE i.
+    DATA lv_lines LIKE temp53.
+    DATA temp54 TYPE string.
+    DATA lv_text LIKE LINE OF mt_text.
+      DATA lv_index LIKE sy-tabix.
+        DATA temp55 TYPE string_table.
+      DATA temp57 TYPE zabapdoc_cl_adoc_chart_axis=>ty_s_label.
+    lv_count = lines( mt_text ).
     IF lv_count = 0.
       RETURN.
     ENDIF.
-    DATA(lv_band) = mv_length / lv_count.
-    DATA(lv_room) = COND f( WHEN mv_max_room > 0 THEN mv_max_room - gap ELSE 0 ).
+    lv_band = mv_length / lv_count.
+    IF mv_max_room > 0.
+      temp52 = mv_max_room - gap.
+    ELSE.
+      temp52 = 0.
+    ENDIF.
+    lv_room = temp52.
 
     " a line per band at least; else every n-th band
-    DATA(lv_every) = 1.
+    lv_every = 1.
     IF lv_band < line_height( ).
       lv_every = ceil( line_height( ) / lv_band ).
     ENDIF.
-    DATA(lv_lines) = COND i( WHEN lv_every = 1 AND lv_band >= 2 * line_height( ) THEN 2 ELSE 1 ).
+    IF lv_every = 1 AND lv_band >= 2 * line_height( ).
+      temp53 = 2.
+    ELSE.
+      temp53 = 1.
+    ENDIF.
+    lv_lines = temp53.
 
-    mv_mode = COND #( WHEN lv_every > 1 THEN modes-thin ELSE modes-full ).
-    LOOP AT mt_text INTO DATA(lv_text).
-      DATA(lv_index) = sy-tabix.
+    IF lv_every > 1.
+      temp54 = modes-thin.
+    ELSE.
+      temp54 = modes-full.
+    ENDIF.
+    mv_mode = temp54.
+    LOOP AT mt_text INTO lv_text.
+      lv_index = sy-tabix.
       IF ( lv_index - 1 ) MOD lv_every <> 0.
         CONTINUE.
       ENDIF.
       IF lv_room <= 0 OR mo_font->width( val  = lv_text
                                          size = label_size ) <= lv_room.
-        lt_line = VALUE #( ( lv_text ) ).
+        CLEAR temp55.
+        INSERT lv_text INTO TABLE temp55.
+        lt_line = temp55.
       ELSE.
         wrapped( EXPORTING val       = lv_text
                            width     = lv_room
@@ -533,18 +603,21 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
           ENDIF.
         ENDIF.
       ENDIF.
-      INSERT VALUE #( index    = lv_index
-                      position = ( lv_index - 1 ) * lv_band + lv_band / 2
-                      t_line   = lt_line
-                      extent   = ( lines( lt_line ) - 1 ) * line_height( ) / 2 + cap( ) / 2
-                      depth    = width( lt_line ) ) INTO TABLE mt_label.
+      CLEAR temp57.
+      temp57-index = lv_index.
+      temp57-position = ( lv_index - 1 ) * lv_band + lv_band / 2.
+      temp57-t_line = lt_line.
+      temp57-extent = ( lines( lt_line ) - 1 ) * line_height( ) / 2 + cap( ) / 2.
+      temp57-depth = width( lt_line ).
+      INSERT temp57 INTO TABLE mt_label.
     ENDLOOP.
 
   ENDMETHOD.
 
   METHOD room.
 
-    LOOP AT mt_label INTO DATA(ls_label).
+    DATA ls_label LIKE LINE OF mt_label.
+    LOOP AT mt_label INTO ls_label.
       result = nmax( val1 = result
                      val2 = ls_label-depth ).
     ENDLOOP.
@@ -556,7 +629,8 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
 
   METHOD overhang_start.
 
-    LOOP AT mt_label INTO DATA(ls_label).
+    DATA ls_label LIKE LINE OF mt_label.
+    LOOP AT mt_label INTO ls_label.
       result = nmax( val1 = result
                      val2 = ls_label-extent - ls_label-position ).
     ENDLOOP.
@@ -565,7 +639,8 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
 
   METHOD overhang_end.
 
-    LOOP AT mt_label INTO DATA(ls_label).
+    DATA ls_label LIKE LINE OF mt_label.
+    LOOP AT mt_label INTO ls_label.
       result = nmax( val1 = result
                      val2 = ls_label-position + ls_label-extent - mv_length ).
     ENDLOOP.
@@ -640,15 +715,32 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
 
   METHOD draw.
 
-    DATA(ls_text) = VALUE zabapdoc_if_adoc_chart_draw=>ty_s_style( fill      = zabapdoc_cl_adoc_chart_color=>ink-text
-                                                                    font_size = label_size ).
-    DATA(ls_grid) = VALUE zabapdoc_if_adoc_chart_draw=>ty_s_style( stroke = zabapdoc_cl_adoc_chart_color=>ink-grid ).
+    DATA temp58 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA ls_text LIKE temp58.
+    DATA temp59 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA ls_grid LIKE temp59.
+      DATA lv_base TYPE f.
+      DATA temp60 TYPE zabapdoc_cl_adoc_chart_scale=>ty_t_tick.
+      DATA lv_tick LIKE LINE OF temp60.
+        DATA lv_at TYPE f.
+    DATA ls_label LIKE LINE OF mt_label.
+        DATA lv_x TYPE zabapdoc_if_adoc_chart_draw=>ty_s_box-x.
+        DATA lv_y TYPE zabapdoc_if_adoc_chart_draw=>ty_s_box-y.
+      DATA lv_line LIKE LINE OF ls_label-t_line.
+    CLEAR temp58.
+    temp58-fill = zabapdoc_cl_adoc_chart_color=>ink-text.
+    temp58-font_size = label_size.
+    ls_text = temp58.
+    CLEAR temp59.
+    temp59-stroke = zabapdoc_cl_adoc_chart_color=>ink-grid.
+    ls_grid = temp59.
 
     " the grid lines of a value axis, but at its base
     IF mv_category = abap_false.
-      DATA(lv_base) = base( ).
-      LOOP AT mo_scale->ticks( ) INTO DATA(lv_tick).
-        DATA(lv_at) = position( lv_tick ).
+      lv_base = base( ).
+      temp60 = mo_scale->ticks( ).
+      LOOP AT temp60 INTO lv_tick.
+        lv_at = position( lv_tick ).
         IF abs( lv_at - lv_base ) < 1.
           CONTINUE.
         ENDIF.
@@ -669,18 +761,18 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
     ENDIF.
 
     " the labels
-    LOOP AT mt_label INTO DATA(ls_label).
+    LOOP AT mt_label INTO ls_label.
       IF mv_side = side-bottom.
         ls_text-anchor = zabapdoc_if_adoc_chart_draw=>anchor-middle.
-        DATA(lv_x) = ms_box-x + ls_label-position.
-        DATA(lv_y) = ms_box-y + ms_box-height + gap + cap( ).
+        lv_x = ms_box-x + ls_label-position.
+        lv_y = ms_box-y + ms_box-height + gap + cap( ).
       ELSE.
         ls_text-anchor = zabapdoc_if_adoc_chart_draw=>anchor-end.
         lv_x = ms_box-x - gap.
         " the lines centred on the position
         lv_y = ms_box-y + ls_label-position - ( lines( ls_label-t_line ) - 1 ) * line_height( ) / 2 + cap( ) / 2.
       ENDIF.
-      LOOP AT ls_label-t_line INTO DATA(lv_line).
+      LOOP AT ls_label-t_line INTO lv_line.
         canvas->text( x     = lv_x
                       y     = lv_y + ( sy-tabix - 1 ) * line_height( )
                       val   = lv_line
@@ -691,12 +783,17 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD draw_base.
+    DATA temp61 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA ls_axis LIKE temp61.
+    DATA lv_base TYPE f.
 
     IF mv_category = abap_true.
       RETURN.
     ENDIF.
-    DATA(ls_axis) = VALUE zabapdoc_if_adoc_chart_draw=>ty_s_style( stroke = zabapdoc_cl_adoc_chart_color=>ink-axis ).
-    DATA(lv_base) = base( ).
+    CLEAR temp61.
+    temp61-stroke = zabapdoc_cl_adoc_chart_color=>ink-axis.
+    ls_axis = temp61.
+    lv_base = base( ).
     IF mv_side = side-bottom.
       canvas->line( x1    = lv_base
                     y1    = ms_box-y
