@@ -380,8 +380,8 @@ Choices TODO.md left open, and what was taken.
 - **The prefix `zabapdoc_<type>_adoc_`**: every object took it in one change, the rest of each
   name unchanged. The copies of technical-api keep coming from its originals, which are still
   named `zabaputil_cl_util_util_context` and `zabaputil_cx_util_util_error`
-  (`.github/abap-util.json` maps them). The workflow `chart_render` and its scripts still call
-  abap-pdf by its old names at the pinned commit; the pin and those names move together once
-  abap-pdf's rename to `zabapdoc_cl_adoc_pdf...` is merged. Prose names abap-pdf's new classes.
+  (`.github/abap-util.json` maps them). abap-pdf took the same prefix at the commit
+  `chart_render` pins (`f759d2a`); the workflow, its scripts and the prose call abap-pdf's
+  classes by those names (`zabapdoc_cl_adoc_pdf...`).
 - **Placeholder of task 0.1**: the facade itself, with a constant `product` (a constant called
   `name` does not transpile - it clashes with the `name` of a JavaScript class).
