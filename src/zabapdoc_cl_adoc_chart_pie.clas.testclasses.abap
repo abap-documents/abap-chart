@@ -175,6 +175,8 @@ CLASS ltcl_pie IMPLEMENTATION.
                                         act = zabapdoc_cl_adoc_chart_pie=>percent( '42.4' ) ).
     cl_abap_unit_assert=>assert_equals( exp = `1 %`
                                         act = zabapdoc_cl_adoc_chart_pie=>percent( '0.5' ) ).
+    cl_abap_unit_assert=>assert_equals( exp = `1 %`
+                                        act = zabapdoc_cl_adoc_chart_pie=>percent( '0.7' ) ).
     cl_abap_unit_assert=>assert_equals( exp = `<1 %`
                                         act = zabapdoc_cl_adoc_chart_pie=>percent( '0.4' ) ).
     cl_abap_unit_assert=>assert_equals( exp = `100 %`

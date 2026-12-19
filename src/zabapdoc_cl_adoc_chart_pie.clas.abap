@@ -105,7 +105,8 @@ CLASS zabapdoc_cl_adoc_chart_pie DEFINITION
         x      TYPE f
         y      TYPE f.
 
-    "! A percentage as text: 42 %, below one <1 %
+    "! A percentage as text, without decimals: 42 %; above zero and
+    "! below a half, which would round to 0 %: <1 %
     CLASS-METHODS percent
       IMPORTING
         val           TYPE f
