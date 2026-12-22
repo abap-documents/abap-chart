@@ -17,6 +17,15 @@ CLASS zabapdoc_cl_adoc_chart DEFINITION
   CREATE PUBLIC.
 
   PUBLIC SECTION.
+    TYPES: BEGIN OF ty_step,
+             label TYPE string,
+             amount TYPE p LENGTH 12 DECIMALS 2,
+           END OF ty_step,
+           ty_steps TYPE STANDARD TABLE OF ty_step WITH EMPTY KEY.
+    "! Draw up to 100 observations as a compact report using a shared zero axis.
+    CLASS-METHODS compact IMPORTING steps TYPE ty_steps kind TYPE string theme TYPE string DEFAULT `OCEAN`
+      RETURNING VALUE(result) TYPE string.
+
 
     "! The name of the package, for a caller that asks what is installed
     CONSTANTS product TYPE string VALUE `abap-chart`.
@@ -412,4 +421,74 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
 
   ENDMETHOD.
 
+
+  METHOD compact.
+    IF steps IS INITIAL OR lines( steps ) > 100 OR
+       ( kind <> `HORIZONTAL` AND kind <> `WATERFALL` AND kind <> `KPI` AND kind <> `SPARKLINE` ).
+      RETURN.
+    ENDIF.
+    DATA writer TYPE REF TO zabapdoc_cl_adoc_chart_svg.
+    writer = NEW #( ).
+    DATA canvas TYPE REF TO zabapdoc_if_adoc_chart_draw.
+    canvas = writer.
+    DATA(accent) = COND string( WHEN theme = `WINE` THEN `#963742` ELSE `#176657` ).
+    DATA(height) = COND i( WHEN kind = `KPI` OR kind = `SPARKLINE` THEN 120 ELSE lines( steps ) * 32 + 20 ).
+    canvas->begin( width = 640 height = CONV #( height ) title = kind description = |{ lines( steps ) } observations| ).
+    DATA total TYPE p LENGTH 16 DECIMALS 2.
+    DATA low TYPE f.
+    DATA high TYPE f.
+    LOOP AT steps INTO DATA(step).
+      total = total + step-amount.
+      DATA(value) = COND f( WHEN kind = `WATERFALL` THEN total ELSE step-amount ).
+      IF value < low.
+        low = value.
+      ENDIF.
+      IF value > high.
+        high = value.
+      ENDIF.
+    ENDLOOP.
+    DATA(span) = high - low.
+    IF span = 0.
+      span = 1.
+    ENDIF.
+    IF kind = `KPI`.
+      canvas->text( x = 24 y = 34 val = `Total` style = VALUE #( fill = accent font_size = 16 ) ).
+      canvas->text( x = 24 y = 86 val = |{ total NUMBER = RAW }| style = VALUE #( fill = accent font_size = 30 bold = abap_true ) ).
+    ELSE.
+      DATA offset TYPE f.
+      DATA last_x TYPE f.
+      DATA last_y TYPE f.
+      LOOP AT steps INTO step.
+        DATA(idx) = sy-tabix - 1.
+        DATA(amount) = CONV f( step-amount ).
+        IF kind = `SPARKLINE`.
+          DATA(px) = 10 + 620 * CONV f( idx ) / nmax( val1 = 1 val2 = lines( steps ) - 1 ).
+          DATA(py) = 110 - 100 * ( amount - low ) / span.
+          IF idx > 0.
+            canvas->line( x1 = last_x x2 = px y1 = last_y y2 = py style = VALUE #( stroke = accent stroke_width = 2 ) ).
+          ELSE.
+            canvas->rect( x = px y = py width = 3 height = 3 style = VALUE #( fill = accent ) ).
+          ENDIF.
+          last_x = px.
+          last_y = py.
+        ELSE.
+          DATA(left) = 164 + ( offset - low ) * 456 / span.
+          DATA(w) = abs( amount ) * 456 / span.
+          IF amount < 0.
+            left = left - w.
+          ENDIF.
+          DATA(top) = CONV f( 10 + idx * 32 ).
+          canvas->text( x = 4 y = top + 16 val = substring( val = step-label len = nmin( val1 = strlen( step-label ) val2 = 16 ) )
+            style = VALUE #( fill = `#253447` font_size = 12 ) ).
+          canvas->rect( x = left y = top width = w height = 22
+            style = VALUE #( fill = COND #( WHEN amount < 0 THEN `#B86018` ELSE accent ) ) ).
+          IF kind = `WATERFALL`.
+            offset = offset + amount.
+          ENDIF.
+        ENDIF.
+      ENDLOOP.
+    ENDIF.
+    canvas->end( ).
+    result = writer->result( ).
+  ENDMETHOD.
 ENDCLASS.

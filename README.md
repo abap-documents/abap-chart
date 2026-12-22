@@ -243,3 +243,9 @@ MIT - see [LICENSE](LICENSE). The work of others in this repository is listed in
 [LICENSES-THIRD-PARTY.txt](LICENSES-THIRD-PARTY.txt).
 
 [Version history, public API and upgrade policy](CHANGELOG.md)
+
+## 0.6.0
+
+Add horizontal bars, waterfall, sparklines and KPI cards in native ABAP.
+
+Call `compact` with a table of label and amount pairs. Select HORIZONTAL, WATERFALL, SPARKLINE or KPI and optionally the WINE theme. Bars share a zero origin. The waterfall accumulates signed steps. The KPI displays the sum. A sparkline connects evenly spaced observations. Use up to 100 rows and short labels. The returned SVG uses the existing drawing interface.
