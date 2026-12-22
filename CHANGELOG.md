@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+Add horizontal bars, waterfall, sparklines and KPI cards in native ABAP.
+
 ## 0.5.0
 
 SVG charts and a dated combination report with separate scales and explicit gaps.

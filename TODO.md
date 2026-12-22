@@ -298,3 +298,5 @@ with these.
   supported.
 - [x] **9.2 `zabapdoc_cl_adoc_chart_demo`.** Sample data and one chart of every type, to try the
   classes with.
+
+- [x] Add horizontal bars, waterfall, sparklines and KPI cards in native ABAP.

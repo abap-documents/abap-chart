@@ -3117,3 +3117,21 @@ CLASS ltcl_chart IMPLEMENTATION.
   ENDMETHOD.
 
 ENDCLASS.
+
+CLASS ltcl_compact DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
+  PRIVATE SECTION.
+    METHODS compact FOR TESTING.
+ENDCLASS.
+CLASS ltcl_compact IMPLEMENTATION.
+  METHOD compact.
+    DATA(s) = VALUE zabapdoc_cl_adoc_chart=>ty_steps( ( label = `A` amount = 2 ) ( label = `B` amount = -1 ) ).
+    cl_abap_unit_assert=>assert_char_cp( act = zabapdoc_cl_adoc_chart=>compact( steps = s kind = `WATERFALL` )
+      exp = `*x="392" y="42" width="228"*` ).
+    cl_abap_unit_assert=>assert_char_cp( act = zabapdoc_cl_adoc_chart=>compact( steps = s kind = `HORIZONTAL` )
+      exp = `*x="164" y="42" width="152"*` ).
+    cl_abap_unit_assert=>assert_char_cp( act = zabapdoc_cl_adoc_chart=>compact( steps = s kind = `KPI` theme = `WINE` )
+      exp = `*#963742*1.00*` ).
+    cl_abap_unit_assert=>assert_char_cp( act = zabapdoc_cl_adoc_chart=>compact( steps = s kind = `SPARKLINE` )
+      exp = `*<line*630*110*` ).
+  ENDMETHOD.
+ENDCLASS.
