@@ -11,6 +11,13 @@ by [abap-pdf](https://github.com/abap-documents/abap-pdf). No add-on, no cloud s
 
 ![Revenue per quarter: grouped bars of two companies](test/svg/readme.svg)
 
+## Chart Editor
+
+Change the sample data, preview the chart and export the ABAP code that builds it.
+
+**[Try it in the browser](https://abap-documents.github.io/app-chart-editor/)** without an SAP login.
+For installation instructions and source code, see [app-chart-editor](https://github.com/abap-documents/app-chart-editor).
+
 ## Install
 
 Pull the repository with [abapGit](https://abapgit.org) into a package of your system:
