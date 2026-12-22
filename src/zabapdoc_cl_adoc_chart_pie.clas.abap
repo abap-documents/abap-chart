@@ -44,7 +44,7 @@ CLASS zabapdoc_cl_adoc_chart_pie DEFINITION
         "! its share in per cent
         percent  TYPE f,
       END OF ty_s_slice.
-    TYPES ty_t_slice TYPE STANDARD TABLE OF ty_s_slice WITH EMPTY KEY.
+    TYPES ty_t_slice TYPE STANDARD TABLE OF ty_s_slice WITH DEFAULT KEY.
 
     "! Draws the pie or donut chart of the data
     "! @parameter data   | the data, read
@@ -152,14 +152,30 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
     DATA lv_total TYPE f.
     DATA lv_sum   TYPE f.
 
-    LOOP AT values INTO DATA(lv_value).
+    DATA lv_value LIKE LINE OF values.
+        DATA lv_index LIKE sy-tabix.
+        DATA temp18 TYPE string.
+          FIELD-SYMBOLS <temp8> LIKE LINE OF categories.
+          DATA temp9 LIKE sy-tabix.
+      DATA temp19 TYPE zabapdoc_cl_adoc_chart_pie=>ty_s_slice.
+    LOOP AT values INTO lv_value.
       IF lv_value < 0.
-        DATA(lv_index) = sy-tabix.
+        lv_index = sy-tabix.
+        IF lv_index <= lines( categories ).
+          temp9 = sy-tabix.
+          READ TABLE categories INDEX lv_index ASSIGNING <temp8>.
+          sy-tabix = temp9.
+          IF sy-subrc <> 0.
+            ASSERT 1 = 0.
+          ENDIF.
+          temp18 = <temp8>.
+        ELSE.
+          temp18 = |row { lv_index }|.
+        ENDIF.
         RAISE EXCEPTION TYPE zabapdoc_cx_adoc_chart_error
           EXPORTING
             val = |Chart: a pie cannot show the negative value { zabapdoc_cl_adoc_chart_format=>number( lv_value )
-                  } of { COND #( WHEN lv_index <= lines( categories ) THEN categories[ lv_index ]
-                                 ELSE |row { lv_index }| ) }|.
+                  } of { temp18 }|.
       ENDIF.
       lv_total = lv_total + lv_value.
     ENDLOOP.
@@ -171,10 +187,12 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
       IF lv_value = 0.
         CONTINUE.
       ENDIF.
-      INSERT VALUE #( category = sy-tabix
-                      from     = lv_sum / lv_total
-                      to       = ( lv_sum + lv_value ) / lv_total
-                      percent  = lv_value / lv_total * 100 ) INTO TABLE result.
+      CLEAR temp19.
+      temp19-category = sy-tabix.
+      temp19-from = lv_sum / lv_total.
+      temp19-to = ( lv_sum + lv_value ) / lv_total.
+      temp19-percent = lv_value / lv_total * 100.
+      INSERT temp19 INTO TABLE result.
       lv_sum = lv_sum + lv_value.
     ENDLOOP.
 
@@ -183,7 +201,8 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
   METHOD point.
 
     " from the top, clockwise on the screen (y grows downwards)
-    DATA(lv_angle) = share * 2 * pi - pi / 2.
+    DATA lv_angle TYPE f.
+    lv_angle = share * 2 * pi - pi / 2.
     x = cx + radius * cos( lv_angle ).
     y = cy + radius * sin( lv_angle ).
 
@@ -200,22 +219,68 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
     DATA lv_x4   TYPE f.
     DATA lv_y4   TYPE f.
     DATA lv_span TYPE f.
+      DATA temp20 TYPE zabapdoc_if_adoc_chart_draw=>ty_t_segment.
+      DATA temp21 LIKE LINE OF temp20.
+        DATA temp22 TYPE zabapdoc_if_adoc_chart_draw=>ty_t_segment.
+        DATA temp23 LIKE LINE OF temp22.
+      DATA temp24 TYPE zabapdoc_if_adoc_chart_draw=>ty_t_segment.
+      DATA temp25 LIKE LINE OF temp24.
+      DATA temp1 TYPE xsdboolean.
+    DATA temp26 TYPE zabapdoc_if_adoc_chart_draw=>ty_t_segment.
+    DATA temp27 LIKE LINE OF temp26.
+    DATA temp2 TYPE xsdboolean.
+    DATA temp3 TYPE xsdboolean.
 
     " a whole circle: two halves, no line to the centre
     lv_span = to - from.
     IF lv_span >= 1.
-      result = VALUE #( ( command = zabapdoc_if_adoc_chart_draw=>command-move x = cx y = cy - radius )
-                        ( command = zabapdoc_if_adoc_chart_draw=>command-arc  x = cx y = cy + radius
-                          radius  = radius sweep = abap_true )
-                        ( command = zabapdoc_if_adoc_chart_draw=>command-arc  x = cx y = cy - radius
-                          radius  = radius sweep = abap_true )
-                        ( command = zabapdoc_if_adoc_chart_draw=>command-close ) ).
+      CLEAR temp20.
+      CLEAR temp21.
+      temp21-command = zabapdoc_if_adoc_chart_draw=>command-move.
+      temp21-x = cx.
+      temp21-y = cy - radius.
+      INSERT temp21 INTO TABLE temp20.
+      CLEAR temp21.
+      temp21-command = zabapdoc_if_adoc_chart_draw=>command-arc.
+      temp21-x = cx.
+      temp21-y = cy + radius.
+      temp21-radius = radius.
+      temp21-sweep = abap_true.
+      INSERT temp21 INTO TABLE temp20.
+      CLEAR temp21.
+      temp21-command = zabapdoc_if_adoc_chart_draw=>command-arc.
+      temp21-x = cx.
+      temp21-y = cy - radius.
+      temp21-radius = radius.
+      temp21-sweep = abap_true.
+      INSERT temp21 INTO TABLE temp20.
+      CLEAR temp21.
+      temp21-command = zabapdoc_if_adoc_chart_draw=>command-close.
+      INSERT temp21 INTO TABLE temp20.
+      result = temp20.
       IF inner > 0.
-        INSERT LINES OF VALUE zabapdoc_if_adoc_chart_draw=>ty_t_segment(
-            ( command = zabapdoc_if_adoc_chart_draw=>command-move x = cx y = cy - inner )
-            ( command = zabapdoc_if_adoc_chart_draw=>command-arc  x = cx y = cy + inner radius = inner )
-            ( command = zabapdoc_if_adoc_chart_draw=>command-arc  x = cx y = cy - inner radius = inner )
-            ( command = zabapdoc_if_adoc_chart_draw=>command-close ) ) INTO TABLE result.
+        CLEAR temp22.
+        CLEAR temp23.
+        temp23-command = zabapdoc_if_adoc_chart_draw=>command-move.
+        temp23-x = cx.
+        temp23-y = cy - inner.
+        INSERT temp23 INTO TABLE temp22.
+        CLEAR temp23.
+        temp23-command = zabapdoc_if_adoc_chart_draw=>command-arc.
+        temp23-x = cx.
+        temp23-y = cy + inner.
+        temp23-radius = inner.
+        INSERT temp23 INTO TABLE temp22.
+        CLEAR temp23.
+        temp23-command = zabapdoc_if_adoc_chart_draw=>command-arc.
+        temp23-x = cx.
+        temp23-y = cy - inner.
+        temp23-radius = inner.
+        INSERT temp23 INTO TABLE temp22.
+        CLEAR temp23.
+        temp23-command = zabapdoc_if_adoc_chart_draw=>command-close.
+        INSERT temp23 INTO TABLE temp22.
+        INSERT LINES OF temp22 INTO TABLE result.
       ENDIF.
       RETURN.
     ENDIF.
@@ -233,13 +298,30 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
            IMPORTING x      = lv_x2
                      y      = lv_y2 ).
     IF inner <= 0.
-      result = VALUE #( ( command = zabapdoc_if_adoc_chart_draw=>command-move x = cx y = cy )
-                        ( command = zabapdoc_if_adoc_chart_draw=>command-line x = lv_x1 y = lv_y1 )
-                        ( command = zabapdoc_if_adoc_chart_draw=>command-arc  x = lv_x2 y = lv_y2
-                          radius  = radius
-                          large   = xsdbool( lv_span > half )
-                          sweep   = abap_true )
-                        ( command = zabapdoc_if_adoc_chart_draw=>command-close ) ).
+      CLEAR temp24.
+      CLEAR temp25.
+      temp25-command = zabapdoc_if_adoc_chart_draw=>command-move.
+      temp25-x = cx.
+      temp25-y = cy.
+      INSERT temp25 INTO TABLE temp24.
+      CLEAR temp25.
+      temp25-command = zabapdoc_if_adoc_chart_draw=>command-line.
+      temp25-x = lv_x1.
+      temp25-y = lv_y1.
+      INSERT temp25 INTO TABLE temp24.
+      CLEAR temp25.
+      temp25-command = zabapdoc_if_adoc_chart_draw=>command-arc.
+      temp25-x = lv_x2.
+      temp25-y = lv_y2.
+      temp25-radius = radius.
+      temp1 = boolc( lv_span > half ).
+      temp25-large = temp1.
+      temp25-sweep = abap_true.
+      INSERT temp25 INTO TABLE temp24.
+      CLEAR temp25.
+      temp25-command = zabapdoc_if_adoc_chart_draw=>command-close.
+      INSERT temp25 INTO TABLE temp24.
+      result = temp24.
       RETURN.
     ENDIF.
 
@@ -255,27 +337,52 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
                      share  = from
            IMPORTING x      = lv_x4
                      y      = lv_y4 ).
-    result = VALUE #( ( command = zabapdoc_if_adoc_chart_draw=>command-move x = lv_x1 y = lv_y1 )
-                      ( command = zabapdoc_if_adoc_chart_draw=>command-arc  x = lv_x2 y = lv_y2
-                        radius  = radius
-                        large   = xsdbool( lv_span > half )
-                        sweep   = abap_true )
-                      ( command = zabapdoc_if_adoc_chart_draw=>command-line x = lv_x3 y = lv_y3 )
-                      ( command = zabapdoc_if_adoc_chart_draw=>command-arc  x = lv_x4 y = lv_y4
-                        radius  = inner
-                        large   = xsdbool( lv_span > half ) )
-                      ( command = zabapdoc_if_adoc_chart_draw=>command-close ) ).
+    CLEAR temp26.
+    CLEAR temp27.
+    temp27-command = zabapdoc_if_adoc_chart_draw=>command-move.
+    temp27-x = lv_x1.
+    temp27-y = lv_y1.
+    INSERT temp27 INTO TABLE temp26.
+    CLEAR temp27.
+    temp27-command = zabapdoc_if_adoc_chart_draw=>command-arc.
+    temp27-x = lv_x2.
+    temp27-y = lv_y2.
+    temp27-radius = radius.
+    temp2 = boolc( lv_span > half ).
+    temp27-large = temp2.
+    temp27-sweep = abap_true.
+    INSERT temp27 INTO TABLE temp26.
+    CLEAR temp27.
+    temp27-command = zabapdoc_if_adoc_chart_draw=>command-line.
+    temp27-x = lv_x3.
+    temp27-y = lv_y3.
+    INSERT temp27 INTO TABLE temp26.
+    CLEAR temp27.
+    temp27-command = zabapdoc_if_adoc_chart_draw=>command-arc.
+    temp27-x = lv_x4.
+    temp27-y = lv_y4.
+    temp27-radius = inner.
+    temp3 = boolc( lv_span > half ).
+    temp27-large = temp3.
+    INSERT temp27 INTO TABLE temp26.
+    CLEAR temp27.
+    temp27-command = zabapdoc_if_adoc_chart_draw=>command-close.
+    INSERT temp27 INTO TABLE temp26.
+    result = temp26.
 
   ENDMETHOD.
 
   METHOD percent.
+    DATA temp28 TYPE zabapdoc_cl_adoc_chart=>ty_s_format.
 
     IF val > 0 AND val < half.
       result = `<1 %`.
       RETURN.
     ENDIF.
+    CLEAR temp28.
+    temp28-decimal = format-decimal.
     result = zabapdoc_cl_adoc_chart_format=>number( val      = val
-                                                     format   = VALUE #( decimal = format-decimal )
+                                                     format   = temp28
                                                      decimals = 0 ) && ` %`.
 
   ENDMETHOD.
@@ -309,20 +416,34 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
 
     DATA lv_dx TYPE f.
     DATA lv_dy TYPE f.
+      DATA temp29 TYPE f.
+      DATA temp30 TYPE f.
+      DATA lv_distance TYPE f.
+        DATA lv_share TYPE f.
 
     result = abap_true.
     DO 4 TIMES.
-      lv_dx = x - cx + COND f( WHEN sy-index = 1 OR sy-index = 4 THEN 0 - width / 2 ELSE width / 2 ).
-      lv_dy = y - cy + COND f( WHEN sy-index <= 2 THEN 0 - height / 2 ELSE height / 2 ).
+      IF sy-index = 1 OR sy-index = 4.
+        temp29 = 0 - width / 2.
+      ELSE.
+        temp29 = width / 2.
+      ENDIF.
+      lv_dx = x - cx + temp29.
+      IF sy-index <= 2.
+        temp30 = 0 - height / 2.
+      ELSE.
+        temp30 = height / 2.
+      ENDIF.
+      lv_dy = y - cy + temp30.
       " within the circle and out of the hole, a little away from the edges
-      DATA(lv_distance) = sqrt( lv_dx * lv_dx + lv_dy * lv_dy ).
+      lv_distance = sqrt( lv_dx * lv_dx + lv_dy * lv_dy ).
       IF lv_distance > radius - 2 OR ( inner > 0 AND lv_distance < inner + 2 ).
         result = abap_false.
         RETURN.
       ENDIF.
       " within the angles of the slice
       IF slice-to - slice-from < 1.
-        DATA(lv_share) = share_of( dx = lv_dx
+        lv_share = share_of( dx = lv_dx
                                    dy = lv_dy ).
         IF lv_share < slice-from.
           lv_share = lv_share + 1.
@@ -343,80 +464,141 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
     DATA lv_inner TYPE f.
     DATA lv_total TYPE f.
 
-    DATA(lt_value) = data-t_series[ 1 ]-t_value.
-    DATA(lt_slice) = slices( values     = lt_value
+    DATA lt_value TYPE zabapdoc_cl_adoc_chart=>ty_t_value.
+    FIELD-SYMBOLS <temp10> LIKE LINE OF data-t_series.
+    DATA temp11 LIKE sy-tabix.
+    DATA lt_slice TYPE zabapdoc_cl_adoc_chart_pie=>ty_t_slice.
+    DATA temp31 TYPE f.
+    DATA temp12 TYPE f.
+    DATA lo_layout TYPE REF TO zabapdoc_cl_adoc_chart_layout.
+      DATA temp32 TYPE zabapdoc_cl_adoc_chart_legend=>ty_t_entry.
+      DATA ls_entry LIKE LINE OF lt_slice.
+        DATA temp33 LIKE LINE OF temp32.
+        FIELD-SYMBOLS <temp13> LIKE LINE OF data-t_category.
+        DATA temp14 LIKE sy-tabix.
+    DATA ls_area TYPE zabapdoc_if_adoc_chart_draw=>ty_s_box.
+    DATA lv_cx TYPE zabapdoc_if_adoc_chart_draw=>ty_s_box-x.
+    DATA lv_cy TYPE zabapdoc_if_adoc_chart_draw=>ty_s_box-y.
+    DATA lv_radius TYPE zabapdoc_if_adoc_chart_draw=>ty_s_box-width.
+      DATA temp34 TYPE i.
+      DATA temp35 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA ls_slice LIKE LINE OF lt_slice.
+      DATA temp36 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+      DATA lv_text TYPE string.
+      DATA lv_width TYPE f.
+      DATA lv_cap TYPE f.
+        DATA temp37 TYPE f.
+      DATA temp38 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA lv_value LIKE LINE OF lt_value.
+    DATA lv_room TYPE f.
+    DATA lv_sum TYPE string.
+    DATA lv_name TYPE string.
+    FIELD-SYMBOLS <temp15> LIKE LINE OF data-t_series.
+    DATA temp16 LIKE sy-tabix.
+    DATA lv_top TYPE zabapdoc_if_adoc_chart_draw=>ty_s_box-y.
+      DATA temp39 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA temp40 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    temp11 = sy-tabix.
+    READ TABLE data-t_series INDEX 1 ASSIGNING <temp10>.
+    sy-tabix = temp11.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    lt_value = <temp10>-t_value.
+    lt_slice = slices( values     = lt_value
                              categories = data-t_category ).
 
-    DATA(lo_layout) = zabapdoc_cl_adoc_chart_layout=>create( width  = CONV f( config-width )
-                                                              height = CONV f( config-height )
+    temp31 = config-width.
+    temp12 = config-height.
+    lo_layout = zabapdoc_cl_adoc_chart_layout=>create( width  = temp31
+                                                              height = temp12
                                                               font   = font
                                                               title  = config-title ).
     IF config-no_legend = abap_false AND lt_slice IS NOT INITIAL.
+      CLEAR temp32.
+      LOOP AT lt_slice INTO ls_entry.
+        temp14 = sy-tabix.
+        READ TABLE data-t_category INDEX ls_entry-category ASSIGNING <temp13>.
+        sy-tabix = temp14.
+        IF sy-subrc <> 0.
+          ASSERT 1 = 0.
+        ENDIF.
+        temp33-label = |{ <temp13> } ({
+percent( val = ls_entry-percent
+format = config-format ) })|.
+        temp33-color = zabapdoc_cl_adoc_chart_color=>series(
+index = ls_entry-category
+palette = config-t_color ).
+        INSERT temp33 INTO TABLE temp32.
+      ENDLOOP.
       lo_layout->set_legend( zabapdoc_cl_adoc_chart_legend=>create(
-                                 entries = VALUE #( FOR ls_entry IN lt_slice
-                                                    ( label = |{ data-t_category[ ls_entry-category ] } ({
-                                                                 percent( val    = ls_entry-percent
-                                                                          format = config-format ) })|
-                                                      color = zabapdoc_cl_adoc_chart_color=>series(
-                                                                  index   = ls_entry-category
-                                                                  palette = config-t_color ) ) )
+                                 entries = temp32
                                  font    = font ) ).
     ENDIF.
     lo_layout->draw( canvas ).
 
-    DATA(ls_area) = lo_layout->area( ).
-    DATA(lv_cx) = ls_area-x + ls_area-width / 2.
-    DATA(lv_cy) = ls_area-y + ls_area-height / 2.
-    DATA(lv_radius) = nmax( val1 = 1
+    ls_area = lo_layout->area( ).
+    lv_cx = ls_area-x + ls_area-width / 2.
+    lv_cy = ls_area-y + ls_area-height / 2.
+    lv_radius = nmax( val1 = 1
                             val2 = nmin( val1 = ls_area-width
                                          val2 = ls_area-height ) / 2 - 4 ).
     IF to_upper( config-type ) = zabapdoc_cl_adoc_chart=>type-donut.
+      IF config-hole > 0.
+        temp34 = config-hole.
+      ELSE.
+        temp34 = default_hole.
+      ENDIF.
       lv_inner = lv_radius * nmax( val1 = 0
                                    val2 = nmin( val1 = 95
-                                                val2 = COND i( WHEN config-hole > 0
-                                                               THEN config-hole
-                                                               ELSE default_hole ) ) ) / 100.
+                                                val2 = temp34 ) ) / 100.
     ENDIF.
 
     IF lt_slice IS INITIAL.
+      CLEAR temp35.
+      temp35-fill = zabapdoc_cl_adoc_chart_color=>ink-text.
+      temp35-font_size = label_size.
+      temp35-anchor = zabapdoc_if_adoc_chart_draw=>anchor-middle.
       canvas->text( x     = lv_cx
                     y     = lv_cy
                     val   = `No data`
-                    style = VALUE #( fill      = zabapdoc_cl_adoc_chart_color=>ink-text
-                                     font_size = label_size
-                                     anchor    = zabapdoc_if_adoc_chart_draw=>anchor-middle ) ).
+                    style = temp35 ).
       RETURN.
     ENDIF.
 
-    LOOP AT lt_slice INTO DATA(ls_slice).
+    LOOP AT lt_slice INTO ls_slice.
+      CLEAR temp36.
+      temp36-fill = zabapdoc_cl_adoc_chart_color=>series( index = ls_slice-category palette = config-t_color ).
+      temp36-stroke = zabapdoc_cl_adoc_chart_color=>ink-background.
       canvas->path( segments = path( cx     = lv_cx
                                      cy     = lv_cy
                                      radius = lv_radius
                                      from   = ls_slice-from
                                      to     = ls_slice-to
                                      inner  = lv_inner )
-                    style    = VALUE #( fill   = zabapdoc_cl_adoc_chart_color=>series( index   = ls_slice-category
-                                                                                        palette = config-t_color )
-                                        stroke = zabapdoc_cl_adoc_chart_color=>ink-background ) ).
+                    style    = temp36 ).
     ENDLOOP.
 
     " the percentages, where they fit
     LOOP AT lt_slice INTO ls_slice.
-      DATA(lv_text) = percent( val    = ls_slice-percent
+      lv_text = percent( val    = ls_slice-percent
                                format = config-format ).
-      DATA(lv_width) = font->width( val  = lv_text
+      lv_width = font->width( val  = lv_text
                                     size = label_size ).
-      DATA(lv_cap) = label_size * zabapdoc_cl_adoc_chart_text=>cap_height.
+      lv_cap = label_size * zabapdoc_cl_adoc_chart_text=>cap_height.
       IF ls_slice-to - ls_slice-from >= 1 AND lv_inner <= 0.
         lv_x = lv_cx.
         lv_y = lv_cy.
       ELSE.
         " in a pie at two thirds of the radius, in a ring in its middle
+        IF lv_inner > 0.
+          temp37 = ( lv_radius + lv_inner ) / 2.
+        ELSE.
+          temp37 = lv_radius * label_radius.
+        ENDIF.
         point( EXPORTING cx     = lv_cx
                          cy     = lv_cy
-                         radius = COND #( WHEN lv_inner > 0
-                                          THEN ( lv_radius + lv_inner ) / 2
-                                          ELSE lv_radius * label_radius )
+                         radius = temp37
                          share  = ( ls_slice-from + ls_slice-to ) / 2
                IMPORTING x      = lv_x
                          y      = lv_y ).
@@ -432,14 +614,14 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
                  height = lv_cap + 4 ) = abap_false.
         CONTINUE.
       ENDIF.
+      CLEAR temp38.
+      temp38-fill = zabapdoc_cl_adoc_chart_color=>on( zabapdoc_cl_adoc_chart_color=>series( index = ls_slice-category palette = config-t_color ) ).
+      temp38-font_size = label_size.
+      temp38-anchor = zabapdoc_if_adoc_chart_draw=>anchor-middle.
       canvas->text( x     = lv_x
                     y     = lv_y + lv_cap / 2
                     val   = lv_text
-                    style = VALUE #( fill      = zabapdoc_cl_adoc_chart_color=>on(
-                                                     zabapdoc_cl_adoc_chart_color=>series( index   = ls_slice-category
-                                                                                            palette = config-t_color ) )
-                                     font_size = label_size
-                                     anchor    = zabapdoc_if_adoc_chart_draw=>anchor-middle ) ).
+                    style = temp38 ).
     ENDLOOP.
 
     " a donut: the total in the middle, the name of the series below it -
@@ -447,14 +629,20 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
     IF lv_inner <= 0.
       RETURN.
     ENDIF.
-    LOOP AT lt_value INTO DATA(lv_value).
+    LOOP AT lt_value INTO lv_value.
       lv_total = lv_total + lv_value.
     ENDLOOP.
-    DATA(lv_room) = lv_inner * '1.6'.
-    DATA(lv_sum) = zabapdoc_cl_adoc_chart_format=>number( val    = lv_total
+    lv_room = lv_inner * '1.6'.
+    lv_sum = zabapdoc_cl_adoc_chart_format=>number( val    = lv_total
                                                           format = config-format ).
-    DATA(lv_name) = zabapdoc_cl_adoc_chart_text=>fit( font  = font
-                                                       val   = data-t_series[ 1 ]-label
+    temp16 = sy-tabix.
+    READ TABLE data-t_series INDEX 1 ASSIGNING <temp15>.
+    sy-tabix = temp16.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    lv_name = zabapdoc_cl_adoc_chart_text=>fit( font  = font
+                                                       val   = <temp15>-label
                                                        width = lv_room
                                                        size  = label_size ).
     IF font->width( val  = lv_sum
@@ -463,23 +651,27 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
         OR lv_inner < total_size + label_size.
       RETURN.
     ENDIF.
-    DATA(lv_top) = lv_cy + total_size * zabapdoc_cl_adoc_chart_text=>cap_height / 2.
+    lv_top = lv_cy + total_size * zabapdoc_cl_adoc_chart_text=>cap_height / 2.
     IF lv_name IS NOT INITIAL.
       lv_top = lv_cy - 3.
+      CLEAR temp39.
+      temp39-fill = zabapdoc_cl_adoc_chart_color=>ink-text.
+      temp39-font_size = label_size.
+      temp39-anchor = zabapdoc_if_adoc_chart_draw=>anchor-middle.
       canvas->text( x     = lv_cx
                     y     = lv_cy + 5 + label_size * zabapdoc_cl_adoc_chart_text=>cap_height
                     val   = lv_name
-                    style = VALUE #( fill      = zabapdoc_cl_adoc_chart_color=>ink-text
-                                     font_size = label_size
-                                     anchor    = zabapdoc_if_adoc_chart_draw=>anchor-middle ) ).
+                    style = temp39 ).
     ENDIF.
+    CLEAR temp40.
+    temp40-fill = zabapdoc_cl_adoc_chart_color=>ink-title.
+    temp40-font_size = total_size.
+    temp40-bold = abap_true.
+    temp40-anchor = zabapdoc_if_adoc_chart_draw=>anchor-middle.
     canvas->text( x     = lv_cx
                   y     = lv_top
                   val   = lv_sum
-                  style = VALUE #( fill      = zabapdoc_cl_adoc_chart_color=>ink-title
-                                   font_size = total_size
-                                   bold      = abap_true
-                                   anchor    = zabapdoc_if_adoc_chart_draw=>anchor-middle ) ).
+                  style = temp40 ).
 
   ENDMETHOD.
 

@@ -17,7 +17,8 @@ CLASS ltcl_color IMPLEMENTATION.
 
   METHOD cycle.
 
-    DATA(lt_palette) = zabapdoc_cl_adoc_chart_color=>palette( ).
+    DATA lt_palette TYPE string_table.
+    lt_palette = zabapdoc_cl_adoc_chart_color=>palette( ).
     cl_abap_unit_assert=>assert_equals( exp = 8
                                         act = lines( lt_palette ) ).
     cl_abap_unit_assert=>assert_equals( exp = `#004488`
@@ -38,7 +39,12 @@ CLASS ltcl_color IMPLEMENTATION.
 
   METHOD own_palette.
 
-    DATA(lt_palette) = VALUE string_table( ( `#000000` ) ( `#777777` ) ).
+    DATA temp1 TYPE string_table.
+    DATA lt_palette LIKE temp1.
+    CLEAR temp1.
+    INSERT `#000000` INTO TABLE temp1.
+    INSERT `#777777` INTO TABLE temp1.
+    lt_palette = temp1.
     cl_abap_unit_assert=>assert_equals( exp = `#777777`
                                         act = zabapdoc_cl_adoc_chart_color=>series( index   = 2
                                                                                      palette = lt_palette ) ).
@@ -80,20 +86,27 @@ CLASS ltcl_color IMPLEMENTATION.
   METHOD greyscale_apart.
 
     " the first three colours print as three greys, 50 or more apart
-    DATA(lv_first) = zabapdoc_cl_adoc_chart_color=>grey( zabapdoc_cl_adoc_chart_color=>series( 1 ) ).
-    DATA(lv_second) = zabapdoc_cl_adoc_chart_color=>grey( zabapdoc_cl_adoc_chart_color=>series( 2 ) ).
-    DATA(lv_third) = zabapdoc_cl_adoc_chart_color=>grey( zabapdoc_cl_adoc_chart_color=>series( 3 ) ).
+    DATA lv_first TYPE i.
+    DATA lv_second TYPE i.
+    DATA lv_third TYPE i.
+    DATA temp1 TYPE xsdboolean.
+    DATA temp2 TYPE xsdboolean.
+    lv_first = zabapdoc_cl_adoc_chart_color=>grey( zabapdoc_cl_adoc_chart_color=>series( 1 ) ).
+    lv_second = zabapdoc_cl_adoc_chart_color=>grey( zabapdoc_cl_adoc_chart_color=>series( 2 ) ).
+    lv_third = zabapdoc_cl_adoc_chart_color=>grey( zabapdoc_cl_adoc_chart_color=>series( 3 ) ).
     cl_abap_unit_assert=>assert_equals( exp = 55
                                         act = lv_first ).
     cl_abap_unit_assert=>assert_equals( exp = 172
                                         act = lv_second ).
     cl_abap_unit_assert=>assert_equals( exp = 117
                                         act = lv_third ).
-    cl_abap_unit_assert=>assert_true( xsdbool( abs( lv_first - lv_second ) >= 50
-                                               AND abs( lv_first - lv_third ) >= 50
-                                               AND abs( lv_second - lv_third ) >= 50 ) ).
+    temp1 = boolc( abs( lv_first - lv_second ) >= 50
+AND abs( lv_first - lv_third ) >= 50
+AND abs( lv_second - lv_third ) >= 50 ).
+    cl_abap_unit_assert=>assert_true( temp1 ).
     " and none of them is close to the white of the background
-    cl_abap_unit_assert=>assert_true( xsdbool( lv_second <= 205 ) ).
+    temp2 = boolc( lv_second <= 205 ).
+    cl_abap_unit_assert=>assert_true( temp2 ).
 
   ENDMETHOD.
 

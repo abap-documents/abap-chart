@@ -19,7 +19,7 @@ CLASS zabapdoc_cl_adoc_chart_scale DEFINITION
 
   PUBLIC SECTION.
 
-    TYPES ty_t_tick TYPE STANDARD TABLE OF f WITH EMPTY KEY.
+    TYPES ty_t_tick TYPE STANDARD TABLE OF f WITH DEFAULT KEY.
 
     TYPES:
       "! The room of a category
@@ -35,7 +35,7 @@ CLASS zabapdoc_cl_adoc_chart_scale DEFINITION
         "! the middle of the band
         center      TYPE f,
       END OF ty_s_band.
-    TYPES ty_t_band TYPE STANDARD TABLE OF ty_s_band WITH EMPTY KEY.
+    TYPES ty_t_band TYPE STANDARD TABLE OF ty_s_band WITH DEFAULT KEY.
 
     "! A linear scale with "nice" ticks
     "! @parameter min   | the smallest value
@@ -137,8 +137,11 @@ CLASS zabapdoc_cl_adoc_chart_scale IMPLEMENTATION.
     DATA lv_bound_10 TYPE f VALUE 50.
     DATA lv_bound_5  TYPE f VALUE 10.
     DATA lv_bound_2  TYPE f VALUE 2.
+    DATA lv_index LIKE lv_first.
+        DATA temp42 LIKE LINE OF result->mt_tick.
+        DATA temp43 LIKE LINE OF result->mt_tick.
 
-    result = NEW #( ).
+    CREATE OBJECT result.
 
     lv_low = nmin( val1 = min
                    val2 = max ).
@@ -184,12 +187,14 @@ CLASS zabapdoc_cl_adoc_chart_scale IMPLEMENTATION.
     " that 3 times 0.1 is 0.3
     lv_first = floor( lv_low / result->mv_step + epsilon ).
     lv_last = ceil( lv_high / result->mv_step - epsilon ).
-    DATA(lv_index) = lv_first.
+    lv_index = lv_first.
     WHILE lv_index <= lv_last.
       IF lv_exponent >= 0.
-        INSERT lv_index * lv_mantissa * power( lv_exponent ) INTO TABLE result->mt_tick.
+        temp42 = lv_index * lv_mantissa * power( lv_exponent ).
+        INSERT temp42 INTO TABLE result->mt_tick.
       ELSE.
-        INSERT lv_index * lv_mantissa / power( 0 - lv_exponent ) INTO TABLE result->mt_tick.
+        temp43 = lv_index * lv_mantissa / power( 0 - lv_exponent ).
+        INSERT temp43 INTO TABLE result->mt_tick.
       ENDIF.
       lv_index = lv_index + 1.
     ENDWHILE.
@@ -209,18 +214,23 @@ CLASS zabapdoc_cl_adoc_chart_scale IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD bands.
+    DATA lv_width TYPE f.
+      DATA lv_start TYPE f.
+      DATA temp44 TYPE zabapdoc_cl_adoc_chart_scale=>ty_s_band.
 
     IF count <= 0.
       RETURN.
     ENDIF.
-    DATA(lv_width) = ( to - from ) / count.
+    lv_width = ( to - from ) / count.
     DO count TIMES.
-      DATA(lv_start) = from + ( sy-index - 1 ) * lv_width.
-      INSERT VALUE #( start       = lv_start
-                      width       = lv_width
-                      inner_start = lv_start + lv_width * padding / 2
-                      inner_width = lv_width * ( 1 - padding )
-                      center      = lv_start + lv_width / 2 ) INTO TABLE result.
+      lv_start = from + ( sy-index - 1 ) * lv_width.
+      CLEAR temp44.
+      temp44-start = lv_start.
+      temp44-width = lv_width.
+      temp44-inner_start = lv_start + lv_width * padding / 2.
+      temp44-inner_width = lv_width * ( 1 - padding ).
+      temp44-center = lv_start + lv_width / 2.
+      INSERT temp44 INTO TABLE result.
     ENDDO.
 
   ENDMETHOD.
@@ -239,13 +249,29 @@ CLASS zabapdoc_cl_adoc_chart_scale IMPLEMENTATION.
 
   METHOD minimum.
 
-    result = mt_tick[ 1 ].
+    FIELD-SYMBOLS <temp45> LIKE LINE OF mt_tick.
+    DATA temp46 LIKE sy-tabix.
+    temp46 = sy-tabix.
+    READ TABLE mt_tick INDEX 1 ASSIGNING <temp45>.
+    sy-tabix = temp46.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    result = <temp45>.
 
   ENDMETHOD.
 
   METHOD maximum.
 
-    result = mt_tick[ lines( mt_tick ) ].
+    FIELD-SYMBOLS <temp47> LIKE LINE OF mt_tick.
+    DATA temp48 LIKE sy-tabix.
+    temp48 = sy-tabix.
+    READ TABLE mt_tick INDEX lines( mt_tick ) ASSIGNING <temp47>.
+    sy-tabix = temp48.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    result = <temp47>.
 
   ENDMETHOD.
 

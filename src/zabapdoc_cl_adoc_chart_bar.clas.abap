@@ -49,7 +49,7 @@ CLASS zabapdoc_cl_adoc_chart_bar DEFINITION
         slot     TYPE i,
         slots    TYPE i,
       END OF ty_s_segment.
-    TYPES ty_t_segment TYPE STANDARD TABLE OF ty_s_segment WITH EMPTY KEY.
+    TYPES ty_t_segment TYPE STANDARD TABLE OF ty_s_segment WITH DEFAULT KEY.
 
     "! The bars of the data: grouped, a slot per series, or stacked, one
     "! slot with the series on top of each other
@@ -74,36 +74,58 @@ CLASS zabapdoc_cl_adoc_chart_bar IMPLEMENTATION.
     DATA lv_up   TYPE f.
     DATA lv_down TYPE f.
 
-    DATA(lv_count) = lines( data-t_series ).
+    DATA lv_count TYPE i.
+      DATA lv_category LIKE sy-index.
+      DATA ls_series LIKE LINE OF data-t_series.
+        DATA lv_series LIKE sy-tabix.
+        DATA lv_value TYPE f.
+        FIELD-SYMBOLS <temp5> LIKE LINE OF ls_series-t_value.
+        DATA temp8 LIKE sy-tabix.
+          DATA temp5 TYPE zabapdoc_cl_adoc_chart_bar=>ty_s_segment.
+          DATA temp6 TYPE zabapdoc_cl_adoc_chart_bar=>ty_s_segment.
+          DATA temp7 TYPE zabapdoc_cl_adoc_chart_bar=>ty_s_segment.
+    lv_count = lines( data-t_series ).
     DO lines( data-t_category ) TIMES.
-      DATA(lv_category) = sy-index.
+      lv_category = sy-index.
       CLEAR lv_up.
       CLEAR lv_down.
-      LOOP AT data-t_series INTO DATA(ls_series).
-        DATA(lv_series) = sy-tabix.
-        DATA(lv_value) = ls_series-t_value[ lv_category ].
+      LOOP AT data-t_series INTO ls_series.
+        lv_series = sy-tabix.
+        temp8 = sy-tabix.
+        READ TABLE ls_series-t_value INDEX lv_category ASSIGNING <temp5>.
+        sy-tabix = temp8.
+        IF sy-subrc <> 0.
+          ASSERT 1 = 0.
+        ENDIF.
+        lv_value = <temp5>.
         IF stacked = abap_false.
-          INSERT VALUE #( category = lv_category
-                          series   = lv_series
-                          from     = 0
-                          to       = lv_value
-                          slot     = lv_series
-                          slots    = lv_count ) INTO TABLE result.
+          CLEAR temp5.
+          temp5-category = lv_category.
+          temp5-series = lv_series.
+          temp5-from = 0.
+          temp5-to = lv_value.
+          temp5-slot = lv_series.
+          temp5-slots = lv_count.
+          INSERT temp5 INTO TABLE result.
         ELSEIF lv_value >= 0.
-          INSERT VALUE #( category = lv_category
-                          series   = lv_series
-                          from     = lv_up
-                          to       = lv_up + lv_value
-                          slot     = 1
-                          slots    = 1 ) INTO TABLE result.
+          CLEAR temp6.
+          temp6-category = lv_category.
+          temp6-series = lv_series.
+          temp6-from = lv_up.
+          temp6-to = lv_up + lv_value.
+          temp6-slot = 1.
+          temp6-slots = 1.
+          INSERT temp6 INTO TABLE result.
           lv_up = lv_up + lv_value.
         ELSE.
-          INSERT VALUE #( category = lv_category
-                          series   = lv_series
-                          from     = lv_down
-                          to       = lv_down + lv_value
-                          slot     = 1
-                          slots    = 1 ) INTO TABLE result.
+          CLEAR temp7.
+          temp7-category = lv_category.
+          temp7-series = lv_series.
+          temp7-from = lv_down.
+          temp7-to = lv_down + lv_value.
+          temp7-slot = 1.
+          temp7-slots = 1.
+          INSERT temp7 INTO TABLE result.
           lv_down = lv_down + lv_value.
         ENDIF.
       ENDLOOP.
@@ -117,9 +139,36 @@ CLASS zabapdoc_cl_adoc_chart_bar IMPLEMENTATION.
     DATA lv_max TYPE f.
 
     " the range of the bars
-    DATA(lt_segment) = segments( data    = data
+    DATA lt_segment TYPE zabapdoc_cl_adoc_chart_bar=>ty_t_segment.
+    DATA ls_segment LIKE LINE OF lt_segment.
+    DATA lv_horizontal LIKE config-horizontal.
+    DATA temp8 TYPE string.
+    DATA lo_value TYPE REF TO zabapdoc_cl_adoc_chart_axis.
+    DATA temp9 TYPE string.
+    DATA lo_category TYPE REF TO zabapdoc_cl_adoc_chart_axis.
+    DATA temp10 TYPE f.
+    DATA temp15 TYPE f.
+    DATA lo_layout TYPE REF TO zabapdoc_cl_adoc_chart_layout.
+      DATA temp11 TYPE zabapdoc_cl_adoc_chart_legend=>ty_t_entry.
+      DATA ls_entry LIKE LINE OF data-t_series.
+        DATA temp12 LIKE LINE OF temp11.
+    DATA lt_band TYPE zabapdoc_cl_adoc_chart_scale=>ty_t_band.
+      DATA ls_band LIKE LINE OF lt_band.
+      FIELD-SYMBOLS <temp16> LIKE LINE OF lt_band.
+      DATA temp17 LIKE sy-tabix.
+      DATA lv_width TYPE zabapdoc_cl_adoc_chart_scale=>ty_s_band-inner_width.
+      DATA temp13 TYPE f.
+      DATA lv_space LIKE temp13.
+      DATA lv_from TYPE f.
+      DATA lv_to TYPE f.
+      DATA lv_slot TYPE zabapdoc_cl_adoc_chart_scale=>ty_s_band-inner_start.
+      DATA temp14 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+      FIELD-SYMBOLS <temp18> LIKE LINE OF data-t_series.
+      DATA temp19 LIKE sy-tabix.
+      DATA ls_fill LIKE temp14.
+    lt_segment = segments( data    = data
                                  stacked = config-stacked ).
-    LOOP AT lt_segment INTO DATA(ls_segment).
+    LOOP AT lt_segment INTO ls_segment.
       lv_min = nmin( val1 = lv_min
                      val2 = nmin( val1 = ls_segment-from
                                   val2 = ls_segment-to ) ).
@@ -130,31 +179,44 @@ CLASS zabapdoc_cl_adoc_chart_bar IMPLEMENTATION.
 
     " vertical: values on the left, categories along the bottom;
     " horizontal: the other way round
-    DATA(lv_horizontal) = config-horizontal.
-    DATA(lo_value) = zabapdoc_cl_adoc_chart_axis=>value(
+    lv_horizontal = config-horizontal.
+    IF lv_horizontal = abap_true.
+      temp8 = zabapdoc_cl_adoc_chart_axis=>side-bottom.
+    ELSE.
+      temp8 = zabapdoc_cl_adoc_chart_axis=>side-left.
+    ENDIF.
+    lo_value = zabapdoc_cl_adoc_chart_axis=>value(
                          min    = lv_min
                          max    = lv_max
-                         side   = COND #( WHEN lv_horizontal = abap_true
-                                          THEN zabapdoc_cl_adoc_chart_axis=>side-bottom
-                                          ELSE zabapdoc_cl_adoc_chart_axis=>side-left )
+                         side   = temp8
                          font   = font
                          format = config-format ).
-    DATA(lo_category) = zabapdoc_cl_adoc_chart_axis=>category(
+    IF lv_horizontal = abap_true.
+      temp9 = zabapdoc_cl_adoc_chart_axis=>side-left.
+    ELSE.
+      temp9 = zabapdoc_cl_adoc_chart_axis=>side-bottom.
+    ENDIF.
+    lo_category = zabapdoc_cl_adoc_chart_axis=>category(
                             labels   = data-t_category
-                            side     = COND #( WHEN lv_horizontal = abap_true
-                                               THEN zabapdoc_cl_adoc_chart_axis=>side-left
-                                               ELSE zabapdoc_cl_adoc_chart_axis=>side-bottom )
+                            side     = temp9
                             font     = font
                             max_room = config-width * label_share ).
 
-    DATA(lo_layout) = zabapdoc_cl_adoc_chart_layout=>create( width  = CONV f( config-width )
-                                                              height = CONV f( config-height )
+    temp10 = config-width.
+    temp15 = config-height.
+    lo_layout = zabapdoc_cl_adoc_chart_layout=>create( width  = temp10
+                                                              height = temp15
                                                               font   = font
                                                               title  = config-title ).
     IF config-no_legend = abap_false AND lines( data-t_series ) > 1.
+      CLEAR temp11.
+      LOOP AT data-t_series INTO ls_entry.
+        temp12-label = ls_entry-label.
+        temp12-color = ls_entry-color.
+        INSERT temp12 INTO TABLE temp11.
+      ENDLOOP.
       lo_layout->set_legend( zabapdoc_cl_adoc_chart_legend=>create(
-                                 entries = VALUE #( FOR ls_entry IN data-t_series
-                                                    ( label = ls_entry-label color = ls_entry-color ) )
+                                 entries = temp11
                                  font    = font ) ).
     ENDIF.
     IF lv_horizontal = abap_true.
@@ -172,19 +234,38 @@ CLASS zabapdoc_cl_adoc_chart_bar IMPLEMENTATION.
     lo_layout->draw( canvas ).
 
     " each bar in its slot of the band of its category
-    DATA(lt_band) = lo_category->bands( padding ).
+    lt_band = lo_category->bands( padding ).
     LOOP AT lt_segment INTO ls_segment.
-      DATA(ls_band) = lt_band[ ls_segment-category ].
-      DATA(lv_width) = ls_band-inner_width / ls_segment-slots.
+      temp17 = sy-tabix.
+      READ TABLE lt_band INDEX ls_segment-category ASSIGNING <temp16>.
+      sy-tabix = temp17.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      ls_band = <temp16>.
+      lv_width = ls_band-inner_width / ls_segment-slots.
       " a pixel between two bars of a group, where they are wide enough
-      DATA(lv_space) = COND f( WHEN ls_segment-slots > 1 AND lv_width > 4 THEN 1 ELSE 0 ).
-      DATA(lv_from) = lo_value->position( ls_segment-from ).
-      DATA(lv_to) = lo_value->position( ls_segment-to ).
+      IF ls_segment-slots > 1 AND lv_width > 4.
+        temp13 = 1.
+      ELSE.
+        temp13 = 0.
+      ENDIF.
+      lv_space = temp13.
+      lv_from = lo_value->position( ls_segment-from ).
+      lv_to = lo_value->position( ls_segment-to ).
       IF abs( lv_to - lv_from ) < tiny.
         CONTINUE.
       ENDIF.
-      DATA(lv_slot) = ls_band-inner_start + ( ls_segment-slot - 1 ) * lv_width + lv_space / 2.
-      DATA(ls_fill) = VALUE zabapdoc_if_adoc_chart_draw=>ty_s_style( fill = data-t_series[ ls_segment-series ]-color ).
+      lv_slot = ls_band-inner_start + ( ls_segment-slot - 1 ) * lv_width + lv_space / 2.
+      CLEAR temp14.
+      temp19 = sy-tabix.
+      READ TABLE data-t_series INDEX ls_segment-series ASSIGNING <temp18>.
+      sy-tabix = temp19.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      temp14-fill = <temp18>-color.
+      ls_fill = temp14.
       IF lv_horizontal = abap_true.
         canvas->rect( x      = nmin( val1 = lv_from
                                      val2 = lv_to )

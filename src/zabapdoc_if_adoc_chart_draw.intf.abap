@@ -44,7 +44,7 @@ INTERFACE zabapdoc_if_adoc_chart_draw
       "! A: clockwise on the screen (with y down)
       sweep   TYPE abap_bool,
     END OF ty_s_segment.
-  TYPES ty_t_segment TYPE STANDARD TABLE OF ty_s_segment WITH EMPTY KEY.
+  TYPES ty_t_segment TYPE STANDARD TABLE OF ty_s_segment WITH DEFAULT KEY.
 
   TYPES:
     "! A rectangle of the picture: the plot, the room of a legend
