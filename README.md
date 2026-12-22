@@ -184,14 +184,28 @@ series and the range of the values.
 | `zabapdoc_cl_adoc_chart_demo` | Sample data and one chart of every type |
 | `zabapdoc_cl_adoc_chart_ctx`, `zabapdoc_cx_adoc_chart_error` | Copies of the context class and the exception of [technical-api](https://github.com/abap-util/technical-api) |
 
+## Daily performance report
+
+Use the trend class for a fixed 800 × 380 SVG with one column series and one line. The left scale measures volume and the right scale measures rate. Pass at least two valid, strictly increasing dates. The x distance is proportional to the elapsed days. Use short axis titles.
+
+```abap
+DATA(lv_report) = zabapdoc_cl_adoc_chart_trend=>svg(
+    points = VALUE #( ( day = '20260101' volume = 1000 rate = 3 )
+                      ( day = '20260102' volume = 1100 rate = 4 )
+                      ( day = '20260105' volume = 850 rate_gap = abap_true )
+                      ( day = '20260106' volume_gap = abap_true rate = 0 ) )
+    title = `Daily shipments and returns`
+    left_title = `Shipments` right_title = `Returns (%)` ).
+```
+
+A missing rate interrupts the line. A missing volume suppresses that column. An explicit zero remains a measurement.
+
 ## Not supported
 
 - **Interactive charts** (tooltips, zoom, clicks), **animations**, **3D**.
 - **Raster output** (PNG, JPEG): the SVG is the output; a browser or a PDF draws it.
-- **Not yet**: bars and lines in one chart, a second value axis, a time axis that places dates by
-  their distance, values written on the marks, reference lines and notes - the phases 5 to 7 of
-  [TODO.md](TODO.md).
-- **Missing values**: ABAP has no null, so an initial value is a zero, not a gap.
+- The generic chart configuration has one value axis and treats initial values as zero. Use the dedicated trend report above for dated columns, a line and gaps.
+- Labels on individual marks, reference lines and notes remain open.
 - **Scripts without Latin letters** are measured with the width of a digit per character - give
   real metrics for them.
 
@@ -220,3 +234,5 @@ shows a chart alike.
 
 MIT - see [LICENSE](LICENSE). The work of others in this repository is listed in
 [LICENSES-THIRD-PARTY.txt](LICENSES-THIRD-PARTY.txt).
+
+[Version history, public API and upgrade policy](CHANGELOG.md)
