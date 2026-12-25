@@ -196,9 +196,9 @@ CLASS ltcl_text IMPLEMENTATION.
 
     " a word wider than the width stands on its line, shortened
     cl_abap_unit_assert=>assert_equals(
-        exp = VALUE string_table( ( `Donau...` ) ( `GmbH` ) )
+        exp = VALUE string_table( ( `Interna...` ) ( `GmbH` ) )
         act = zabapdoc_cl_adoc_chart_text=>wrap( font  = mo_font
-                                                  val   = `Donaudampfschifffahrt GmbH`
+                                                  val   = `Internationalization GmbH`
                                                   width = 40
                                                   size  = 10 ) ).
 

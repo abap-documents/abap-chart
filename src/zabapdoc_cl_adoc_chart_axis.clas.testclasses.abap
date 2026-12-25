@@ -318,14 +318,14 @@ CLASS ltcl_axis IMPLEMENTATION.
     " at most 100 for the room, 94 for a label: 15 characters a line, two
     " lines where a band is high enough
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>category(
-                        labels   = VALUE #( ( `Donaudampfschifffahrt Holding GmbH` ) ( `ACME GmbH North East Region` ) )
+                        labels   = VALUE #( ( `Internationalization Holding GmbH` ) ( `ACME GmbH North East Region` ) )
                         side     = zabapdoc_cl_adoc_chart_axis=>side-left
                         font     = mo_font
                         max_room = 100 ).
     lo_axis->fit( 300 ).
     cl_abap_unit_assert=>assert_equals( exp = zabapdoc_cl_adoc_chart_axis=>modes-short
                                         act = lo_axis->mode( ) ).
-    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `Donaudampfsc.../Holding GmbH` )
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `Internationa.../Holding GmbH` )
                                                                   ( `ACME GmbH North/East Region` ) )
                                         act = texts( lo_axis ) ).
     cl_abap_unit_assert=>assert_true( xsdbool( lo_axis->room( ) <= 100 ) ).
