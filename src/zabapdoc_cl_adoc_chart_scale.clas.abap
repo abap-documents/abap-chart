@@ -132,8 +132,10 @@ CLASS zabapdoc_cl_adoc_chart_scale IMPLEMENTATION.
     DATA lv_exponent TYPE i.
     DATA lv_error    TYPE f.
     DATA lv_mantissa TYPE i.
-    DATA lv_first    TYPE i.
-    DATA lv_last     TYPE i.
+    DATA lv_first    TYPE f.
+    DATA lv_last     TYPE f.
+    DATA lv_index    TYPE f.
+    DATA lv_ticks    TYPE i.
     DATA lv_bound_10 TYPE f VALUE 50.
     DATA lv_bound_5  TYPE f VALUE 10.
     DATA lv_bound_2  TYPE f VALUE 2.
@@ -181,18 +183,20 @@ CLASS zabapdoc_cl_adoc_chart_scale IMPLEMENTATION.
 
     " the domain, rounded outward to whole steps; a tick is a whole number
     " times the step, divided by a power of ten for a step below 1 - so
-    " that 3 times 0.1 is 0.3
+    " that 3 times 0.1 is 0.3. The number of the first step is a float: far
+    " from zero it is more than a whole number of 4 bytes holds; the ticks
+    " are counted, so that the loop ends whatever a float still tells apart
     lv_first = floor( lv_low / result->mv_step + epsilon ).
     lv_last = ceil( lv_high / result->mv_step - epsilon ).
-    DATA(lv_index) = lv_first.
-    WHILE lv_index <= lv_last.
+    lv_ticks = lv_last - lv_first + 1.
+    DO lv_ticks TIMES.
+      lv_index = lv_first + sy-index - 1.
       IF lv_exponent >= 0.
         INSERT lv_index * lv_mantissa * power( lv_exponent ) INTO TABLE result->mt_tick.
       ELSE.
         INSERT lv_index * lv_mantissa / power( 0 - lv_exponent ) INTO TABLE result->mt_tick.
       ENDIF.
-      lv_index = lv_index + 1.
-    ENDWHILE.
+    ENDDO.
 
   ENDMETHOD.
 
