@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1
+
+Fixes.
+
+- A colour of a series or of the palette that is not `#RRGGBB` raises `zabapdoc_cx_adoc_chart_error`. It was written into the SVG as it stood: a name such as `red` or a short form such as `#ABC` gave a picture outside of what abap-pdf reads, and a quotation mark in it gave further attributes or no XML at all. **Migration**: write every colour as `#` and six hexadecimal digits; upper and lower case are both taken.
+
 ## 0.6.0
 
 Add horizontal bars, waterfall, sparklines and KPI cards in native ABAP.

@@ -2817,6 +2817,8 @@ CLASS ltcl_chart DEFINITION FINAL
     METHODS read_empty FOR TESTING.
     METHODS read_hashed FOR TESTING.
     METHODS read_no_series FOR TESTING.
+    METHODS color_refused FOR TESTING.
+    METHODS palette_refused FOR TESTING.
     METHODS read_unknown_component FOR TESTING.
     METHODS read_no_number FOR TESTING.
     METHODS describe FOR TESTING.
@@ -2914,6 +2916,45 @@ CLASS ltcl_chart IMPLEMENTATION.
                                                                      t_series = VALUE #( ( field = `ACME` ) ) ) ).
     cl_abap_unit_assert=>assert_equals( exp = VALUE zabapdoc_cl_adoc_chart=>ty_t_value( ( '5' ) )
                                         act = ls_data-t_series[ 1 ]-t_value ).
+
+  ENDMETHOD.
+
+  METHOD color_refused.
+
+    " a colour is written into the picture as it is: a name, a short form
+    " or a quotation mark in it would leave the SVG outside of what is read,
+    " or no XML at all
+    DATA(lt_color) = VALUE string_table( ( `red` ) ( `#ABC` ) ( `#12345G` ) ( `#FFF" x="` ) ).
+    LOOP AT lt_color INTO DATA(lv_color).
+      TRY.
+          zabapdoc_cl_adoc_chart=>svg( data   = ltcl_samples=>revenue( )
+                                        config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
+                                                          category = `QUARTER`
+                                                          t_series = VALUE #( ( field = `ACME`
+                                                                                color = lv_color ) ) ) ).
+          cl_abap_unit_assert=>fail( |no exception for { lv_color }| ).
+        CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
+          cl_abap_unit_assert=>assert_equals( exp = |Chart: the colour { lv_color } of the series ACME is not #RRGGBB|
+                                              act = lx_error->get_text( ) ).
+      ENDTRY.
+    ENDLOOP.
+
+  ENDMETHOD.
+
+  METHOD palette_refused.
+
+    " the palette too - a pie takes its colours from it without a series
+    TRY.
+        zabapdoc_cl_adoc_chart=>svg( data   = ltcl_samples=>revenue( )
+                                      config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-pie
+                                                        category = `QUARTER`
+                                                        t_series = VALUE #( ( field = `ACME` ) )
+                                                        t_color  = VALUE #( ( `#004488` ) ( `blue` ) ) ) ).
+        cl_abap_unit_assert=>fail( `no exception` ).
+      CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
+        cl_abap_unit_assert=>assert_equals( exp = `Chart: the colour blue of the palette is not #RRGGBB`
+                                            act = lx_error->get_text( ) ).
+    ENDTRY.
 
   ENDMETHOD.
 

@@ -200,13 +200,26 @@ CLASS zabapdoc_cl_adoc_chart DEFINITION
     "!                     the series
     "! @raising zabapdoc_cx_adoc_chart_error | no series, a component the
     "!                                          row does not have, a value
-    "!                                          that is no number
+    "!                                          that is no number, a colour
+    "!                                          that is not #RRGGBB
     CLASS-METHODS read
       IMPORTING
         data          TYPE ANY TABLE
         config        TYPE ty_s_config
       RETURNING
         VALUE(result) TYPE ty_s_data.
+
+  PRIVATE SECTION.
+
+    "! Refuses a colour that is not #RRGGBB: it is written into the picture
+    "! as it is
+    "! @parameter val | the colour of the caller
+    "! @parameter of  | whose it is, for the message
+    "! @raising zabapdoc_cx_adoc_chart_error | not # and six hexadecimal digits
+    CLASS-METHODS check_color
+      IMPORTING
+        val TYPE string
+        of  TYPE string.
 
 ENDCLASS.
 
@@ -373,7 +386,16 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
           val = `Chart: no series - name at least one value component in t_series`.
     ENDIF.
 
+    LOOP AT config-t_color INTO DATA(lv_color).
+      check_color( val = lv_color
+                   of  = `the palette` ).
+    ENDLOOP.
+
     LOOP AT config-t_series INTO DATA(ls_series).
+      IF ls_series-color IS NOT INITIAL.
+        check_color( val = ls_series-color
+                     of  = |the series { ls_series-field }| ).
+      ENDIF.
       INSERT VALUE #( label = COND #( WHEN ls_series-label IS INITIAL THEN ls_series-field ELSE ls_series-label )
                       color = to_upper( COND #( WHEN ls_series-color IS INITIAL
                                                 THEN zabapdoc_cl_adoc_chart_color=>series( index   = sy-tabix
@@ -421,6 +443,17 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD check_color.
+
+    IF strlen( val ) <> 7 OR substring( val = val
+                                        len = 1 ) <> `#`
+        OR to_upper( val ) CN `#0123456789ABCDEF`.
+      RAISE EXCEPTION TYPE zabapdoc_cx_adoc_chart_error
+        EXPORTING
+          val = |Chart: the colour { val } of { of } is not #RRGGBB|.
+    ENDIF.
+
+  ENDMETHOD.
 
   METHOD compact.
     IF steps IS INITIAL OR lines( steps ) > 100 OR
