@@ -24,6 +24,7 @@ CLASS ltcl_scale DEFINITION FINAL
     METHODS small FOR TESTING.
     METHODS narrow FOR TESTING.
     METHODS large FOR TESTING.
+    METHODS far_from_zero FOR TESTING.
     METHODS tiny_around_zero FOR TESTING.
     METHODS zero_included FOR TESTING.
     METHODS count FOR TESTING.
@@ -136,6 +137,18 @@ CLASS ltcl_scale IMPLEMENTATION.
         exp = VALUE ty_t_tick( ( '0' ) ( '2E11' ) ( '4E11' ) ( '6E11' ) ( '8E11' ) ( '1E12' ) )
         act = ticks( min = 0
                      max = '1E12' ) ).
+
+  ENDMETHOD.
+
+  METHOD far_from_zero.
+
+    " a narrow range far from zero - a scatter chart of large numbers: the
+    " first tick is more steps from zero than a whole number of 4 bytes holds
+    cl_abap_unit_assert=>assert_equals(
+        exp = VALUE ty_t_tick( ( '3000000000' ) ( '3000000000.5' ) ( '3000000001' ) ( '3000000001.5' )
+                               ( '3000000002' ) ( '3000000002.5' ) ( '3000000003' ) )
+        act = ticks( min = '3000000000'
+                     max = '3000000003' ) ).
 
   ENDMETHOD.
 
