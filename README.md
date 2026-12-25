@@ -124,7 +124,8 @@ No setting of the user or the system is read - the separators come from the call
 The default palette takes the qualitative schemes of the SRON technical note on colour schemes:
 its first three colours stay apart for the common forms of colour blindness and in greyscale
 print (one dark, one light, one in between); line, area and scatter charts add a marker shape per
-series. A caller gives its own palette in `t_color`, or a colour per series. Nothing is
+series. A caller gives its own palette in `t_color`, or a colour per series - each as
+`#RRGGBB`; anything else is refused with an exception. Nothing is
 transparent: an area is filled in a lighter tint of its colour.
 
 ## How the labels fit
