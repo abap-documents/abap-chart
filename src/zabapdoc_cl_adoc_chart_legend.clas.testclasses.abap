@@ -96,11 +96,11 @@ CLASS ltcl_legend IMPLEMENTATION.
 
     " 100 wide: 84 for the label, 14 characters with ...
     DATA(lo_legend) = zabapdoc_cl_adoc_chart_legend=>create(
-                          entries = VALUE #( ( label = `Donaudampfschifffahrt Holding GmbH` color = `#004488` ) )
+                          entries = VALUE #( ( label = `Internationalization Holding GmbH` color = `#004488` ) )
                           font    = mo_font ).
     lo_legend->fit( 100 ).
     DATA(lt_placed) = lo_legend->placed( ).
-    cl_abap_unit_assert=>assert_equals( exp = `Donaudampfs...`
+    cl_abap_unit_assert=>assert_equals( exp = `Internation...`
                                         act = lt_placed[ 1 ]-label ).
     cl_abap_unit_assert=>assert_true( xsdbool( lt_placed[ 1 ]-width <= 100 ) ).
 
