@@ -86,9 +86,20 @@ CLASS zabapdoc_cl_adoc_chart_trend IMPLEMENTATION.
     lo_canvas = lo_svg.
     lo_canvas->begin( width = 800 height = 380 title = title
                       description = |{ left_title } in columns, { right_title } as a line by date| ).
-    lo_canvas->text( x = 20 y = 28 val = title style = VALUE #( fill = `#202936` font_size = 18 bold = abap_true ) ).
-    lo_canvas->text( x = 20 y = 56 val = left_title style = VALUE #( fill = blue font_size = 14 ) ).
-    lo_canvas->text( x = 780 y = 56 val = right_title style = VALUE #( fill = red font_size = 14 anchor = `end` ) ).
+    " the titles shortened to their room: the title to the width of the picture, the titles of the
+    " scales to half of it each, with a gap between them
+    DATA lo_font TYPE REF TO zabapdoc_if_adoc_chart_font.
+    lo_font = NEW zabapdoc_cl_adoc_chart_text( ).
+    lo_canvas->text( x = 20 y = 28
+                     val = zabapdoc_cl_adoc_chart_text=>fit( font = lo_font val = title width = 760 size = 18
+                                                             bold = abap_true )
+                     style = VALUE #( fill = `#202936` font_size = 18 bold = abap_true ) ).
+    lo_canvas->text( x = 20 y = 56
+                     val = zabapdoc_cl_adoc_chart_text=>fit( font = lo_font val = left_title width = 370 size = 14 )
+                     style = VALUE #( fill = blue font_size = 14 ) ).
+    lo_canvas->text( x = 780 y = 56
+                     val = zabapdoc_cl_adoc_chart_text=>fit( font = lo_font val = right_title width = 370 size = 14 )
+                     style = VALUE #( fill = red font_size = 14 anchor = `end` ) ).
     axis( canvas = lo_canvas scale = lo_left x = 76 color = blue anchor = `end` ).
     axis( canvas = lo_canvas scale = lo_right x = 724 color = red anchor = `start` ).
     DATA(lv_base) = lo_left->position( 0 ).
