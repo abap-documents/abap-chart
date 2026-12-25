@@ -2823,6 +2823,7 @@ CLASS ltcl_chart DEFINITION FINAL
     METHODS read_no_number FOR TESTING.
     METHODS describe FOR TESTING.
     METHODS describe_empty FOR TESTING.
+    METHODS describe_close_values FOR TESTING.
     METHODS describe_scatter FOR TESTING.
     METHODS type_not_built FOR TESTING.
     METHODS type_missing FOR TESTING.
@@ -3045,6 +3046,38 @@ CLASS ltcl_chart IMPLEMENTATION.
                   data   = zabapdoc_cl_adoc_chart=>read( data   = VALUE ltcl_samples=>ty_t_measure( ( x = -8 one = 14 )
                                                                                                      ( x = 3 one = -3 ) )
                                                           config = ls_config )
+                  config = ls_config ) ).
+
+  ENDMETHOD.
+
+  METHOD describe_close_values.
+
+    " the smallest and the largest value differ, but not in two decimals:
+    " the description keeps the decimals that tell them apart
+    DATA(ls_config) = VALUE zabapdoc_cl_adoc_chart=>ty_s_config( type = zabapdoc_cl_adoc_chart=>type-line ).
+    cl_abap_unit_assert=>assert_equals(
+        exp = `Line chart: 2 categories from A to B, 1 series (Rate), values from 0.0001 to 0.0003.`
+        act = zabapdoc_cl_adoc_chart=>describe(
+                  data   = VALUE #( t_category = VALUE #( ( `A` ) ( `B` ) )
+                                    t_series   = VALUE #( ( label   = `Rate`
+                                                            t_value = VALUE #( ( '0.0001' ) ( '0.0003' ) ) ) ) )
+                  config = ls_config ) ).
+    cl_abap_unit_assert=>assert_equals(
+        exp = `Line chart: 2 categories from A to B, 1 series (Level), values from 1000000.001 to 1000000.004.`
+        act = zabapdoc_cl_adoc_chart=>describe(
+                  data   = VALUE #( t_category = VALUE #( ( `A` ) ( `B` ) )
+                                    t_series   = VALUE #( ( label   = `Level`
+                                                            t_value = VALUE #( ( '1000000.001' ) ( '1000000.004' ) ) ) ) )
+                  config = ls_config ) ).
+    " decimals the caller fixed stay as they are
+    ls_config-format = VALUE #( decimals = 1
+                                fixed    = abap_true ).
+    cl_abap_unit_assert=>assert_equals(
+        exp = `Line chart: 2 categories from A to B, 1 series (Rate), values from 0.0 to 0.0.`
+        act = zabapdoc_cl_adoc_chart=>describe(
+                  data   = VALUE #( t_category = VALUE #( ( `A` ) ( `B` ) )
+                                    t_series   = VALUE #( ( label   = `Rate`
+                                                            t_value = VALUE #( ( '0.0001' ) ( '0.0003' ) ) ) ) )
                   config = ls_config ) ).
 
   ENDMETHOD.

@@ -6,6 +6,7 @@ Fixes.
 
 - A colour of a series or of the palette that is not `#RRGGBB` raises `zabapdoc_cx_adoc_chart_error`. It was written into the SVG as it stood: a name such as `red` or a short form such as `#ABC` gave a picture outside of what abap-pdf reads, and a quotation mark in it gave further attributes or no XML at all. **Migration**: write every colour as `#` and six hexadecimal digits; upper and lower case are both taken.
 - A value axis that does not start at zero - a scatter chart - no longer ends with an overflow for a narrow range of large numbers (3 000 000 000 to 3 000 000 003): the number of the first tick was held as a whole number of 4 bytes.
+- The description of a chart (`<desc>`) no longer says `values from 0 to 0` for values that differ beyond the second decimal (0.0001 to 0.0003): it keeps the decimals that tell the smallest and the largest value apart. Decimals fixed by the caller stay.
 
 ## 0.6.0
 
