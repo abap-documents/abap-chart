@@ -365,10 +365,25 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
         lv_any = abap_true.
       ENDLOOP.
     ENDLOOP.
-    result = |{ result }, values from { zabapdoc_cl_adoc_chart_format=>number( val    = lv_min
-                                                                                 format = config-format )
-             } to { zabapdoc_cl_adoc_chart_format=>number( val    = lv_max
-                                                            format = config-format ) }.|.
+    DATA(lv_low) = zabapdoc_cl_adoc_chart_format=>number( val    = lv_min
+                                                           format = config-format ).
+    DATA(lv_high) = zabapdoc_cl_adoc_chart_format=>number( val    = lv_max
+                                                            format = config-format ).
+    IF lv_low = lv_high AND lv_min <> lv_max AND config-format-fixed = abap_false.
+      " two decimals write both alike: the decimals of a step as large as
+      " their distance tell them apart
+      DATA(lv_decimals) = zabapdoc_cl_adoc_chart_format=>tick_decimals(
+                              zabapdoc_cl_adoc_chart_scale=>linear( min   = lv_min
+                                                                     max   = lv_max
+                                                                     count = 1 )->step( ) ).
+      lv_low = zabapdoc_cl_adoc_chart_format=>number( val      = lv_min
+                                                       format   = config-format
+                                                       decimals = lv_decimals ).
+      lv_high = zabapdoc_cl_adoc_chart_format=>number( val      = lv_max
+                                                        format   = config-format
+                                                        decimals = lv_decimals ).
+    ENDIF.
+    result = |{ result }, values from { lv_low } to { lv_high }.|.
 
   ENDMETHOD.
 

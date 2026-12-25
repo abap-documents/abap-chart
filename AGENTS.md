@@ -317,7 +317,8 @@ Choices TODO.md left open, and what was taken.
   than 4. The legend is shown for more than one series unless `no_legend` is set. The
   description, when the caller gives none: the type, the number of categories with the first
   and the last, the series by label, the smallest and the largest value in the caller's
-  format.
+  format - with the decimals of a step as large as their distance when two decimals would
+  write both alike (0.0001 to 0.0003), unless the caller fixed the decimals.
 - **Line chart (2.4)**: lines 2 pixels wide through the centres of the bands; the value axis
   includes zero, as for bars. All lines are drawn first, then all markers, so no line covers a
   marker. A marker is a path filled in the colour of its series with a white outline: circle,
