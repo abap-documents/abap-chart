@@ -41,10 +41,10 @@ CLASS ltcl_color IMPLEMENTATION.
     DATA(lt_palette) = VALUE string_table( ( `#000000` ) ( `#777777` ) ).
     cl_abap_unit_assert=>assert_equals( exp = `#777777`
                                         act = zabapdoc_cl_adoc_chart_color=>series( index   = 2
-                                                                                     palette = lt_palette ) ).
+                                                                                    palette = lt_palette ) ).
     cl_abap_unit_assert=>assert_equals( exp = `#000000`
                                         act = zabapdoc_cl_adoc_chart_color=>series( index   = 3
-                                                                                     palette = lt_palette ) ).
+                                                                                    palette = lt_palette ) ).
 
   ENDMETHOD.
 
@@ -104,10 +104,10 @@ CLASS ltcl_color IMPLEMENTATION.
                                         act = zabapdoc_cl_adoc_chart_color=>tint( `#004488` ) ).
     cl_abap_unit_assert=>assert_equals( exp = `#004488`
                                         act = zabapdoc_cl_adoc_chart_color=>tint( val   = `#004488`
-                                                                                   share = 0 ) ).
+                                                                                  share = 0 ) ).
     cl_abap_unit_assert=>assert_equals( exp = `#FFFFFF`
                                         act = zabapdoc_cl_adoc_chart_color=>tint( val   = `#004488`
-                                                                                   share = 1 ) ).
+                                                                                  share = 1 ) ).
 
   ENDMETHOD.
 

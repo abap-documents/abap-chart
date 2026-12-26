@@ -112,8 +112,8 @@ CLASS zabapdoc_cl_adoc_chart_line IMPLEMENTATION.
     " the values each point stands at: as they are, or stacked
     DATA(lv_area) = xsdbool( to_upper( config-type ) = zabapdoc_cl_adoc_chart=>type-area ).
     DATA(lt_segment) = zabapdoc_cl_adoc_chart_bar=>segments( data    = data
-                                                              stacked = xsdbool( lv_area = abap_true
-                                                                                 AND config-stacked = abap_true ) ).
+                                                             stacked = xsdbool( lv_area = abap_true
+                                                                                AND config-stacked = abap_true ) ).
     LOOP AT lt_segment INTO DATA(ls_segment).
       lv_min = nmin( val1 = lv_min
                      val2 = nmin( val1 = ls_segment-from
@@ -124,18 +124,18 @@ CLASS zabapdoc_cl_adoc_chart_line IMPLEMENTATION.
     ENDLOOP.
 
     DATA(lo_value) = zabapdoc_cl_adoc_chart_axis=>value( min    = lv_min
-                                                          max    = lv_max
-                                                          side   = zabapdoc_cl_adoc_chart_axis=>side-left
-                                                          font   = font
-                                                          format = config-format ).
+                                                         max    = lv_max
+                                                         side   = zabapdoc_cl_adoc_chart_axis=>side-left
+                                                         font   = font
+                                                         format = config-format ).
     DATA(lo_category) = zabapdoc_cl_adoc_chart_axis=>category( labels = data-t_category
-                                                                side   = zabapdoc_cl_adoc_chart_axis=>side-bottom
-                                                                font   = font ).
+                                                               side   = zabapdoc_cl_adoc_chart_axis=>side-bottom
+                                                               font   = font ).
 
     DATA(lo_layout) = zabapdoc_cl_adoc_chart_layout=>create( width  = CONV f( config-width )
-                                                              height = CONV f( config-height )
-                                                              font   = font
-                                                              title  = config-title ).
+                                                             height = CONV f( config-height )
+                                                             font   = font
+                                                             title  = config-title ).
     IF config-no_legend = abap_false AND lines( data-t_series ) > 1.
       lo_layout->set_legend( zabapdoc_cl_adoc_chart_legend=>create(
                                  entries = VALUE #( FOR ls_entry IN data-t_series INDEX INTO lv_index

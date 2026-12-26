@@ -92,9 +92,9 @@ CLASS ltcl_layout IMPLEMENTATION.
   METHOD layout.
 
     result = zabapdoc_cl_adoc_chart_layout=>create( width  = width
-                                                     height = height
-                                                     font   = mo_font
-                                                     title  = title ).
+                                                    height = height
+                                                    font   = mo_font
+                                                    title  = title ).
     IF legend = abap_true.
       result->set_legend( zabapdoc_cl_adoc_chart_legend=>create(
                               entries = VALUE #( ( label = `ACME GmbH` color = `#004488` )
@@ -167,9 +167,9 @@ CLASS ltcl_layout IMPLEMENTATION.
 
     " without axes: between title and legend, within the margins
     DATA(lo_layout) = zabapdoc_cl_adoc_chart_layout=>create( width  = 640
-                                                              height = 400
-                                                              font   = mo_font
-                                                              title  = `Share` ).
+                                                             height = 400
+                                                             font   = mo_font
+                                                             title  = `Share` ).
     lo_layout->set_legend( zabapdoc_cl_adoc_chart_legend=>create(
                                entries = VALUE #( ( label = `North` color = `#004488` ) )
                                font    = mo_font ) ).
@@ -220,6 +220,8 @@ CLASS ltcl_layout IMPLEMENTATION.
 
   METHOD draw.
 
+    DATA lt_first TYPE string_table.
+
     DATA(lo_svg) = NEW zabapdoc_cl_adoc_chart_svg( ).
     DATA(lo_canvas) = CAST zabapdoc_if_adoc_chart_draw( lo_svg ).
     DATA(lo_layout) = layout( width        = 640
@@ -237,13 +239,17 @@ CLASS ltcl_layout IMPLEMENTATION.
     lo_canvas->end( ).
     SPLIT lo_svg->result( ) AT |\n| INTO TABLE DATA(lt_line).
 
-    cl_abap_unit_assert=>assert_equals( exp = `<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>`
-                                        act = lt_line[ 4 ] ).
+    " after the head - the root, title and desc - come the background, the
+    " title and the title of the left axis
+    LOOP AT lt_line INTO DATA(lv_line) FROM 4 TO 6.
+      INSERT lv_line INTO TABLE lt_first.
+    ENDLOOP.
     cl_abap_unit_assert=>assert_equals(
-        exp = `<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Revenue</text>`
-        act = lt_line[ 5 ] ).
-    cl_abap_unit_assert=>assert_equals( exp = `<text x="12" y="49.82" font-size="12" font-weight="bold" fill="#444444">EUR</text>`
-                                        act = lt_line[ 6 ] ).
+        exp = VALUE string_table(
+                  ( `<rect x="0" y="0" width="640" height="400" fill="#FFFFFF"/>` )
+                  ( `<text x="320" y="23.49" font-size="16" font-weight="bold" text-anchor="middle" fill="#222222">Revenue</text>` )
+                  ( `<text x="12" y="49.82" font-size="12" font-weight="bold" fill="#444444">EUR</text>` ) )
+        act = lt_first ).
     cl_abap_unit_assert=>assert_table_contains(
         line  = `<text x="332" y="382.22" font-size="12" font-weight="bold" text-anchor="middle" fill="#444444">Quarter</text>`
         table = lt_line ).

@@ -30,7 +30,7 @@ CLASS zabapdoc_cl_adoc_chart_legend DEFINITION
     TYPES:
       "! An entry
       BEGIN OF ty_s_entry,
-        label TYPE string,
+        label  TYPE string,
         "! #RRGGBB
         color  TYPE string,
         "! a line with the marker of this series (zabapdoc_cl_adoc_chart_line);
@@ -188,15 +188,15 @@ CLASS zabapdoc_cl_adoc_chart_legend IMPLEMENTATION.
 
     DATA(lv_line) = mo_font->height( label_size ).
     DATA(ls_text) = VALUE zabapdoc_if_adoc_chart_draw=>ty_s_style( fill      = zabapdoc_cl_adoc_chart_color=>ink-text
-                                                                    font_size = label_size ).
+                                                                   font_size = label_size ).
     LOOP AT mt_placed INTO DATA(ls_placed).
       DATA(lv_left) = box-x + ( box-width - row_width( ls_placed-row ) ) / 2 + ls_placed-x.
       DATA(lv_middle) = box-y + ( ls_placed-row - 1 ) * lv_line + lv_line / 2.
       DATA(ls_entry) = mt_entry[ ls_placed-index ].
       IF ls_entry-marker > 0 AND ls_entry-points = abap_true.
         canvas->path( segments = zabapdoc_cl_adoc_chart_line=>marker( x      = lv_left + swatch / 2
-                                                                       y      = lv_middle
-                                                                       series = ls_entry-marker )
+                                                                      y      = lv_middle
+                                                                      series = ls_entry-marker )
                       style    = VALUE #( fill   = ls_entry-color
                                           stroke = zabapdoc_cl_adoc_chart_color=>ink-background ) ).
       ELSEIF ls_entry-marker > 0.
@@ -207,8 +207,8 @@ CLASS zabapdoc_cl_adoc_chart_legend IMPLEMENTATION.
                       style = VALUE #( stroke       = ls_entry-color
                                        stroke_width = zabapdoc_cl_adoc_chart_line=>line_width ) ).
         canvas->path( segments = zabapdoc_cl_adoc_chart_line=>marker( x      = lv_left + line_swatch / 2
-                                                                       y      = lv_middle
-                                                                       series = ls_entry-marker )
+                                                                      y      = lv_middle
+                                                                      series = ls_entry-marker )
                       style    = VALUE #( fill   = ls_entry-color
                                           stroke = zabapdoc_cl_adoc_chart_color=>ink-background ) ).
       ELSE.

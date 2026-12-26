@@ -28,6 +28,8 @@ CLASS ltcl_pie DEFINITION FINAL
     METHODS quarter FOR TESTING.
     METHODS larger_than_half FOR TESTING.
     METHODS whole FOR TESTING.
+    METHODS nearly_whole FOR TESTING.
+    METHODS nearly_whole_ring FOR TESTING.
     METHODS percent FOR TESTING.
     METHODS point FOR TESTING.
     METHODS ring_segment FOR TESTING.
@@ -67,7 +69,7 @@ CLASS ltcl_pie IMPLEMENTATION.
 
     TRY.
         zabapdoc_cl_adoc_chart_pie=>slices( values     = VALUE #( ( '10' ) ( '-2.5' ) )
-                                             categories = VALUE #( ( `North` ) ( `South` ) ) ).
+                                            categories = VALUE #( ( `North` ) ( `South` ) ) ).
         cl_abap_unit_assert=>fail( `no exception` ).
       CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
         cl_abap_unit_assert=>assert_equals( exp = `Chart: a pie cannot show the negative value -2.5 of South`
@@ -91,10 +93,10 @@ CLASS ltcl_pie IMPLEMENTATION.
                                   ( command = `A` x = 150 y = 100 radius = 50 sweep = abap_true )
                                   ( command = `Z` ) )
         act = rounded( zabapdoc_cl_adoc_chart_pie=>path( cx     = 100
-                                                          cy     = 100
-                                                          radius = 50
-                                                          from   = 0
-                                                          to     = '0.25' ) ) ).
+                                                         cy     = 100
+                                                         radius = 50
+                                                         from   = 0
+                                                         to     = '0.25' ) ) ).
 
   ENDMETHOD.
 
@@ -107,10 +109,10 @@ CLASS ltcl_pie IMPLEMENTATION.
                                   ( command = `A` x = 150 y = 100 radius = 50 large = abap_true sweep = abap_true )
                                   ( command = `Z` ) )
         act = rounded( zabapdoc_cl_adoc_chart_pie=>path( cx     = 100
-                                                          cy     = 100
-                                                          radius = 50
-                                                          from   = '0.5'
-                                                          to     = '1.25' ) ) ).
+                                                         cy     = 100
+                                                         radius = 50
+                                                         from   = '0.5'
+                                                         to     = '1.25' ) ) ).
 
   ENDMETHOD.
 
@@ -123,10 +125,10 @@ CLASS ltcl_pie IMPLEMENTATION.
                                   ( command = `A` x = 100 y = 50 radius = 50 sweep = abap_true )
                                   ( command = `Z` ) )
         act = rounded( zabapdoc_cl_adoc_chart_pie=>path( cx     = 100
-                                                          cy     = 100
-                                                          radius = 50
-                                                          from   = 0
-                                                          to     = 1 ) ) ).
+                                                         cy     = 100
+                                                         radius = 50
+                                                         from   = 0
+                                                         to     = 1 ) ) ).
 
   ENDMETHOD.
 
@@ -141,11 +143,11 @@ CLASS ltcl_pie IMPLEMENTATION.
                                   ( command = `A` x = 100 y = 80 radius = 20 )
                                   ( command = `Z` ) )
         act = rounded( zabapdoc_cl_adoc_chart_pie=>path( cx     = 100
-                                                          cy     = 100
-                                                          radius = 50
-                                                          from   = 0
-                                                          to     = '0.25'
-                                                          inner  = 20 ) ) ).
+                                                         cy     = 100
+                                                         radius = 50
+                                                         from   = 0
+                                                         to     = '0.25'
+                                                         inner  = 20 ) ) ).
 
   ENDMETHOD.
 
@@ -162,11 +164,11 @@ CLASS ltcl_pie IMPLEMENTATION.
                                   ( command = `A` x = 100 y = 80 radius = 20 )
                                   ( command = `Z` ) )
         act = rounded( zabapdoc_cl_adoc_chart_pie=>path( cx     = 100
-                                                          cy     = 100
-                                                          radius = 50
-                                                          from   = 0
-                                                          to     = 1
-                                                          inner  = 20 ) ) ).
+                                                         cy     = 100
+                                                         radius = 50
+                                                         from   = 0
+                                                         to     = 1
+                                                         inner  = 20 ) ) ).
 
   ENDMETHOD.
 
@@ -216,6 +218,44 @@ CLASS ltcl_pie IMPLEMENTATION.
                                         act = lv_x_rounded ).
     cl_abap_unit_assert=>assert_equals( exp = 100
                                         act = lv_y_rounded ).
+
+  ENDMETHOD.
+
+  METHOD nearly_whole.
+
+    " one in a million is left: the ends of a single arc would be the same
+    " point in the SVG, and an arc between them is not drawn at all - two arcs,
+    " the first to the point in the middle
+    cl_abap_unit_assert=>assert_equals(
+        exp = VALUE ty_t_segment( ( command = `M` x = 100 y = 100 )
+                                  ( command = `L` x = 100 y = 50 )
+                                  ( command = `A` x = 100 y = 150 radius = 50 sweep = abap_true )
+                                  ( command = `A` x = 100 y = 50 radius = 50 sweep = abap_true )
+                                  ( command = `Z` ) )
+        act = rounded( zabapdoc_cl_adoc_chart_pie=>path( cx     = 100
+                                                         cy     = 100
+                                                         radius = 50
+                                                         from   = 0
+                                                         to     = '0.999999' ) ) ).
+
+  ENDMETHOD.
+
+  METHOD nearly_whole_ring.
+
+    cl_abap_unit_assert=>assert_equals(
+        exp = VALUE ty_t_segment( ( command = `M` x = 100 y = 50 )
+                                  ( command = `A` x = 100 y = 150 radius = 50 sweep = abap_true )
+                                  ( command = `A` x = 100 y = 50 radius = 50 sweep = abap_true )
+                                  ( command = `L` x = 100 y = 80 )
+                                  ( command = `A` x = 100 y = 120 radius = 20 )
+                                  ( command = `A` x = 100 y = 80 radius = 20 )
+                                  ( command = `Z` ) )
+        act = rounded( zabapdoc_cl_adoc_chart_pie=>path( cx     = 100
+                                                         cy     = 100
+                                                         radius = 50
+                                                         from   = 0
+                                                         to     = '0.999999'
+                                                         inner  = 20 ) ) ).
 
   ENDMETHOD.
 

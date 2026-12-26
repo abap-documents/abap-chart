@@ -35,7 +35,7 @@ CLASS ltcl_bar IMPLEMENTATION.
                   ( category = 2 series = 2 from = 0 to = '30'  slot = 2 slots = 3 )
                   ( category = 2 series = 3 from = 0 to = '-15' slot = 3 slots = 3 ) )
         act = zabapdoc_cl_adoc_chart_bar=>segments( data    = data( )
-                                                     stacked = abap_false ) ).
+                                                    stacked = abap_false ) ).
 
   ENDMETHOD.
 
@@ -51,7 +51,7 @@ CLASS ltcl_bar IMPLEMENTATION.
                   ( category = 2 series = 2 from = '0'   to = '30'  slot = 1 slots = 1 )
                   ( category = 2 series = 3 from = '0'   to = '-15' slot = 1 slots = 1 ) )
         act = zabapdoc_cl_adoc_chart_bar=>segments( data    = data( )
-                                                     stacked = abap_true ) ).
+                                                    stacked = abap_true ) ).
 
   ENDMETHOD.
 

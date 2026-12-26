@@ -81,7 +81,7 @@ CLASS zabapdoc_cl_adoc_chart_axis DEFINITION
         !min          TYPE f
         !max          TYPE f
         zero          TYPE abap_bool DEFAULT abap_true
-        !side         TYPE string
+        side          TYPE string
         font          TYPE REF TO zabapdoc_if_adoc_chart_font
         format        TYPE zabapdoc_cl_adoc_chart=>ty_s_format OPTIONAL
       RETURNING
@@ -95,8 +95,8 @@ CLASS zabapdoc_cl_adoc_chart_axis DEFINITION
     "!                       no limit
     CLASS-METHODS category
       IMPORTING
-        !labels       TYPE string_table
-        !side         TYPE string
+        labels        TYPE string_table
+        side          TYPE string
         font          TYPE REF TO zabapdoc_if_adoc_chart_font
         max_room      TYPE f DEFAULT 0
       RETURNING
@@ -213,7 +213,7 @@ CLASS zabapdoc_cl_adoc_chart_axis DEFINITION
     "! Two neighbouring labels overlap
     METHODS overlap
       IMPORTING
-        !labels       TYPE ty_t_label
+        labels        TYPE ty_t_label
       RETURNING
         VALUE(result) TYPE abap_bool.
 
@@ -236,12 +236,12 @@ CLASS zabapdoc_cl_adoc_chart_axis DEFINITION
     "! whether a part was cut off
     METHODS wrapped
       IMPORTING
-        val           TYPE string
-        width         TYPE f
-        !lines        TYPE i
+        val       TYPE string
+        width     TYPE f
+        !lines    TYPE i
       EXPORTING
-        result        TYPE string_table
-        shortened     TYPE abap_bool.
+        result    TYPE string_table
+        shortened TYPE abap_bool.
 
     "! The smallest room a shortened label may have
     METHODS min_width
@@ -271,8 +271,8 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
     result->mv_max = max.
     result->mv_zero = zero.
     result->mo_scale = zabapdoc_cl_adoc_chart_scale=>linear( min  = min
-                                                              max  = max
-                                                              zero = zero ).
+                                                             max  = max
+                                                             zero = zero ).
 
   ENDMETHOD.
 
@@ -325,10 +325,10 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
   METHOD wrapped.
 
     result = zabapdoc_cl_adoc_chart_text=>wrap( font  = mo_font
-                                                 val   = val
-                                                 width = width
-                                                 size  = label_size
-                                                 lines = lines ).
+                                                val   = val
+                                                width = width
+                                                size  = label_size
+                                                lines = lines ).
     shortened = xsdbool( concat_lines_of( table = result
                                           sep   = ` ` ) <> condense( val ) ).
 
@@ -358,9 +358,9 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
                            val2 = CONV i( trunc( mv_length / step_length ) ) ).
     WHILE lv_count >= 1.
       mo_scale = zabapdoc_cl_adoc_chart_scale=>linear( min   = mv_min
-                                                        max   = mv_max
-                                                        count = lv_count
-                                                        zero  = mv_zero ).
+                                                       max   = mv_max
+                                                       count = lv_count
+                                                       zero  = mv_zero ).
       mt_label = tick_labels( mo_scale ).
       IF overlap( mt_label ) = abap_false.
         RETURN.
@@ -384,8 +384,8 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
       DATA(ls_label) = VALUE ty_s_label( index    = sy-tabix
                                          position = scale->position( lv_tick ) ).
       INSERT zabapdoc_cl_adoc_chart_format=>number( val      = lv_tick
-                                                     format   = ms_format
-                                                     decimals = lv_decimals ) INTO TABLE ls_label-t_line.
+                                                    format   = ms_format
+                                                    decimals = lv_decimals ) INTO TABLE ls_label-t_line.
       IF mv_side = side-bottom.
         ls_label-extent = width( ls_label-t_line ) / 2.
         ls_label-depth = depth( 1 ).
@@ -427,8 +427,9 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
     DATA lv_shortened TYPE abap_bool.
     DATA lv_any       TYPE abap_bool.
 
+    " no category or no length: no label
     DATA(lv_count) = lines( mt_text ).
-    IF lv_count = 0.
+    IF lv_count = 0 OR mv_length <= 0.
       RETURN.
     ENDIF.
     DATA(lv_band) = mv_length / lv_count.
@@ -496,8 +497,9 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
     DATA lt_line      TYPE string_table.
     DATA lv_shortened TYPE abap_bool.
 
+    " no category or no length: no label
     DATA(lv_count) = lines( mt_text ).
-    IF lv_count = 0.
+    IF lv_count = 0 OR mv_length <= 0.
       RETURN.
     ENDIF.
     DATA(lv_band) = mv_length / lv_count.
@@ -606,14 +608,14 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
 
     IF mv_side = side-bottom.
       result = zabapdoc_cl_adoc_chart_scale=>bands( count   = lines( mt_text )
-                                                     from    = ms_box-x
-                                                     to      = ms_box-x + ms_box-width
-                                                     padding = padding ).
+                                                    from    = ms_box-x
+                                                    to      = ms_box-x + ms_box-width
+                                                    padding = padding ).
     ELSE.
       result = zabapdoc_cl_adoc_chart_scale=>bands( count   = lines( mt_text )
-                                                     from    = ms_box-y
-                                                     to      = ms_box-y + ms_box-height
-                                                     padding = padding ).
+                                                    from    = ms_box-y
+                                                    to      = ms_box-y + ms_box-height
+                                                    padding = padding ).
     ENDIF.
 
   ENDMETHOD.
@@ -641,7 +643,7 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
   METHOD draw.
 
     DATA(ls_text) = VALUE zabapdoc_if_adoc_chart_draw=>ty_s_style( fill      = zabapdoc_cl_adoc_chart_color=>ink-text
-                                                                    font_size = label_size ).
+                                                                   font_size = label_size ).
     DATA(ls_grid) = VALUE zabapdoc_if_adoc_chart_draw=>ty_s_style( stroke = zabapdoc_cl_adoc_chart_color=>ink-grid ).
 
     " the grid lines of a value axis, but at its base

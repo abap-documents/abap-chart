@@ -148,9 +148,9 @@ CLASS zabapdoc_cl_adoc_chart_bar IMPLEMENTATION.
                             max_room = config-width * label_share ).
 
     DATA(lo_layout) = zabapdoc_cl_adoc_chart_layout=>create( width  = CONV f( config-width )
-                                                              height = CONV f( config-height )
-                                                              font   = font
-                                                              title  = config-title ).
+                                                             height = CONV f( config-height )
+                                                             font   = font
+                                                             title  = config-title ).
     IF config-no_legend = abap_false AND lines( data-t_series ) > 1.
       lo_layout->set_legend( zabapdoc_cl_adoc_chart_legend=>create(
                                  entries = VALUE #( FOR ls_entry IN data-t_series

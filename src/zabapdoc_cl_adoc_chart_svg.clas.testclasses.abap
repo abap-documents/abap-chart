@@ -81,6 +81,10 @@ CLASS ltcl_svg IMPLEMENTATION.
                                         act = zabapdoc_cl_adoc_chart_svg=>escape( `&amp;` ) ).
     cl_abap_unit_assert=>assert_equals( exp = `one two  three`
                                         act = zabapdoc_cl_adoc_chart_svg=>escape( |one\ntwo\r\nthree| ) ).
+    " a form feed out of an old long text is no character of XML at all
+    cl_abap_unit_assert=>assert_equals(
+        exp = `one two`
+        act = zabapdoc_cl_adoc_chart_svg=>escape( |one{ cl_abap_char_utilities=>form_feed }two| ) ).
 
   ENDMETHOD.
 
@@ -260,8 +264,8 @@ CLASS ltcl_svg IMPLEMENTATION.
     SPLIT mo_svg->result( ) AT |\n| INTO TABLE DATA(lt_line).
     LOOP AT lt_line INTO DATA(lv_line) WHERE table_line CP `<*` AND NOT table_line CP `</*`.
       " the element, then name="value" pairs
-      DATA(lv_tag) = substring_before( val = substring_after( val = lv_line
-                                                              sub = `<` )
+      DATA(lv_tag) = substring_before( val   = substring_after( val = lv_line
+                                                                sub = `<` )
                                        regex = `[ />]` ).
       cl_abap_unit_assert=>assert_table_contains( line  = lv_tag
                                                   table = VALUE string_table( ( `svg` ) ( `title` ) ( `desc` )

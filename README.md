@@ -177,14 +177,15 @@ any other implementation of the interface.
 
 Every SVG carries `role="img"`, a `<title>` (the title of the chart) and a `<desc>`: what the
 configuration says, or a sentence written from the data - the chart type, the categories, the
-series and the range of the values.
+series and the range of the values; for a pie or donut those of the one series it shows.
 
 ## The classes
 
 | Class | Does |
 | --- | --- |
-| `zabapdoc_cl_adoc_chart` | The facade: `svg( )`, `draw( )`, `read( )`, `describe( )`, the types |
+| `zabapdoc_cl_adoc_chart` | The facade: `svg( )`, `draw( )`, `read( )`, `describe( )`, `compact( )`, the types |
 | `zabapdoc_cl_adoc_chart_bar`, `_line`, `_pie`, `_point` | The chart types |
+| `zabapdoc_cl_adoc_chart_trend` | The daily performance report: dated columns and a line, see below |
 | `zabapdoc_cl_adoc_chart_axis`, `_legend`, `_layout` | Axes, legend, the room of each part |
 | `zabapdoc_cl_adoc_chart_scale`, `_format`, `_color`, `_text` | Ticks, numbers, colours, text widths |
 | `zabapdoc_if_adoc_chart_draw`, `zabapdoc_cl_adoc_chart_svg` | The drawing interface and the SVG writer |
@@ -194,7 +195,7 @@ series and the range of the values.
 
 ## Daily performance report
 
-Use the trend class for a fixed 800 × 380 SVG with one column series and one line. The left scale measures volume and the right scale measures rate. Pass at least two valid, strictly increasing dates. The x distance is proportional to the elapsed days. Use short axis titles.
+Use the trend class for a fixed 800 × 380 SVG with one column series and one line. The left scale measures volume and the right scale measures rate. Pass at least two valid, strictly increasing dates - anything else raises `zabapdoc_cx_adoc_chart_error`. The x distance is proportional to the elapsed days. A title too long for its room is shortened with `...`.
 
 ```abap
 DATA(lv_report) = zabapdoc_cl_adoc_chart_trend=>svg(
@@ -207,6 +208,27 @@ DATA(lv_report) = zabapdoc_cl_adoc_chart_trend=>svg(
 ```
 
 A missing rate interrupts the line. A missing volume suppresses that column. An explicit zero remains a measurement.
+
+## Compact reports
+
+`compact( )` draws a table of label and amount pairs, 1 to 100 rows, as a small SVG 640 pixels wide:
+
+```abap
+DATA(lv_waterfall) = zabapdoc_cl_adoc_chart=>compact(
+    steps = VALUE #( ( label = `Revenue` amount = '1200.00' )
+                     ( label = `Costs`   amount = '-850.00' ) )
+    kind  = `WATERFALL` ).
+```
+
+| `kind` | Shows |
+| --- | --- |
+| `HORIZONTAL` | A bar per row, all from a shared zero |
+| `WATERFALL` | The signed amounts one after the other, each from the sum of those before it |
+| `KPI` | The sum as a number |
+| `SPARKLINE` | A line through the amounts, evenly spaced |
+
+`theme` is `OCEAN` (the default) or `WINE`. A label too long for the room before its bar is shortened
+with `...`. Another `kind`, no row or more than 100 rows return an empty string.
 
 ## Not supported
 
@@ -244,9 +266,3 @@ MIT - see [LICENSE](LICENSE). The work of others in this repository is listed in
 [LICENSES-THIRD-PARTY.txt](LICENSES-THIRD-PARTY.txt).
 
 [Version history, public API and upgrade policy](CHANGELOG.md)
-
-## 0.6.0
-
-Add horizontal bars, waterfall, sparklines and KPI cards in native ABAP.
-
-Call `compact` with a table of label and amount pairs. Select HORIZONTAL, WATERFALL, SPARKLINE or KPI and optionally the WINE theme. Bars share a zero origin. The waterfall accumulates signed steps. The KPI displays the sum. A sparkline connects evenly spaced observations. Use up to 100 rows and short labels. The returned SVG uses the existing drawing interface.

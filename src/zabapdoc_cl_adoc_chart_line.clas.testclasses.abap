@@ -37,17 +37,17 @@ CLASS ltcl_line IMPLEMENTATION.
                   ( command = `A` x = 96 y = 50 radius = 4 sweep = abap_true )
                   ( command = `Z` ) )
         act = zabapdoc_cl_adoc_chart_line=>marker( x      = 100
-                                                    y      = 50
-                                                    series = 1 ) ).
+                                                   y      = 50
+                                                   series = 1 ) ).
 
   ENDMETHOD.
 
   METHOD square.
 
     DATA(lt_path) = zabapdoc_cl_adoc_chart_line=>marker( x      = 100
-                                                          y      = 50
-                                                          series = 2
-                                                          size   = 10 ).
+                                                         y      = 50
+                                                         series = 2
+                                                         size   = 10 ).
     cl_abap_unit_assert=>assert_equals( exp = `MLLLZ`
                                         act = commands( lt_path ) ).
     " 85 % of the size: a square looks larger than a circle of its size
@@ -61,17 +61,17 @@ CLASS ltcl_line IMPLEMENTATION.
   METHOD triangle_and_diamond.
 
     DATA(lt_triangle) = zabapdoc_cl_adoc_chart_line=>marker( x      = 0
-                                                              y      = 0
-                                                              series = 3
-                                                              size   = 10 ).
+                                                             y      = 0
+                                                             series = 3
+                                                             size   = 10 ).
     cl_abap_unit_assert=>assert_equals( exp = `MLLZ`
                                         act = commands( lt_triangle ) ).
     cl_abap_unit_assert=>assert_equals( exp = VALUE zabapdoc_if_adoc_chart_draw=>ty_s_segment( command = `M` x = 0 y = '-11.5' )
                                         act = lt_triangle[ 1 ] ).
     DATA(lt_diamond) = zabapdoc_cl_adoc_chart_line=>marker( x      = 0
-                                                             y      = 0
-                                                             series = 4
-                                                             size   = 10 ).
+                                                            y      = 0
+                                                            series = 4
+                                                            size   = 10 ).
     cl_abap_unit_assert=>assert_equals( exp = `MLLLZ`
                                         act = commands( lt_diamond ) ).
     cl_abap_unit_assert=>assert_equals( exp = VALUE zabapdoc_if_adoc_chart_draw=>ty_s_segment( command = `L` x = 12 y = 0 )
@@ -83,15 +83,15 @@ CLASS ltcl_line IMPLEMENTATION.
 
     " the fifth series is a circle again
     cl_abap_unit_assert=>assert_equals( exp = zabapdoc_cl_adoc_chart_line=>marker( x      = 1
-                                                                                    y      = 2
-                                                                                    series = 1 )
+                                                                                   y      = 2
+                                                                                   series = 1 )
                                         act = zabapdoc_cl_adoc_chart_line=>marker( x      = 1
-                                                                                    y      = 2
-                                                                                    series = 5 ) ).
+                                                                                   y      = 2
+                                                                                   series = 5 ) ).
     cl_abap_unit_assert=>assert_equals( exp = `MAAZ`
                                         act = commands( zabapdoc_cl_adoc_chart_line=>marker( x      = 1
-                                                                                              y      = 2
-                                                                                              series = 0 ) ) ).
+                                                                                             y      = 2
+                                                                                             series = 0 ) ) ).
 
   ENDMETHOD.
 

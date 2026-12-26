@@ -25,6 +25,11 @@ CLASS zabapdoc_cl_adoc_chart_pie DEFINITION
 
     CONSTANTS half TYPE f VALUE '0.5'.
 
+    "! From this share of the circle on a slice is drawn with two arcs: the
+    "! ends of one would lie so close together that the two decimals of the
+    "! SVG displace it, or make them one point - then it is not drawn at all
+    CONSTANTS nearly_whole TYPE f VALUE '0.99'.
+
     "! The hole of a donut when the configuration gives none, per cent of
     "! the radius
     CONSTANTS default_hole TYPE i VALUE 55.
@@ -72,7 +77,8 @@ CLASS zabapdoc_cl_adoc_chart_pie DEFINITION
         VALUE(result) TYPE ty_t_slice.
 
     "! The path of a slice: from the centre to the circle, along it
-    "! clockwise, back to the centre; a whole circle without the lines.
+    "! clockwise, back to the centre; a whole circle without the lines, a
+    "! nearly whole one with two arcs.
     "! With an inner radius a segment of a ring: along the outer circle
     "! clockwise, back along the inner one; a whole ring is the outer
     "! circle clockwise and the inner one the other way round, so that it
@@ -117,6 +123,22 @@ CLASS zabapdoc_cl_adoc_chart_pie DEFINITION
   PROTECTED SECTION.
 
   PRIVATE SECTION.
+
+    "! Makes two arcs of one of a path, the first to a point between
+    "! @parameter index    | the place of the arc in the path
+    "! @parameter cx       | the centre
+    "! @parameter cy       | the centre
+    "! @parameter share    | where the first one ends, a share of the circle
+    "!                       from the top
+    "! @parameter segments | the path
+    CLASS-METHODS halve_arc
+      IMPORTING
+        !index   TYPE i
+        cx       TYPE f
+        cy       TYPE f
+        share    TYPE f
+      CHANGING
+        segments TYPE zabapdoc_if_adoc_chart_draw=>ty_t_segment.
 
     "! A text box lies inside a slice: its corners within the circle, out
     "! of the hole and within the angles of the slice
@@ -240,6 +262,13 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
                           large   = xsdbool( lv_span > half )
                           sweep   = abap_true )
                         ( command = zabapdoc_if_adoc_chart_draw=>command-close ) ).
+      IF lv_span >= nearly_whole.
+        halve_arc( EXPORTING index    = 3
+                             cx       = cx
+                             cy       = cy
+                             share    = from + lv_span / 2
+                   CHANGING  segments = result ).
+      ENDIF.
       RETURN.
     ENDIF.
 
@@ -265,6 +294,36 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
                         radius  = inner
                         large   = xsdbool( lv_span > half ) )
                       ( command = zabapdoc_if_adoc_chart_draw=>command-close ) ).
+    IF lv_span >= nearly_whole.
+      " the inner arc first: the outer one stands before it
+      halve_arc( EXPORTING index    = 4
+                           cx       = cx
+                           cy       = cy
+                           share    = from + lv_span / 2
+                 CHANGING  segments = result ).
+      halve_arc( EXPORTING index    = 2
+                           cx       = cx
+                           cy       = cy
+                           share    = from + lv_span / 2
+                 CHANGING  segments = result ).
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD halve_arc.
+
+    DATA(ls_arc) = segments[ index ].
+    ls_arc-large = abap_false.
+    DELETE segments INDEX index.
+    " the second half ends where the arc did, the first one stands before it
+    INSERT ls_arc INTO segments INDEX index.
+    point( EXPORTING cx     = cx
+                     cy     = cy
+                     radius = ls_arc-radius
+                     share  = share
+           IMPORTING x      = ls_arc-x
+                     y      = ls_arc-y ).
+    INSERT ls_arc INTO segments INDEX index.
 
   ENDMETHOD.
 
@@ -275,8 +334,9 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
       RETURN.
     ENDIF.
     result = zabapdoc_cl_adoc_chart_format=>number( val      = val
-                                                     format   = VALUE #( decimal = format-decimal )
-                                                     decimals = 0 ) && ` %`.
+                                                    format   = VALUE #( decimal = format-decimal
+                                                                        suffix  = ` %` )
+                                                    decimals = 0 ).
 
   ENDMETHOD.
 
@@ -348,9 +408,9 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
                              categories = data-t_category ).
 
     DATA(lo_layout) = zabapdoc_cl_adoc_chart_layout=>create( width  = CONV f( config-width )
-                                                              height = CONV f( config-height )
-                                                              font   = font
-                                                              title  = config-title ).
+                                                             height = CONV f( config-height )
+                                                             font   = font
+                                                             title  = config-title ).
     IF config-no_legend = abap_false AND lt_slice IS NOT INITIAL.
       lo_layout->set_legend( zabapdoc_cl_adoc_chart_legend=>create(
                                  entries = VALUE #( FOR ls_entry IN lt_slice
@@ -396,7 +456,7 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
                                      to     = ls_slice-to
                                      inner  = lv_inner )
                     style    = VALUE #( fill   = zabapdoc_cl_adoc_chart_color=>series( index   = ls_slice-category
-                                                                                        palette = config-t_color )
+                                                                                       palette = config-t_color )
                                         stroke = zabapdoc_cl_adoc_chart_color=>ink-background ) ).
     ENDLOOP.
 
@@ -437,7 +497,7 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
                     val   = lv_text
                     style = VALUE #( fill      = zabapdoc_cl_adoc_chart_color=>on(
                                                      zabapdoc_cl_adoc_chart_color=>series( index   = ls_slice-category
-                                                                                            palette = config-t_color ) )
+                                                                                           palette = config-t_color ) )
                                      font_size = label_size
                                      anchor    = zabapdoc_if_adoc_chart_draw=>anchor-middle ) ).
     ENDLOOP.
@@ -454,9 +514,9 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
     DATA(lv_sum) = zabapdoc_cl_adoc_chart_format=>number( val    = lv_total
                                                           format = config-format ).
     DATA(lv_name) = zabapdoc_cl_adoc_chart_text=>fit( font  = font
-                                                       val   = data-t_series[ 1 ]-label
-                                                       width = lv_room
-                                                       size  = label_size ).
+                                                      val   = data-t_series[ 1 ]-label
+                                                      width = lv_room
+                                                      size  = label_size ).
     IF font->width( val  = lv_sum
                     size = total_size
                     bold = abap_true ) > lv_room

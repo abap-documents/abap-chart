@@ -291,12 +291,12 @@ CLASS ltcl_samples IMPLEMENTATION.
                                        format   = ls_euro ) ).
       WHEN `bar-three-series`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = revenue( )
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 category = `QUARTER`
-                                                                 t_series = companies( )
-                                                                 title    = `Revenue per quarter`
-                                                                 y_title  = `EUR`
-                                                                 format   = ls_euro ) ).
+                                              config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
+                                                                category = `QUARTER`
+                                                                t_series = companies( )
+                                                                title    = `Revenue per quarter`
+                                                                y_title  = `EUR`
+                                                                format   = ls_euro ) ).
       WHEN `bar-negative`.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = profit( )
@@ -308,21 +308,21 @@ CLASS ltcl_samples IMPLEMENTATION.
                                        y_title  = `EUR thousand` ) ).
       WHEN `bar-long-labels`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = products( )
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 category = `PRODUCT`
-                                                                 t_series = VALUE #( ( field = `UNITS` label = `Units` ) )
-                                                                 title    = `Units sold per product`
-                                                                 x_title  = `Product`
-                                                                 y_title  = `Units` ) ).
+                                              config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
+                                                                category = `PRODUCT`
+                                                                t_series = VALUE #( ( field = `UNITS` label = `Units` ) )
+                                                                title    = `Units sold per product`
+                                                                x_title  = `Product`
+                                                                y_title  = `Units` ) ).
       WHEN `bar-stacked`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = revenue( )
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 stacked  = abap_true
-                                                                 category = `QUARTER`
-                                                                 t_series = companies( )
-                                                                 title    = `Revenue per quarter, all companies`
-                                                                 y_title  = `EUR`
-                                                                 format   = ls_euro ) ).
+                                              config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
+                                                                stacked  = abap_true
+                                                                category = `QUARTER`
+                                                                t_series = companies( )
+                                                                title    = `Revenue per quarter, all companies`
+                                                                y_title  = `EUR`
+                                                                format   = ls_euro ) ).
       WHEN `bar-stacked-negative`.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = profit( )
@@ -335,30 +335,30 @@ CLASS ltcl_samples IMPLEMENTATION.
                                        y_title  = `EUR thousand` ) ).
       WHEN `bar-horizontal`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = products( )
-                                               config = VALUE #( type       = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 horizontal = abap_true
-                                                                 category   = `PRODUCT`
-                                                                 t_series   = VALUE #( ( field = `UNITS` label = `Units` ) )
-                                                                 title      = `Units sold per product`
-                                                                 y_title    = `Units` ) ).
+                                              config = VALUE #( type       = zabapdoc_cl_adoc_chart=>type-bar
+                                                                horizontal = abap_true
+                                                                category   = `PRODUCT`
+                                                                t_series   = VALUE #( ( field = `UNITS` label = `Units` ) )
+                                                                title      = `Units sold per product`
+                                                                y_title    = `Units` ) ).
       WHEN `bar-horizontal-grouped`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = regions( )
-                                               config = VALUE #( type       = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 horizontal = abap_true
-                                                                 category   = `REGION`
-                                                                 t_series   = companies( )
-                                                                 title      = `Revenue per region`
-                                                                 y_title    = `EUR thousand` ) ).
+                                              config = VALUE #( type       = zabapdoc_cl_adoc_chart=>type-bar
+                                                                horizontal = abap_true
+                                                                category   = `REGION`
+                                                                t_series   = companies( )
+                                                                title      = `Revenue per region`
+                                                                y_title    = `EUR thousand` ) ).
       WHEN `bar-horizontal-stacked`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = regions( )
-                                               config = VALUE #( type       = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 horizontal = abap_true
-                                                                 stacked    = abap_true
-                                                                 category   = `REGION`
-                                                                 t_series   = companies( )
-                                                                 title      = `Revenue per region, all companies`
-                                                                 x_title    = `Region`
-                                                                 y_title    = `EUR thousand` ) ).
+                                              config = VALUE #( type       = zabapdoc_cl_adoc_chart=>type-bar
+                                                                horizontal = abap_true
+                                                                stacked    = abap_true
+                                                                category   = `REGION`
+                                                                t_series   = companies( )
+                                                                title      = `Revenue per region, all companies`
+                                                                x_title    = `Region`
+                                                                y_title    = `EUR thousand` ) ).
       WHEN `line-one-series`.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = revenue( )
@@ -390,15 +390,15 @@ CLASS ltcl_samples IMPLEMENTATION.
                                        title    = `Profit per month`
                                        y_title  = `EUR thousand` ) ).
       WHEN `line-single`.
-        DATA(lt_first) = revenue( ).
-        DELETE lt_first FROM 2.
+        DATA(lt_quarter) = revenue( ).
+        DATA(lt_first) = VALUE ty_t_revenue( ( lt_quarter[ 1 ] ) ).
         result = zabapdoc_cl_adoc_chart=>svg( data   = lt_first
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-line
-                                                                 category = `QUARTER`
-                                                                 t_series = companies( )
-                                                                 title    = `Revenue in the first quarter`
-                                                                 y_title  = `EUR`
-                                                                 format   = ls_euro ) ).
+                                              config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-line
+                                                                category = `QUARTER`
+                                                                t_series = companies( )
+                                                                title    = `Revenue in the first quarter`
+                                                                y_title  = `EUR`
+                                                                format   = ls_euro ) ).
       WHEN `pie-three`.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = VALUE ty_t_share( ( name = `ACME GmbH` value = 45 )
@@ -447,14 +447,14 @@ CLASS ltcl_samples IMPLEMENTATION.
         result = readme( ).
       WHEN `bar-small`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = revenue( )
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 category = `QUARTER`
-                                                                 t_series = companies( )
-                                                                 title    = `Revenue per quarter of the three companies, in EUR`
-                                                                 y_title  = `EUR`
-                                                                 width    = 320
-                                                                 height   = 200
-                                                                 format   = ls_euro ) ).
+                                              config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
+                                                                category = `QUARTER`
+                                                                t_series = companies( )
+                                                                title    = `Revenue per quarter of the three companies, in EUR`
+                                                                y_title  = `EUR`
+                                                                width    = 320
+                                                                height   = 200
+                                                                format   = ls_euro ) ).
       WHEN `line-sixty-days`.
         DATA lt_days TYPE ty_t_orders.
         DO 60 TIMES.
@@ -463,12 +463,12 @@ CLASS ltcl_samples IMPLEMENTATION.
                           south = 80 + ( sy-index MOD 5 ) * 9 ) INTO TABLE lt_days.
         ENDDO.
         result = zabapdoc_cl_adoc_chart=>svg( data   = lt_days
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-line
-                                                                 category = `MONTH`
-                                                                 t_series = VALUE #( ( field = `NORTH` label = `North` )
-                                                                                     ( field = `SOUTH` label = `South` ) )
-                                                                 title    = `Orders per day`
-                                                                 y_title  = `Orders` ) ).
+                                              config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-line
+                                                                category = `MONTH`
+                                                                t_series = VALUE #( ( field = `NORTH` label = `North` )
+                                                                                    ( field = `SOUTH` label = `South` ) )
+                                                                title    = `Orders per day`
+                                                                y_title  = `Orders` ) ).
       WHEN `area-one-series`.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = orders( )
@@ -567,13 +567,13 @@ CLASS ltcl_samples IMPLEMENTATION.
                                        y_title  = `Change of demand in %` ) ).
       WHEN `demo-bar` OR `demo-line` OR `demo-area` OR `demo-pie` OR `demo-donut` OR `demo-scatter`.
         result = zabapdoc_cl_adoc_chart_demo=>chart( substring_after( val = name
-                                                                       sub = `-` ) ).
+                                                                      sub = `-` ) ).
       WHEN `bar-empty`.
         result = zabapdoc_cl_adoc_chart=>svg( data   = lt_revenue
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 category = `QUARTER`
-                                                                 t_series = companies( )
-                                                                 title    = `Revenue per quarter` ) ).
+                                              config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
+                                                                category = `QUARTER`
+                                                                t_series = companies( )
+                                                                title    = `Revenue per quarter` ) ).
     ENDCASE.
 
   ENDMETHOD.
@@ -2720,7 +2720,7 @@ CLASS ltd_canvas DEFINITION FINAL
   PUBLIC SECTION.
     INTERFACES zabapdoc_if_adoc_chart_draw.
 
-    DATA mt_call TYPE string_table.
+    DATA mt_call TYPE string_table READ-ONLY.
 
   PRIVATE SECTION.
     METHODS style
@@ -2816,6 +2816,7 @@ CLASS ltcl_chart DEFINITION FINAL
     METHODS read_row_numbers FOR TESTING.
     METHODS read_empty FOR TESTING.
     METHODS read_hashed FOR TESTING.
+    METHODS read_hashed_row_numbers FOR TESTING.
     METHODS read_no_series FOR TESTING.
     METHODS color_refused FOR TESTING.
     METHODS palette_refused FOR TESTING.
@@ -2825,6 +2826,7 @@ CLASS ltcl_chart DEFINITION FINAL
     METHODS describe_empty FOR TESTING.
     METHODS describe_close_values FOR TESTING.
     METHODS describe_scatter FOR TESTING.
+    METHODS describe_pie FOR TESTING.
     METHODS type_not_built FOR TESTING.
     METHODS type_missing FOR TESTING.
     METHODS draw_on_canvas FOR TESTING.
@@ -2887,7 +2889,7 @@ CLASS ltcl_chart IMPLEMENTATION.
 
     DATA(lt_revenue) = VALUE ty_t_revenue( ( acme = 1 ) ( acme = 2 ) ( acme = 3 ) ).
     DATA(ls_data) = zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                                   config = VALUE #( t_series = VALUE #( ( field = `ACME` ) ) ) ).
+                                                  config = VALUE #( t_series = VALUE #( ( field = `ACME` ) ) ) ).
     cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `1` ) ( `2` ) ( `3` ) )
                                         act = ls_data-t_category ).
 
@@ -2898,8 +2900,8 @@ CLASS ltcl_chart IMPLEMENTATION.
     DATA lt_revenue TYPE ty_t_revenue.
 
     DATA(ls_data) = zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                                   config = VALUE #( category = `QUARTER`
-                                                                     t_series = VALUE #( ( field = `ACME` ) ) ) ).
+                                                  config = VALUE #( category = `QUARTER`
+                                                                    t_series = VALUE #( ( field = `ACME` ) ) ) ).
     cl_abap_unit_assert=>assert_initial( ls_data-t_category ).
     cl_abap_unit_assert=>assert_equals( exp = 1
                                         act = lines( ls_data-t_series ) ).
@@ -2913,10 +2915,24 @@ CLASS ltcl_chart IMPLEMENTATION.
 
     INSERT VALUE #( quarter = `Q1` acme = 5 ) INTO TABLE lt_revenue.
     DATA(ls_data) = zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                                   config = VALUE #( category = `QUARTER`
-                                                                     t_series = VALUE #( ( field = `ACME` ) ) ) ).
+                                                  config = VALUE #( category = `QUARTER`
+                                                                    t_series = VALUE #( ( field = `ACME` ) ) ) ).
     cl_abap_unit_assert=>assert_equals( exp = VALUE zabapdoc_cl_adoc_chart=>ty_t_value( ( '5' ) )
                                         act = ls_data-t_series[ 1 ]-t_value ).
+
+  ENDMETHOD.
+
+  METHOD read_hashed_row_numbers.
+
+    " a hashed table has no index - its rows are numbered all the same
+    DATA lt_revenue TYPE HASHED TABLE OF ty_s_revenue WITH UNIQUE KEY quarter.
+
+    INSERT VALUE #( quarter = `Q1` acme = 5 ) INTO TABLE lt_revenue.
+    INSERT VALUE #( quarter = `Q2` acme = 6 ) INTO TABLE lt_revenue.
+    DATA(ls_data) = zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
+                                                  config = VALUE #( t_series = VALUE #( ( field = `ACME` ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `1` ) ( `2` ) )
+                                        act = ls_data-t_category ).
 
   ENDMETHOD.
 
@@ -2929,10 +2945,10 @@ CLASS ltcl_chart IMPLEMENTATION.
     LOOP AT lt_color INTO DATA(lv_color).
       TRY.
           zabapdoc_cl_adoc_chart=>svg( data   = ltcl_samples=>revenue( )
-                                        config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                          category = `QUARTER`
-                                                          t_series = VALUE #( ( field = `ACME`
-                                                                                color = lv_color ) ) ) ).
+                                       config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
+                                                         category = `QUARTER`
+                                                         t_series = VALUE #( ( field = `ACME`
+                                                                               color = lv_color ) ) ) ).
           cl_abap_unit_assert=>fail( |no exception for { lv_color }| ).
         CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
           cl_abap_unit_assert=>assert_equals( exp = |Chart: the colour { lv_color } of the series ACME is not #RRGGBB|
@@ -2947,10 +2963,10 @@ CLASS ltcl_chart IMPLEMENTATION.
     " the palette too - a pie takes its colours from it without a series
     TRY.
         zabapdoc_cl_adoc_chart=>svg( data   = ltcl_samples=>revenue( )
-                                      config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-pie
-                                                        category = `QUARTER`
-                                                        t_series = VALUE #( ( field = `ACME` ) )
-                                                        t_color  = VALUE #( ( `#004488` ) ( `blue` ) ) ) ).
+                                     config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-pie
+                                                       category = `QUARTER`
+                                                       t_series = VALUE #( ( field = `ACME` ) )
+                                                       t_color  = VALUE #( ( `#004488` ) ( `blue` ) ) ) ).
         cl_abap_unit_assert=>fail( `no exception` ).
       CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
         cl_abap_unit_assert=>assert_equals( exp = `Chart: the colour blue of the palette is not #RRGGBB`
@@ -2964,7 +2980,7 @@ CLASS ltcl_chart IMPLEMENTATION.
     DATA(lt_revenue) = VALUE ty_t_revenue( ( quarter = `Q1` ) ).
     TRY.
         zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                       config = VALUE #( category = `QUARTER` ) ).
+                                      config = VALUE #( category = `QUARTER` ) ).
         cl_abap_unit_assert=>fail( `no exception` ).
       CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
         cl_abap_unit_assert=>assert_char_cp( exp = `Chart: no series*`
@@ -2978,8 +2994,8 @@ CLASS ltcl_chart IMPLEMENTATION.
     DATA(lt_revenue) = VALUE ty_t_revenue( ( quarter = `Q1` ) ).
     TRY.
         zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                       config = VALUE #( category = `MONTH`
-                                                         t_series = VALUE #( ( field = `ACME` ) ) ) ).
+                                      config = VALUE #( category = `MONTH`
+                                                        t_series = VALUE #( ( field = `ACME` ) ) ) ).
         cl_abap_unit_assert=>fail( `no exception` ).
       CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
         cl_abap_unit_assert=>assert_char_cp( exp = `*no component MONTH*`
@@ -2987,8 +3003,8 @@ CLASS ltcl_chart IMPLEMENTATION.
     ENDTRY.
     TRY.
         zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                       config = VALUE #( category = `QUARTER`
-                                                         t_series = VALUE #( ( field = `PROFIT` ) ) ) ).
+                                      config = VALUE #( category = `QUARTER`
+                                                        t_series = VALUE #( ( field = `PROFIT` ) ) ) ).
         cl_abap_unit_assert=>fail( `no exception` ).
       CATCH zabapdoc_cx_adoc_chart_error INTO lx_error.
         cl_abap_unit_assert=>assert_char_cp( exp = `*no component PROFIT*`
@@ -3002,8 +3018,8 @@ CLASS ltcl_chart IMPLEMENTATION.
     DATA(lt_revenue) = VALUE ty_t_revenue( ( quarter = `Q1` text = `12` ) ( quarter = `Q2` text = `n/a` ) ).
     TRY.
         zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                       config = VALUE #( category = `QUARTER`
-                                                         t_series = VALUE #( ( field = `TEXT` ) ) ) ).
+                                      config = VALUE #( category = `QUARTER`
+                                                        t_series = VALUE #( ( field = `TEXT` ) ) ) ).
         cl_abap_unit_assert=>fail( `no exception` ).
       CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
         cl_abap_unit_assert=>assert_char_cp( exp = `*TEXT in row 2 is no number: n/a*`
@@ -3015,22 +3031,22 @@ CLASS ltcl_chart IMPLEMENTATION.
   METHOD describe.
 
     DATA(ls_config) = VALUE zabapdoc_cl_adoc_chart=>ty_s_config( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                  category = `QUARTER`
-                                                                  t_series = ltcl_samples=>companies( )
-                                                                  format   = VALUE #( group = `.` decimal = `,` ) ).
+                                                                 category = `QUARTER`
+                                                                 t_series = ltcl_samples=>companies( )
+                                                                 format   = VALUE #( group = `.` decimal = `,` ) ).
     cl_abap_unit_assert=>assert_equals(
         exp = `Bar chart: 4 categories from Q1 to Q4, 3 series (ACME GmbH, Example AG, Sample Corp.), `
            && `values from 640 to 1.625.`
         act = zabapdoc_cl_adoc_chart=>describe( data   = zabapdoc_cl_adoc_chart=>read( data   = ltcl_samples=>revenue( )
-                                                                                         config = ls_config )
-                                                 config = ls_config ) ).
+                                                                                       config = ls_config )
+                                                config = ls_config ) ).
     ls_config-stacked = abap_true.
     ls_config-t_series = VALUE #( ( field = `ACME` label = `ACME GmbH` ) ).
     cl_abap_unit_assert=>assert_equals(
         exp = `Stacked bar chart: 1 category (Q1), 1 series (ACME GmbH), values from 1.200,5 to 1.200,5.`
         act = zabapdoc_cl_adoc_chart=>describe(
                   data   = zabapdoc_cl_adoc_chart=>read( data   = VALUE ltcl_samples=>ty_t_revenue( ( quarter = `Q1` acme = '1200.50' ) )
-                                                          config = ls_config )
+                                                         config = ls_config )
                   config = ls_config ) ).
 
   ENDMETHOD.
@@ -3038,15 +3054,31 @@ CLASS ltcl_chart IMPLEMENTATION.
   METHOD describe_scatter.
 
     DATA(ls_config) = VALUE zabapdoc_cl_adoc_chart=>ty_s_config( type     = zabapdoc_cl_adoc_chart=>type-scatter
-                                                                  category = `X`
-                                                                  t_series = VALUE #( ( field = `ONE` label = `Energy` ) ) ).
+                                                                 category = `X`
+                                                                 t_series = VALUE #( ( field = `ONE` label = `Energy` ) ) ).
     cl_abap_unit_assert=>assert_equals(
         exp = `Scatter chart: 2 points per series, 1 series (Energy), values from -3 to 14.`
         act = zabapdoc_cl_adoc_chart=>describe(
                   data   = zabapdoc_cl_adoc_chart=>read( data   = VALUE ltcl_samples=>ty_t_measure( ( x = -8 one = 14 )
-                                                                                                     ( x = 3 one = -3 ) )
-                                                          config = ls_config )
+                                                                                                    ( x = 3 one = -3 ) )
+                                                         config = ls_config )
                   config = ls_config ) ).
+
+  ENDMETHOD.
+
+  METHOD describe_pie.
+
+    " a pie shows the first series only: the others and their values are not
+    " in the picture
+    DATA(ls_config) = VALUE zabapdoc_cl_adoc_chart=>ty_s_config( type     = zabapdoc_cl_adoc_chart=>type-pie
+                                                                 category = `QUARTER`
+                                                                 t_series = ltcl_samples=>companies( ) ).
+    DATA(ls_data) = zabapdoc_cl_adoc_chart=>read( data   = ltcl_samples=>revenue( )
+                                                  config = ls_config ).
+    cl_abap_unit_assert=>assert_equals(
+        exp = `Pie chart: 4 categories from Q1 to Q4, 1 series (ACME GmbH), values from 1200.5 to 1625.`
+        act = zabapdoc_cl_adoc_chart=>describe( data   = ls_data
+                                                config = ls_config ) ).
 
   ENDMETHOD.
 
@@ -3087,11 +3119,11 @@ CLASS ltcl_chart IMPLEMENTATION.
     DATA lt_revenue TYPE ltcl_samples=>ty_t_revenue.
 
     DATA(ls_config) = VALUE zabapdoc_cl_adoc_chart=>ty_s_config( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                  t_series = ltcl_samples=>companies( ) ).
+                                                                 t_series = ltcl_samples=>companies( ) ).
     cl_abap_unit_assert=>assert_equals( exp = `Bar chart without data.`
                                         act = zabapdoc_cl_adoc_chart=>describe(
                                                   data   = zabapdoc_cl_adoc_chart=>read( data   = lt_revenue
-                                                                                          config = ls_config )
+                                                                                         config = ls_config )
                                                   config = ls_config ) ).
 
   ENDMETHOD.
@@ -3100,9 +3132,9 @@ CLASS ltcl_chart IMPLEMENTATION.
 
     TRY.
         zabapdoc_cl_adoc_chart=>svg( data   = ltcl_samples=>revenue( )
-                                      config = VALUE #( type     = `RADAR`
-                                                        category = `QUARTER`
-                                                        t_series = ltcl_samples=>companies( ) ) ).
+                                     config = VALUE #( type     = `RADAR`
+                                                       category = `QUARTER`
+                                                       t_series = ltcl_samples=>companies( ) ) ).
         cl_abap_unit_assert=>fail( `no exception` ).
       CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
         cl_abap_unit_assert=>assert_equals( exp = `Chart: the type RADAR is not built`
@@ -3115,8 +3147,8 @@ CLASS ltcl_chart IMPLEMENTATION.
 
     TRY.
         zabapdoc_cl_adoc_chart=>svg( data   = ltcl_samples=>revenue( )
-                                      config = VALUE #( category = `QUARTER`
-                                                        t_series = ltcl_samples=>companies( ) ) ).
+                                     config = VALUE #( category = `QUARTER`
+                                                       t_series = ltcl_samples=>companies( ) ) ).
         cl_abap_unit_assert=>fail( `no exception` ).
       CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
         cl_abap_unit_assert=>assert_equals( exp = `Chart: no type - set type to one of the constants type`
@@ -3130,13 +3162,13 @@ CLASS ltcl_chart IMPLEMENTATION.
     " the same chart on another canvas: begun, drawn, ended
     DATA(lo_double) = NEW ltd_canvas( ).
     zabapdoc_cl_adoc_chart=>draw( data   = ltcl_samples=>revenue( )
-                                   config = VALUE #( type     = `bar`
-                                                     category = `QUARTER`
-                                                     t_series = ltcl_samples=>companies( )
-                                                     title    = `Revenue`
-                                                     width    = 300
-                                                     height   = 200 )
-                                   canvas = lo_double ).
+                                  config = VALUE #( type     = `bar`
+                                                    category = `QUARTER`
+                                                    t_series = ltcl_samples=>companies( )
+                                                    title    = `Revenue`
+                                                    width    = 300
+                                                    height   = 200 )
+                                  canvas = lo_double ).
     cl_abap_unit_assert=>assert_char_cp( exp = `begin 300 200 Revenue / Bar chart: 4 categories*`
                                          act = lo_double->mt_call[ 1 ] ).
     cl_abap_unit_assert=>assert_equals( exp = `end`
@@ -3195,17 +3227,76 @@ ENDCLASS.
 CLASS ltcl_compact DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLESS.
   PRIVATE SECTION.
     METHODS compact FOR TESTING.
+    METHODS refused FOR TESTING.
+    METHODS long_label FOR TESTING.
+    METHODS all_zero FOR TESTING.
 ENDCLASS.
+
 CLASS ltcl_compact IMPLEMENTATION.
+
   METHOD compact.
-    DATA(s) = VALUE zabapdoc_cl_adoc_chart=>ty_steps( ( label = `A` amount = 2 ) ( label = `B` amount = -1 ) ).
-    cl_abap_unit_assert=>assert_char_cp( act = zabapdoc_cl_adoc_chart=>compact( steps = s kind = `WATERFALL` )
-      exp = `*x="392" y="42" width="228"*` ).
-    cl_abap_unit_assert=>assert_char_cp( act = zabapdoc_cl_adoc_chart=>compact( steps = s kind = `HORIZONTAL` )
-      exp = `*x="164" y="42" width="152"*` ).
-    cl_abap_unit_assert=>assert_char_cp( act = zabapdoc_cl_adoc_chart=>compact( steps = s kind = `KPI` theme = `WINE` )
-      exp = `*#963742*1.00*` ).
-    cl_abap_unit_assert=>assert_char_cp( act = zabapdoc_cl_adoc_chart=>compact( steps = s kind = `SPARKLINE` )
-      exp = `*<line*630*110*` ).
+
+    DATA(lt_step) = VALUE zabapdoc_cl_adoc_chart=>ty_steps( ( label = `A` amount = 2 ) ( label = `B` amount = -1 ) ).
+    cl_abap_unit_assert=>assert_char_cp( act = zabapdoc_cl_adoc_chart=>compact( steps = lt_step kind = `WATERFALL` )
+                                         exp = `*x="392" y="42" width="228"*` ).
+    cl_abap_unit_assert=>assert_char_cp( act = zabapdoc_cl_adoc_chart=>compact( steps = lt_step kind = `HORIZONTAL` )
+                                         exp = `*x="164" y="42" width="152"*` ).
+    cl_abap_unit_assert=>assert_char_cp( act = zabapdoc_cl_adoc_chart=>compact( steps = lt_step kind = `KPI` theme = `WINE` )
+                                         exp = `*#963742*1.00*` ).
+    cl_abap_unit_assert=>assert_char_cp( act = zabapdoc_cl_adoc_chart=>compact( steps = lt_step kind = `SPARKLINE` )
+                                         exp = `*<line*630*110*` ).
+
   ENDMETHOD.
+
+  METHOD refused.
+
+    " an unknown kind, no step and more than 100 steps give nothing
+    DATA lt_step TYPE zabapdoc_cl_adoc_chart=>ty_steps.
+
+    cl_abap_unit_assert=>assert_initial( zabapdoc_cl_adoc_chart=>compact( steps = lt_step
+                                                                          kind  = `KPI` ) ).
+    DO 100 TIMES.
+      INSERT VALUE #( label  = `A`
+                      amount = 1 ) INTO TABLE lt_step.
+    ENDDO.
+    cl_abap_unit_assert=>assert_initial( zabapdoc_cl_adoc_chart=>compact( steps = lt_step
+                                                                          kind  = `RADAR` ) ).
+    cl_abap_unit_assert=>assert_char_cp( exp = `*>100 observations<*>100.00<*`
+                                         act = zabapdoc_cl_adoc_chart=>compact( steps = lt_step
+                                                                                kind  = `KPI` ) ).
+    INSERT VALUE #( label  = `A`
+                    amount = 1 ) INTO TABLE lt_step.
+    cl_abap_unit_assert=>assert_initial( zabapdoc_cl_adoc_chart=>compact( steps = lt_step
+                                                                          kind  = `KPI` ) ).
+
+  ENDMETHOD.
+
+  METHOD long_label.
+
+    " shortened to the room before the bars, not cut without a sign; one that
+    " fits stays whole however many characters it has
+    DATA(lv_svg) = zabapdoc_cl_adoc_chart=>compact(
+                       steps = VALUE #( ( label = `MAXIMUM WARMWASSER MWH` amount = 2 )
+                                        ( label = `little fill, still ok` amount = 1 ) )
+                       kind  = `HORIZONTAL` ).
+    cl_abap_unit_assert=>assert_char_cp( exp = `*>MAXIMUM WARMWASSE...</text>*`
+                                         act = lv_svg ).
+    cl_abap_unit_assert=>assert_char_cp( exp = `*>little fill, still ok</text>*`
+                                         act = lv_svg ).
+
+  ENDMETHOD.
+
+  METHOD all_zero.
+
+    " no division by a span of zero; one step is one observation
+    DATA(lt_step) = VALUE zabapdoc_cl_adoc_chart=>ty_steps( ( label = `A` ) ).
+    cl_abap_unit_assert=>assert_char_cp( exp = `*<desc>1 observation</desc>*x="164" y="10" width="0"*`
+                                         act = zabapdoc_cl_adoc_chart=>compact( steps = lt_step
+                                                                                kind  = `WATERFALL` ) ).
+    cl_abap_unit_assert=>assert_char_cp( exp = `*x="10" y="110" width="3"*`
+                                         act = zabapdoc_cl_adoc_chart=>compact( steps = lt_step
+                                                                                kind  = `SPARKLINE` ) ).
+
+  ENDMETHOD.
+
 ENDCLASS.

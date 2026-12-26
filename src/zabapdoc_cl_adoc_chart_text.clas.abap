@@ -26,6 +26,7 @@ CLASS zabapdoc_cl_adoc_chart_text DEFINITION
     "! What stands for the part of a text that was cut off
     CONSTANTS ellipsis TYPE string VALUE `...`.
 
+    "! Reads the character widths of the two fonts
     CLASS-METHODS class_constructor.
 
     "! A text shortened to a width: as it is when it fits, else as many

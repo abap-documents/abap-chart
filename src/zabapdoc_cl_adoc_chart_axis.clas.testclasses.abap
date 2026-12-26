@@ -63,6 +63,7 @@ CLASS ltcl_axis DEFINITION FINAL
     METHODS category_left_short FOR TESTING.
     METHODS category_left_thin FOR TESTING.
     METHODS category_empty FOR TESTING.
+    METHODS category_no_length FOR TESTING.
     METHODS draw FOR TESTING.
 
 ENDCLASS.
@@ -96,9 +97,9 @@ CLASS ltcl_axis IMPLEMENTATION.
   METHOD value_room.
 
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>value( min  = 0
-                                                         max  = 100
-                                                         side = zabapdoc_cl_adoc_chart_axis=>side-left
-                                                         font = mo_font ).
+                                                        max  = 100
+                                                        side = zabapdoc_cl_adoc_chart_axis=>side-left
+                                                        font = mo_font ).
     " 300 pixels: 6 steps wanted, 20 each
     lo_axis->fit( 300 ).
     cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `0` ) ( `20` ) ( `40` ) ( `60` ) ( `80` ) ( `100` ) )
@@ -115,9 +116,9 @@ CLASS ltcl_axis IMPLEMENTATION.
   METHOD value_short_and_long.
 
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>value( min  = 0
-                                                         max  = 100
-                                                         side = zabapdoc_cl_adoc_chart_axis=>side-left
-                                                         font = mo_font ).
+                                                        max  = 100
+                                                        side = zabapdoc_cl_adoc_chart_axis=>side-left
+                                                        font = mo_font ).
     lo_axis->fit( 100 ).
     cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `0` ) ( `50` ) ( `100` ) )
                                         act = texts( lo_axis ) ).
@@ -132,10 +133,10 @@ CLASS ltcl_axis IMPLEMENTATION.
     " along the bottom: 200 pixels want 4 steps of 200,000 - but 1,000,000
     " is 54 wide and its neighbour 42, 40 apart; 500,000 steps fit
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>value( min    = 0
-                                                         max    = 1000000
-                                                         side   = zabapdoc_cl_adoc_chart_axis=>side-bottom
-                                                         font   = mo_font
-                                                         format = VALUE #( group = `,` ) ).
+                                                        max    = 1000000
+                                                        side   = zabapdoc_cl_adoc_chart_axis=>side-bottom
+                                                        font   = mo_font
+                                                        format = VALUE #( group = `,` ) ).
     lo_axis->fit( 200 ).
     cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `0` ) ( `500,000` ) ( `1,000,000` ) )
                                         act = texts( lo_axis ) ).
@@ -152,9 +153,9 @@ CLASS ltcl_axis IMPLEMENTATION.
     " 66 pixels have room for one step of 50 - two are wanted, and the
     " labels 33 apart do not overlap
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>value( min  = 0
-                                                         max  = 1625
-                                                         side = zabapdoc_cl_adoc_chart_axis=>side-left
-                                                         font = mo_font ).
+                                                        max  = 1625
+                                                        side = zabapdoc_cl_adoc_chart_axis=>side-left
+                                                        font = mo_font ).
     lo_axis->fit( 66 ).
     cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `0` ) ( `1000` ) ( `2000` ) )
                                         act = texts( lo_axis ) ).
@@ -168,9 +169,9 @@ CLASS ltcl_axis IMPLEMENTATION.
   METHOD value_position.
 
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>value( min  = 0
-                                                         max  = 100
-                                                         side = zabapdoc_cl_adoc_chart_axis=>side-left
-                                                         font = mo_font ).
+                                                        max  = 100
+                                                        side = zabapdoc_cl_adoc_chart_axis=>side-left
+                                                        font = mo_font ).
     lo_axis->fit( 200 ).
     lo_axis->place( VALUE #( x = 50 y = 20 width = 300 height = 200 ) ).
     cl_abap_unit_assert=>assert_equals( exp = 220
@@ -186,19 +187,19 @@ CLASS ltcl_axis IMPLEMENTATION.
 
     " values below zero only: the base is zero, at the top
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>value( min  = -80
-                                                         max  = -10
-                                                         side = zabapdoc_cl_adoc_chart_axis=>side-left
-                                                         font = mo_font ).
+                                                        max  = -10
+                                                        side = zabapdoc_cl_adoc_chart_axis=>side-left
+                                                        font = mo_font ).
     lo_axis->fit( 200 ).
     lo_axis->place( VALUE #( x = 50 y = 20 width = 300 height = 200 ) ).
     cl_abap_unit_assert=>assert_equals( exp = 20
                                         act = lo_axis->base( ) ).
     " without zero, the base is the end of the domain nearest to it
     lo_axis = zabapdoc_cl_adoc_chart_axis=>value( min  = 10
-                                                   max  = 80
-                                                   zero = abap_false
-                                                   side = zabapdoc_cl_adoc_chart_axis=>side-left
-                                                   font = mo_font ).
+                                                  max  = 80
+                                                  zero = abap_false
+                                                  side = zabapdoc_cl_adoc_chart_axis=>side-left
+                                                  font = mo_font ).
     lo_axis->fit( 200 ).
     lo_axis->place( VALUE #( x = 50 y = 20 width = 300 height = 200 ) ).
     cl_abap_unit_assert=>assert_equals( exp = 220
@@ -211,8 +212,8 @@ CLASS ltcl_axis IMPLEMENTATION.
     " 600 pixels, bands of 200: 27 characters are 162 wide, one line
     DATA(lt_label) = VALUE string_table( ( `ACME GmbH North East Region` ) ( `Example AG` ) ( `Q3` ) ).
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>category( labels = lt_label
-                                                            side   = zabapdoc_cl_adoc_chart_axis=>side-bottom
-                                                            font   = mo_font ).
+                                                           side   = zabapdoc_cl_adoc_chart_axis=>side-bottom
+                                                           font   = mo_font ).
     lo_axis->fit( 600 ).
     cl_abap_unit_assert=>assert_equals( exp = zabapdoc_cl_adoc_chart_axis=>modes-full
                                         act = lo_axis->mode( ) ).
@@ -250,9 +251,9 @@ CLASS ltcl_axis IMPLEMENTATION.
 
     " bands of 50, 44 for a label - 7 characters a line
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>category( labels = numbered( count  = 12
-                                                                               prefix = `Region North East` )
-                                                            side   = zabapdoc_cl_adoc_chart_axis=>side-bottom
-                                                            font   = mo_font ).
+                                                                              prefix = `Region North East` )
+                                                            side  = zabapdoc_cl_adoc_chart_axis=>side-bottom
+                                                            font  = mo_font ).
     lo_axis->fit( 600 ).
     cl_abap_unit_assert=>assert_equals( exp = zabapdoc_cl_adoc_chart_axis=>modes-short
                                         act = lo_axis->mode( ) ).
@@ -272,9 +273,9 @@ CLASS ltcl_axis IMPLEMENTATION.
 
     " bands of 10: every fifth label, with the room of five bands
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>category( labels = numbered( count  = 60
-                                                                               prefix = `Day` )
-                                                            side   = zabapdoc_cl_adoc_chart_axis=>side-bottom
-                                                            font   = mo_font ).
+                                                                              prefix = `Day` )
+                                                            side  = zabapdoc_cl_adoc_chart_axis=>side-bottom
+                                                            font  = mo_font ).
     lo_axis->fit( 600 ).
     cl_abap_unit_assert=>assert_equals( exp = zabapdoc_cl_adoc_chart_axis=>modes-thin
                                         act = lo_axis->mode( ) ).
@@ -298,9 +299,9 @@ CLASS ltcl_axis IMPLEMENTATION.
   METHOD category_left.
 
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>category( labels   = VALUE #( ( `Example AG` ) ( `ACME` ) )
-                                                            side     = zabapdoc_cl_adoc_chart_axis=>side-left
-                                                            font     = mo_font
-                                                            max_room = 100 ).
+                                                           side     = zabapdoc_cl_adoc_chart_axis=>side-left
+                                                           font     = mo_font
+                                                           max_room = 100 ).
     lo_axis->fit( 300 ).
     cl_abap_unit_assert=>assert_equals( exp = zabapdoc_cl_adoc_chart_axis=>modes-full
                                         act = lo_axis->mode( ) ).
@@ -336,10 +337,10 @@ CLASS ltcl_axis IMPLEMENTATION.
 
     " bands of 5 pixels, a line is 14.4: every third label
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>category( labels   = numbered( count  = 60
-                                                                                 prefix = `Day` )
-                                                            side     = zabapdoc_cl_adoc_chart_axis=>side-left
-                                                            font     = mo_font
-                                                            max_room = 100 ).
+                                                                                prefix = `Day` )
+                                                           side     = zabapdoc_cl_adoc_chart_axis=>side-left
+                                                           font     = mo_font
+                                                           max_room = 100 ).
     lo_axis->fit( 300 ).
     cl_abap_unit_assert=>assert_equals( exp = zabapdoc_cl_adoc_chart_axis=>modes-thin
                                         act = lo_axis->mode( ) ).
@@ -351,12 +352,29 @@ CLASS ltcl_axis IMPLEMENTATION.
   METHOD category_empty.
 
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>category( labels = VALUE #( )
-                                                            side   = zabapdoc_cl_adoc_chart_axis=>side-bottom
-                                                            font   = mo_font ).
+                                                           side   = zabapdoc_cl_adoc_chart_axis=>side-bottom
+                                                           font   = mo_font ).
     lo_axis->fit( 300 ).
     cl_abap_unit_assert=>assert_initial( lo_axis->labels( ) ).
     cl_abap_unit_assert=>assert_equals( exp = 0
                                         act = lo_axis->room( ) ).
+
+  ENDMETHOD.
+
+  METHOD category_no_length.
+
+    " an axis without a length has no label - and divides nothing by it
+    DATA(lt_side) = VALUE string_table( ( zabapdoc_cl_adoc_chart_axis=>side-bottom )
+                                        ( zabapdoc_cl_adoc_chart_axis=>side-left ) ).
+    LOOP AT lt_side INTO DATA(lv_side).
+      DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>category( labels = VALUE #( ( `North` ) ( `South` ) )
+                                                             side   = lv_side
+                                                             font   = mo_font ).
+      lo_axis->fit( 0 ).
+      cl_abap_unit_assert=>assert_initial( lo_axis->labels( ) ).
+      cl_abap_unit_assert=>assert_equals( exp = 0
+                                          act = lo_axis->room( ) ).
+    ENDLOOP.
 
   ENDMETHOD.
 
@@ -365,9 +383,9 @@ CLASS ltcl_axis IMPLEMENTATION.
     DATA(lo_svg) = NEW zabapdoc_cl_adoc_chart_svg( ).
     DATA(lo_canvas) = CAST zabapdoc_if_adoc_chart_draw( lo_svg ).
     DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>value( min  = -50
-                                                         max  = 100
-                                                         side = zabapdoc_cl_adoc_chart_axis=>side-left
-                                                         font = mo_font ).
+                                                        max  = 100
+                                                        side = zabapdoc_cl_adoc_chart_axis=>side-left
+                                                        font = mo_font ).
     lo_axis->fit( 150 ).
     lo_axis->place( VALUE #( x = 50 y = 20 width = 300 height = 150 ) ).
     lo_canvas->begin( width       = 400

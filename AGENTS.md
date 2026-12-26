@@ -10,7 +10,7 @@ code, comments, commit messages, documentation.
 
 | Object | Name | Contents |
 | --- | --- | --- |
-| Facade | `zabapdoc_cl_adoc_chart` | `svg( )`, `draw( )`, `read( )`, `describe( )`, the types of the configuration and of the data |
+| Facade | `zabapdoc_cl_adoc_chart` | `svg( )`, `draw( )`, `read( )`, `describe( )`, `compact( )`, the types of the configuration and of the data |
 | Drawing interface | `zabapdoc_if_adoc_chart_draw` | `begin( )`, `line( )`, `rect( )`, `path( )`, `text( )`, `end( )` and the type of a style |
 | SVG writer | `zabapdoc_cl_adoc_chart_svg` | Implements the drawing interface, returns the SVG |
 | Text metrics interface | `zabapdoc_if_adoc_chart_font` | `width( )` and `height( )` of a text - for a caller with real metrics |
@@ -25,6 +25,7 @@ code, comments, commit messages, documentation.
 | Line chart | `zabapdoc_cl_adoc_chart_line` | Line and area |
 | Pie chart | `zabapdoc_cl_adoc_chart_pie` | Pie and donut |
 | Scatter chart | `zabapdoc_cl_adoc_chart_point` | Points by two values |
+| Trend report | `zabapdoc_cl_adoc_chart_trend` | Dated columns and a line with a scale each, a fixed picture |
 | Combined chart | `zabapdoc_cl_adoc_chart_combo` | Bars and lines in one plot, a second value axis (phase 5) |
 | Time axis | `zabapdoc_cl_adoc_chart_time` | Dates on an axis (phase 6) |
 | Annotations | `zabapdoc_cl_adoc_chart_note` | Value labels, reference lines, notes (phase 7) |
@@ -194,6 +195,11 @@ needs a helper variable (`sqrt( CONV f( 10 ) )`) in a statement before the condi
 reached. Compute such a value before the `IF`. `test_unit (702)` runs the unit tests after
 the downport and catches it.
 
+**The rules of abaplint.** `abaplint.jsonc` names every rule of the installed version: on, on with
+an option, or `false` with the reason beside it. A rule that finds something in the copies of
+technical-api excludes those two files. After an update of `@abaplint/cli`, add its new rules the
+same way.
+
 CI on every pull request and push to `main`: the lints for Standard ABAP and ABAP Cloud
 (`ABAP_STANDARD`, `ABAP_CLOUD`), the rename check (`test_rename`), the transpiled unit tests
 twice (`test_unit`: as `main` ships and after the downport, linted at v702) and `sync`.
@@ -328,7 +334,9 @@ Choices TODO.md left open, and what was taken.
 - **Pie chart (2.5)**: the first series only; a slice per category takes the colour of the
   category's place in the palette (a pie has one series, so the colours go by category), with
   a white outline that parts it from the next. A slice is a path of move, line, arc, close; a
-  slice of 100 % is a whole circle of two half arcs. The percentage (0 decimals, the caller's
+  slice of 100 % is a whole circle of two half arcs, and one of 99 % or more has two arcs as
+  well: the ends of a single one would round to nearly - or exactly - the same point, and an
+  arc between equal points is not drawn. The percentage (0 decimals, the caller's
   decimal separator, `<1 %` below a half) stands at 65 % of the radius when the box of the
   text, 2 pixels larger all round, lies inside the slice - within the circle and within its
   angles; else only the legend has it. The legend names every slice as `Category (42 %)`.
