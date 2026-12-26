@@ -8,6 +8,12 @@ Fixes.
 - A value axis that does not start at zero - a scatter chart - no longer ends with an overflow for a narrow range of large numbers (3 000 000 000 to 3 000 000 003): the number of the first tick was held as a whole number of 4 bytes.
 - The description of a chart (`<desc>`) no longer says `values from 0 to 0` for values that differ beyond the second decimal (0.0001 to 0.0003): it keeps the decimals that tell the smallest and the largest value apart. Decimals fixed by the caller stay.
 - The trend report shortens a title that is wider than the picture with `...`, and the titles of its two scales to half the width each. A long title ran out of the picture, and two long scale titles were written on each other. The `<title>` element keeps the whole title.
+- A slice of a pie or donut of nearly 100 % is drawn. With one in a million left over, the two ends of its arc were the same point in the SVG, and a viewer drew nothing; from 99 % on the slice now has two arcs.
+- A control character in a title, a label or a category - a form feed out of an old text - becomes a blank. Only line breaks and tabs did; any other one made the SVG unreadable as XML.
+- `read( )` numbers the rows of a hashed table when no category is given. Every category was `0`, and an error named row 0.
+- The description of a pie or donut names the one series it shows and the range of its values. It named every series of the configuration.
+- The trend report raises for a date that is none, such as `20260230`. It sorted between its neighbours, and the columns came out with a negative width.
+- `compact( )` shortens a label to its room with `...`. It was cut after 16 characters without a sign, however narrow, and wide ones ran into the bar.
 
 ## 0.6.0
 

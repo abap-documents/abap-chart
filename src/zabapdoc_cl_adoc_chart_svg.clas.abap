@@ -36,8 +36,8 @@ CLASS zabapdoc_cl_adoc_chart_svg DEFINITION
         VALUE(result) TYPE string.
 
     "! A text as the content of an element: &amp;, &lt;, &gt;, &quot; and
-    "! &apos; - the entities abap-pdf decodes; a line break or a tab
-    "! becomes a blank
+    "! &apos; - the entities abap-pdf decodes; a line break, a tab
+    "! or another control character becomes a blank
     CLASS-METHODS escape
       IMPORTING
         val           TYPE string
@@ -89,7 +89,7 @@ CLASS zabapdoc_cl_adoc_chart_svg IMPLEMENTATION.
       RETURN.
     ENDIF.
     WHILE strlen( lv_digits ) < 3.
-      lv_digits = `0` && lv_digits.
+      lv_digits = |0{ lv_digits }|.
     ENDWHILE.
     DATA(lv_length) = strlen( lv_digits ).
     DATA(lv_whole) = substring( val = lv_digits
@@ -106,14 +106,12 @@ CLASS zabapdoc_cl_adoc_chart_svg IMPLEMENTATION.
       result = |{ lv_whole }.{ lv_part }|.
     ENDIF.
     IF val < 0.
-      result = `-` && result.
+      result = |-{ result }|.
     ENDIF.
 
   ENDMETHOD.
 
   METHOD escape.
-
-    DATA lv_char TYPE string.
 
     result = replace( val  = val
                       sub  = `&`
@@ -135,17 +133,12 @@ CLASS zabapdoc_cl_adoc_chart_svg IMPLEMENTATION.
                       sub  = `'`
                       with = `&apos;`
                       occ  = 0 ).
-    " the control characters a text of a program has: CR, LF and tab
-    DO 3 TIMES.
-      lv_char = SWITCH #( sy-index
-                          WHEN 1 THEN |\r|
-                          WHEN 2 THEN |\n|
-                          ELSE |\t| ).
-      result = replace( val  = result
-                        sub  = lv_char
-                        with = ` `
-                        occ  = 0 ).
-    ENDDO.
+    " CR, LF and tab, and every other control character: most of them are not
+    " allowed in XML at all, and one would make the whole file unreadable
+    result = replace( val   = result
+                      regex = `[[:cntrl:]]`
+                      with  = ` `
+                      occ   = 0 ).
 
   ENDMETHOD.
 

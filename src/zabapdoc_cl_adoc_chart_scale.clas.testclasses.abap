@@ -27,7 +27,7 @@ CLASS ltcl_scale DEFINITION FINAL
     METHODS far_from_zero FOR TESTING.
     METHODS tiny_around_zero FOR TESTING.
     METHODS zero_included FOR TESTING.
-    METHODS count FOR TESTING.
+    METHODS count_reached FOR TESTING.
     METHODS reversed FOR TESTING.
     METHODS position FOR TESTING.
     METHODS bands_one FOR TESTING.
@@ -42,9 +42,9 @@ CLASS ltcl_scale IMPLEMENTATION.
   METHOD ticks.
 
     result = zabapdoc_cl_adoc_chart_scale=>linear( min   = min
-                                                    max   = max
-                                                    count = count
-                                                    zero  = zero )->ticks( ).
+                                                   max   = max
+                                                   count = count
+                                                   zero  = zero )->ticks( ).
 
   ENDMETHOD.
 
@@ -173,7 +173,7 @@ CLASS ltcl_scale IMPLEMENTATION.
 
   ENDMETHOD.
 
-  METHOD count.
+  METHOD count_reached.
 
     " fewer steps wanted, a larger step
     cl_abap_unit_assert=>assert_equals( exp = VALUE ty_t_tick( ( '0' ) ( '50' ) ( '100' ) )
@@ -208,7 +208,7 @@ CLASS ltcl_scale IMPLEMENTATION.
   METHOD position.
 
     DATA(lo_scale) = zabapdoc_cl_adoc_chart_scale=>linear( min = -35
-                                                            max = 80 ).
+                                                           max = 80 ).
     cl_abap_unit_assert=>assert_equals( exp = 20
                                         act = lo_scale->step( ) ).
     cl_abap_unit_assert=>assert_equals( exp = -40
@@ -235,8 +235,8 @@ CLASS ltcl_scale IMPLEMENTATION.
         exp = VALUE zabapdoc_cl_adoc_chart_scale=>ty_t_band(
                   ( start = 50 width = 500 inner_start = 100 inner_width = 400 center = 300 ) )
         act = zabapdoc_cl_adoc_chart_scale=>bands( count = 1
-                                                    from  = 50
-                                                    to    = 550 ) ).
+                                                   from  = 50
+                                                   to    = 550 ) ).
 
   ENDMETHOD.
 
@@ -248,17 +248,17 @@ CLASS ltcl_scale IMPLEMENTATION.
                   ( start = 100 width = 100 inner_start = 110 inner_width = 80 center = 150 )
                   ( start = 200 width = 100 inner_start = 210 inner_width = 80 center = 250 ) )
         act = zabapdoc_cl_adoc_chart_scale=>bands( count = 3
-                                                    from  = 0
-                                                    to    = 300 ) ).
+                                                   from  = 0
+                                                   to    = 300 ) ).
 
   ENDMETHOD.
 
   METHOD bands_twelve.
 
     DATA(lt_band) = zabapdoc_cl_adoc_chart_scale=>bands( count   = 12
-                                                          from    = 40
-                                                          to      = 640
-                                                          padding = '0.5' ).
+                                                         from    = 40
+                                                         to      = 640
+                                                         padding = '0.5' ).
     cl_abap_unit_assert=>assert_equals( exp = 12
                                         act = lines( lt_band ) ).
     cl_abap_unit_assert=>assert_equals( exp = VALUE zabapdoc_cl_adoc_chart_scale=>ty_s_band(
@@ -269,8 +269,8 @@ CLASS ltcl_scale IMPLEMENTATION.
                                                         center      = 615 )
                                         act = lt_band[ 12 ] ).
     cl_abap_unit_assert=>assert_initial( zabapdoc_cl_adoc_chart_scale=>bands( count = 0
-                                                                               from  = 0
-                                                                               to    = 100 ) ).
+                                                                              from  = 0
+                                                                              to    = 100 ) ).
 
   ENDMETHOD.
 

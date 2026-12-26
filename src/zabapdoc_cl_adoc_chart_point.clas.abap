@@ -102,22 +102,22 @@ CLASS zabapdoc_cl_adoc_chart_point IMPLEMENTATION.
     lv_y_max = lv_y_max + lv_pad.
 
     DATA(lo_left) = zabapdoc_cl_adoc_chart_axis=>value( min    = lv_y_min
-                                                         max    = lv_y_max
-                                                         zero   = abap_false
-                                                         side   = zabapdoc_cl_adoc_chart_axis=>side-left
-                                                         font   = font
-                                                         format = config-format ).
+                                                        max    = lv_y_max
+                                                        zero   = abap_false
+                                                        side   = zabapdoc_cl_adoc_chart_axis=>side-left
+                                                        font   = font
+                                                        format = config-format ).
     DATA(lo_bottom) = zabapdoc_cl_adoc_chart_axis=>value( min    = lv_x_min
-                                                           max    = lv_x_max
-                                                           zero   = abap_false
-                                                           side   = zabapdoc_cl_adoc_chart_axis=>side-bottom
-                                                           font   = font
-                                                           format = config-format ).
+                                                          max    = lv_x_max
+                                                          zero   = abap_false
+                                                          side   = zabapdoc_cl_adoc_chart_axis=>side-bottom
+                                                          font   = font
+                                                          format = config-format ).
 
     DATA(lo_layout) = zabapdoc_cl_adoc_chart_layout=>create( width  = CONV f( config-width )
-                                                              height = CONV f( config-height )
-                                                              font   = font
-                                                              title  = config-title ).
+                                                             height = CONV f( config-height )
+                                                             font   = font
+                                                             title  = config-title ).
     IF config-no_legend = abap_false AND lines( data-t_series ) > 1.
       lo_layout->set_legend( zabapdoc_cl_adoc_chart_legend=>create(
                                  entries = VALUE #( FOR ls_entry IN data-t_series INDEX INTO lv_index
@@ -139,8 +139,8 @@ CLASS zabapdoc_cl_adoc_chart_point IMPLEMENTATION.
       DATA(lv_series) = sy-tabix.
       LOOP AT ls_series-t_value INTO lv_y.
         canvas->path( segments = zabapdoc_cl_adoc_chart_line=>marker( x      = lo_bottom->position( lt_x[ sy-tabix ] )
-                                                                       y      = lo_left->position( lv_y )
-                                                                       series = lv_series )
+                                                                      y      = lo_left->position( lv_y )
+                                                                      series = lv_series )
                       style    = VALUE #( fill   = ls_series-color
                                           stroke = zabapdoc_cl_adoc_chart_color=>ink-background ) ).
       ENDLOOP.

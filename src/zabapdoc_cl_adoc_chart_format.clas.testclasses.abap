@@ -67,10 +67,10 @@ CLASS ltcl_format IMPLEMENTATION.
     " every tick of an axis with the decimals of its step
     cl_abap_unit_assert=>assert_equals( exp = `0.50`
                                         act = zabapdoc_cl_adoc_chart_format=>number( val      = '0.5'
-                                                                                      decimals = 2 ) ).
+                                                                                     decimals = 2 ) ).
     cl_abap_unit_assert=>assert_equals( exp = `20`
                                         act = zabapdoc_cl_adoc_chart_format=>number( val      = 20
-                                                                                      decimals = 0 ) ).
+                                                                                     decimals = 0 ) ).
 
   ENDMETHOD.
 
@@ -94,10 +94,10 @@ CLASS ltcl_format IMPLEMENTATION.
     " half away from zero
     cl_abap_unit_assert=>assert_equals( exp = `3`
                                         act = zabapdoc_cl_adoc_chart_format=>number( val      = '2.5'
-                                                                                      decimals = 0 ) ).
+                                                                                     decimals = 0 ) ).
     cl_abap_unit_assert=>assert_equals( exp = `-3`
                                         act = zabapdoc_cl_adoc_chart_format=>number( val      = '-2.5'
-                                                                                      decimals = 0 ) ).
+                                                                                     decimals = 0 ) ).
     cl_abap_unit_assert=>assert_equals( exp = `0.13`
                                         act = zabapdoc_cl_adoc_chart_format=>number( '0.125' ) ).
     cl_abap_unit_assert=>assert_equals( exp = `1.01`
@@ -162,10 +162,10 @@ CLASS ltcl_format IMPLEMENTATION.
 
     cl_abap_unit_assert=>assert_equals( exp = `0.000001`
                                         act = zabapdoc_cl_adoc_chart_format=>number( val      = '0.000001'
-                                                                                      decimals = 6 ) ).
+                                                                                     decimals = 6 ) ).
     cl_abap_unit_assert=>assert_equals( exp = `-0.000025`
                                         act = zabapdoc_cl_adoc_chart_format=>number( val      = '-0.000025'
-                                                                                      decimals = 6 ) ).
+                                                                                     decimals = 6 ) ).
     " too small for 2 decimals
     cl_abap_unit_assert=>assert_equals( exp = `0`
                                         act = zabapdoc_cl_adoc_chart_format=>number( '0.000001' ) ).
@@ -176,7 +176,7 @@ CLASS ltcl_format IMPLEMENTATION.
 
     TRY.
         zabapdoc_cl_adoc_chart_format=>number( val      = '1E25'
-                                                decimals = 0 ).
+                                               decimals = 0 ).
         cl_abap_unit_assert=>fail( `no exception` ).
       CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
         cl_abap_unit_assert=>assert_char_cp( exp = `Number too large*`

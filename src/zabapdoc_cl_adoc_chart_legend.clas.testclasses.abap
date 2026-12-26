@@ -109,7 +109,7 @@ CLASS ltcl_legend IMPLEMENTATION.
   METHOD empty.
 
     DATA(lo_legend) = zabapdoc_cl_adoc_chart_legend=>create( entries = VALUE #( )
-                                                              font    = mo_font ).
+                                                             font    = mo_font ).
     lo_legend->fit( 600 ).
     cl_abap_unit_assert=>assert_equals( exp = 0
                                         act = CONV ty_pixels( lo_legend->height( ) ) ).

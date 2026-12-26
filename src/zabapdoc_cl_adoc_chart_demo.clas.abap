@@ -33,8 +33,8 @@ CLASS zabapdoc_cl_adoc_chart_demo DEFINITION
     TYPES:
       "! A measurement: a price and the units sold of two products at it
       BEGIN OF ty_s_point,
-        price TYPE p LENGTH 15 DECIMALS 2,
-        pumps TYPE i,
+        price  TYPE p LENGTH 15 DECIMALS 2,
+        pumps  TYPE i,
         valves TYPE i,
       END OF ty_s_point.
     TYPES ty_t_point TYPE STANDARD TABLE OF ty_s_point WITH EMPTY KEY.
@@ -141,20 +141,20 @@ CLASS zabapdoc_cl_adoc_chart_demo IMPLEMENTATION.
     CASE to_upper( type ).
       WHEN zabapdoc_cl_adoc_chart=>type-bar.
         result = zabapdoc_cl_adoc_chart=>svg( data   = months( )
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
-                                                                 category = `MONTH`
-                                                                 t_series = companies( )
-                                                                 title    = `Revenue per month`
-                                                                 y_title  = `EUR thousand`
-                                                                 format   = ls_euro ) ).
+                                              config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-bar
+                                                                category = `MONTH`
+                                                                t_series = companies( )
+                                                                title    = `Revenue per month`
+                                                                y_title  = `EUR thousand`
+                                                                format   = ls_euro ) ).
       WHEN zabapdoc_cl_adoc_chart=>type-line.
         result = zabapdoc_cl_adoc_chart=>svg( data   = months( )
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-line
-                                                                 category = `MONTH`
-                                                                 t_series = companies( )
-                                                                 title    = `Revenue per month`
-                                                                 y_title  = `EUR thousand`
-                                                                 format   = ls_euro ) ).
+                                              config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-line
+                                                                category = `MONTH`
+                                                                t_series = companies( )
+                                                                title    = `Revenue per month`
+                                                                y_title  = `EUR thousand`
+                                                                format   = ls_euro ) ).
       WHEN zabapdoc_cl_adoc_chart=>type-area.
         result = zabapdoc_cl_adoc_chart=>svg(
                      data   = months( )
@@ -168,28 +168,28 @@ CLASS zabapdoc_cl_adoc_chart_demo IMPLEMENTATION.
                                        format   = ls_euro ) ).
       WHEN zabapdoc_cl_adoc_chart=>type-pie.
         result = zabapdoc_cl_adoc_chart=>svg( data   = shares( )
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-pie
-                                                                 category = `NAME`
-                                                                 t_series = VALUE #( ( field = `VALUE` label = `Costs` ) )
-                                                                 title    = `Costs by type`
-                                                                 format   = ls_euro ) ).
+                                              config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-pie
+                                                                category = `NAME`
+                                                                t_series = VALUE #( ( field = `VALUE` label = `Costs` ) )
+                                                                title    = `Costs by type`
+                                                                format   = ls_euro ) ).
       WHEN zabapdoc_cl_adoc_chart=>type-donut.
         result = zabapdoc_cl_adoc_chart=>svg( data   = shares( )
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-donut
-                                                                 category = `NAME`
-                                                                 t_series = VALUE #( ( field = `VALUE` label = `EUR thousand` ) )
-                                                                 title    = `Costs by type`
-                                                                 format   = ls_euro ) ).
+                                              config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-donut
+                                                                category = `NAME`
+                                                                t_series = VALUE #( ( field = `VALUE` label = `EUR thousand` ) )
+                                                                title    = `Costs by type`
+                                                                format   = ls_euro ) ).
       WHEN zabapdoc_cl_adoc_chart=>type-scatter.
         result = zabapdoc_cl_adoc_chart=>svg( data   = points( )
-                                               config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-scatter
-                                                                 category = `PRICE`
-                                                                 t_series = VALUE #( ( field = `PUMPS` label = `Pumps` )
-                                                                                     ( field = `VALVES` label = `Valves` ) )
-                                                                 title    = `Units sold by price`
-                                                                 x_title  = `Price in EUR`
-                                                                 y_title  = `Units`
-                                                                 format   = ls_euro ) ).
+                                              config = VALUE #( type     = zabapdoc_cl_adoc_chart=>type-scatter
+                                                                category = `PRICE`
+                                                                t_series = VALUE #( ( field = `PUMPS` label = `Pumps` )
+                                                                                    ( field = `VALVES` label = `Valves` ) )
+                                                                title    = `Units sold by price`
+                                                                x_title  = `Price in EUR`
+                                                                y_title  = `Units`
+                                                                format   = ls_euro ) ).
       WHEN OTHERS.
         RAISE EXCEPTION TYPE zabapdoc_cx_adoc_chart_error
           EXPORTING

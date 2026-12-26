@@ -97,7 +97,7 @@ CLASS zabapdoc_cl_adoc_chart_format IMPLEMENTATION.
     IF lv_decimals > 0.
       lv_part = |{ lv_scaled }|.
       WHILE strlen( lv_part ) < lv_decimals.
-        lv_part = `0` && lv_part.
+        lv_part = |0{ lv_part }|.
       ENDWHILE.
     ENDIF.
     IF lv_trim = abap_true.
@@ -126,7 +126,7 @@ CLASS zabapdoc_cl_adoc_chart_format IMPLEMENTATION.
     ENDIF.
     result = result && format-suffix.
     IF val < 0 AND ( lv_whole > 0 OR lv_scaled > 0 ).
-      result = `-` && result.
+      result = |-{ result }|.
     ENDIF.
 
   ENDMETHOD.

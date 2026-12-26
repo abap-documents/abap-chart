@@ -152,10 +152,10 @@ CLASS zabapdoc_cl_adoc_chart_layout IMPLEMENTATION.
     result->mo_font = font.
     IF title IS NOT INITIAL.
       result->mv_title = zabapdoc_cl_adoc_chart_text=>fit( font  = font
-                                                            val   = title
-                                                            width = width - 2 * margin
-                                                            size  = title_size
-                                                            bold  = abap_true ).
+                                                           val   = title
+                                                           width = width - 2 * margin
+                                                           size  = title_size
+                                                           bold  = abap_true ).
     ENDIF.
 
   ENDMETHOD.
@@ -174,15 +174,15 @@ CLASS zabapdoc_cl_adoc_chart_layout IMPLEMENTATION.
     mo_left = left.
     mo_bottom = bottom.
     mv_left_title = zabapdoc_cl_adoc_chart_text=>fit( font  = mo_font
-                                                       val   = left_title
-                                                       width = mv_width - 2 * margin
-                                                       size  = axis_title_size
-                                                       bold  = abap_true ).
+                                                      val   = left_title
+                                                      width = mv_width - 2 * margin
+                                                      size  = axis_title_size
+                                                      bold  = abap_true ).
     mv_bottom_title = zabapdoc_cl_adoc_chart_text=>fit( font  = mo_font
-                                                         val   = bottom_title
-                                                         width = mv_width - 2 * margin
-                                                         size  = axis_title_size
-                                                         bold  = abap_true ).
+                                                        val   = bottom_title
+                                                        width = mv_width - 2 * margin
+                                                        size  = axis_title_size
+                                                        bold  = abap_true ).
 
   ENDMETHOD.
 
@@ -318,8 +318,8 @@ CLASS zabapdoc_cl_adoc_chart_layout IMPLEMENTATION.
     ENDIF.
 
     DATA(ls_title) = VALUE zabapdoc_if_adoc_chart_draw=>ty_s_style( fill      = zabapdoc_cl_adoc_chart_color=>ink-text
-                                                                     font_size = axis_title_size
-                                                                     bold      = abap_true ).
+                                                                    font_size = axis_title_size
+                                                                    bold      = abap_true ).
     IF mv_left_title IS NOT INITIAL.
       canvas->text( x     = margin
                     y     = mv_left_title_y

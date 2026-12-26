@@ -89,10 +89,10 @@ INTERFACE zabapdoc_if_adoc_chart_draw
   "! A straight line; only the stroke of the style is used
   METHODS line
     IMPORTING
-      x1    TYPE f
-      y1    TYPE f
-      x2    TYPE f
-      y2    TYPE f
+      x1     TYPE f
+      y1     TYPE f
+      x2     TYPE f
+      y2     TYPE f
       !style TYPE ty_s_style.
 
   "! A rectangle
