@@ -14,6 +14,9 @@ Fixes.
 - The description of a pie or donut names the one series it shows and the range of its values. It named every series of the configuration.
 - The trend report raises for a date that is none, such as `20260230`. It sorted between its neighbours, and the columns came out with a negative width.
 - `compact( )` shortens a label to its room with `...`. It was cut after 16 characters without a sign, however narrow, and wide ones ran into the bar.
+- A sparkline of `compact( )` runs from its smallest to its largest amount. It started at zero, so 100 to 102 was a flat line at the top. `kind` and `theme` may be written in lower case; a `kpi` gave an empty string.
+- The trend report has a white background, as the charts of `svg( )` have. Its dark texts were unreadable on a dark page.
+- A slice of a pie or donut that is nearly the whole circle shows `>99 %`. It showed `100 %` next to a slice of `<1 %`.
 
 ## 0.6.0
 

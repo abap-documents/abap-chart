@@ -225,9 +225,10 @@ DATA(lv_waterfall) = zabapdoc_cl_adoc_chart=>compact(
 | `HORIZONTAL` | A bar per row, all from a shared zero |
 | `WATERFALL` | The signed amounts one after the other, each from the sum of those before it |
 | `KPI` | The sum as a number |
-| `SPARKLINE` | A line through the amounts, evenly spaced |
+| `SPARKLINE` | A line through the amounts, evenly spaced, from the smallest at the foot to the largest at the top |
 
-`theme` is `OCEAN` (the default) or `WINE`. A label too long for the room before its bar is shortened
+`theme` is `OCEAN` (the default) or `WINE`; case does not matter for either. The report has no
+background, so that it can stand on a coloured card. A label too long for the room before its bar is shortened
 with `...`. Another `kind`, no row or more than 100 rows return an empty string.
 
 ## Not supported

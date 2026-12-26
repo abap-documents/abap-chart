@@ -5,6 +5,7 @@ CLASS ltcl_trend DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHORT
     METHODS no_date FOR TESTING.
     METHODS one_date FOR TESTING.
     METHODS long_titles FOR TESTING.
+    METHODS background FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_trend IMPLEMENTATION.
@@ -49,6 +50,13 @@ CLASS ltcl_trend IMPLEMENTATION.
                                                         size  = 14 ) }</text>| ) ).
     " the whole title stays in the title element, for a reader of the picture
     cl_abap_unit_assert=>assert_true( xsdbool( lv_svg CS |<title>{ lv_title }</title>| ) ).
+  ENDMETHOD.
+
+  METHOD background.
+    " white below everything, as in the other charts: the dark texts stay readable on a dark page
+    DATA(lv_svg) = zabapdoc_cl_adoc_chart_trend=>svg( VALUE #( ( day = '20260101' volume = 1 ) ( day = '20260102' volume = 2 ) ) ).
+    cl_abap_unit_assert=>assert_char_cp( exp = `*</desc>*<rect x="0" y="0" width="800" height="380" fill="##FFFFFF"/>*<text*`
+                                         act = lv_svg ).
   ENDMETHOD.
 
   METHOD no_date.

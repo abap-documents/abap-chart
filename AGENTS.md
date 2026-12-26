@@ -337,7 +337,7 @@ Choices TODO.md left open, and what was taken.
   slice of 100 % is a whole circle of two half arcs, and one of 99 % or more has two arcs as
   well: the ends of a single one would round to nearly - or exactly - the same point, and an
   arc between equal points is not drawn. The percentage (0 decimals, the caller's
-  decimal separator, `<1 %` below a half) stands at 65 % of the radius when the box of the
+  decimal separator, `<1 %` below a half, `>99 %` where a slice short of the circle would round to 100) stands at 65 % of the radius when the box of the
   text, 2 pixels larger all round, lies inside the slice - within the circle and within its
   angles; else only the legend has it. The legend names every slice as `Category (42 %)`.
   Zero values are left out of slices and legend; a negative value raises with its category;

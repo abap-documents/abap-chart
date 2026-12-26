@@ -116,6 +116,11 @@ CLASS zabapdoc_cl_adoc_chart_trend IMPLEMENTATION.
                       height      = 380
                       title       = title
                       description = |{ left_title } in columns, { right_title } as a line by date| ).
+    lo_canvas->rect( x      = 0
+                     y      = 0
+                     width  = 800
+                     height = 380
+                     style  = VALUE #( fill = zabapdoc_cl_adoc_chart_color=>ink-background ) ).
     " the titles shortened to their room: the title to the width of the picture, the titles of the
     " scales to half of it each, with a gap between them
     DATA lo_font TYPE REF TO zabapdoc_if_adoc_chart_font.
