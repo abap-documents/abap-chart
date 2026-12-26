@@ -50,79 +50,184 @@ CLASS ltcl_legend IMPLEMENTATION.
 
   METHOD setup.
 
-    mo_font = NEW ltd_font( ).
+    CREATE OBJECT mo_font TYPE ltd_font.
 
   ENDMETHOD.
 
   METHOD one_row.
 
     " ACME GmbH 54 and Example AG 60, each with swatch and spacing: 70, 76
-    DATA(lo_legend) = zabapdoc_cl_adoc_chart_legend=>create(
-                          entries = VALUE #( ( label = `ACME GmbH` color = `#004488` )
-                                             ( label = `Example AG` color = `#DDAA33` ) )
+    DATA temp1 TYPE zabapdoc_cl_adoc_chart_legend=>ty_t_entry.
+    DATA temp2 LIKE LINE OF temp1.
+    DATA lo_legend TYPE REF TO zabapdoc_cl_adoc_chart_legend.
+    DATA temp3 TYPE zabapdoc_cl_adoc_chart_legend=>ty_t_placed.
+    DATA temp4 LIKE LINE OF temp3.
+    DATA temp5 TYPE ty_pixels.
+    CLEAR temp1.
+    temp2-label = `ACME GmbH`.
+    temp2-color = `#004488`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-label = `Example AG`.
+    temp2-color = `#DDAA33`.
+    INSERT temp2 INTO TABLE temp1.
+    lo_legend = zabapdoc_cl_adoc_chart_legend=>create(
+                          entries = temp1
                           font    = mo_font ).
     lo_legend->fit( 600 ).
+    CLEAR temp3.
+    temp4-index = 1.
+    temp4-row = 1.
+    temp4-x = 0.
+    temp4-label = `ACME GmbH`.
+    temp4-width = 70.
+    INSERT temp4 INTO TABLE temp3.
+    temp4-index = 2.
+    temp4-row = 1.
+    temp4-x = 88.
+    temp4-label = `Example AG`.
+    temp4-width = 76.
+    INSERT temp4 INTO TABLE temp3.
     cl_abap_unit_assert=>assert_equals(
-        exp = VALUE zabapdoc_cl_adoc_chart_legend=>ty_t_placed(
-                  ( index = 1 row = 1 x = 0  label = `ACME GmbH`  width = 70 )
-                  ( index = 2 row = 1 x = 88 label = `Example AG` width = 76 ) )
+        exp = temp3
         act = lo_legend->placed( ) ).
+    temp5 = lo_legend->height( ).
     cl_abap_unit_assert=>assert_equals( exp = '14.4'
-                                        act = CONV ty_pixels( lo_legend->height( ) ) ).
+                                        act = temp5 ).
 
   ENDMETHOD.
 
   METHOD two_rows.
 
     " 70 + 18 + 76 = 164 do not fit 150: the second entry starts a row
-    DATA(lo_legend) = zabapdoc_cl_adoc_chart_legend=>create(
-                          entries = VALUE #( ( label = `ACME GmbH` color = `#004488` )
-                                             ( label = `Example AG` color = `#DDAA33` )
-                                             ( label = `Q3` color = `#BB5566` ) )
+    DATA temp6 TYPE zabapdoc_cl_adoc_chart_legend=>ty_t_entry.
+    DATA temp7 LIKE LINE OF temp6.
+    DATA lo_legend TYPE REF TO zabapdoc_cl_adoc_chart_legend.
+    DATA temp8 TYPE zabapdoc_cl_adoc_chart_legend=>ty_t_placed.
+    DATA temp9 LIKE LINE OF temp8.
+    DATA temp10 TYPE ty_pixels.
+    CLEAR temp6.
+    temp7-label = `ACME GmbH`.
+    temp7-color = `#004488`.
+    INSERT temp7 INTO TABLE temp6.
+    temp7-label = `Example AG`.
+    temp7-color = `#DDAA33`.
+    INSERT temp7 INTO TABLE temp6.
+    temp7-label = `Q3`.
+    temp7-color = `#BB5566`.
+    INSERT temp7 INTO TABLE temp6.
+    lo_legend = zabapdoc_cl_adoc_chart_legend=>create(
+                          entries = temp6
                           font    = mo_font ).
     lo_legend->fit( 150 ).
+    CLEAR temp8.
+    temp9-index = 1.
+    temp9-row = 1.
+    temp9-x = 0.
+    temp9-label = `ACME GmbH`.
+    temp9-width = 70.
+    INSERT temp9 INTO TABLE temp8.
+    temp9-index = 2.
+    temp9-row = 2.
+    temp9-x = 0.
+    temp9-label = `Example AG`.
+    temp9-width = 76.
+    INSERT temp9 INTO TABLE temp8.
+    temp9-index = 3.
+    temp9-row = 2.
+    temp9-x = 94.
+    temp9-label = `Q3`.
+    temp9-width = 28.
+    INSERT temp9 INTO TABLE temp8.
     cl_abap_unit_assert=>assert_equals(
-        exp = VALUE zabapdoc_cl_adoc_chart_legend=>ty_t_placed(
-                  ( index = 1 row = 1 x = 0  label = `ACME GmbH`  width = 70 )
-                  ( index = 2 row = 2 x = 0  label = `Example AG` width = 76 )
-                  ( index = 3 row = 2 x = 94 label = `Q3`         width = 28 ) )
+        exp = temp8
         act = lo_legend->placed( ) ).
+    temp10 = lo_legend->height( ).
     cl_abap_unit_assert=>assert_equals( exp = '28.8'
-                                        act = CONV ty_pixels( lo_legend->height( ) ) ).
+                                        act = temp10 ).
 
   ENDMETHOD.
 
   METHOD wider_than_chart.
 
     " 100 wide: 84 for the label, 14 characters with ...
-    DATA(lo_legend) = zabapdoc_cl_adoc_chart_legend=>create(
-                          entries = VALUE #( ( label = `Internationalization Holding GmbH` color = `#004488` ) )
+    DATA temp11 TYPE zabapdoc_cl_adoc_chart_legend=>ty_t_entry.
+    DATA temp12 LIKE LINE OF temp11.
+    DATA lo_legend TYPE REF TO zabapdoc_cl_adoc_chart_legend.
+    DATA lt_placed TYPE zabapdoc_cl_adoc_chart_legend=>ty_t_placed.
+    FIELD-SYMBOLS <temp13> LIKE LINE OF lt_placed.
+    DATA temp14 LIKE sy-tabix.
+    FIELD-SYMBOLS <temp15> LIKE LINE OF lt_placed.
+    DATA temp16 LIKE sy-tabix.
+    DATA temp1 TYPE xsdboolean.
+    CLEAR temp11.
+    temp12-label = `Internationalization Holding GmbH`.
+    temp12-color = `#004488`.
+    INSERT temp12 INTO TABLE temp11.
+    lo_legend = zabapdoc_cl_adoc_chart_legend=>create(
+                          entries = temp11
                           font    = mo_font ).
     lo_legend->fit( 100 ).
-    DATA(lt_placed) = lo_legend->placed( ).
+    lt_placed = lo_legend->placed( ).
+    temp14 = sy-tabix.
+    READ TABLE lt_placed INDEX 1 ASSIGNING <temp13>.
+    sy-tabix = temp14.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
     cl_abap_unit_assert=>assert_equals( exp = `Internation...`
-                                        act = lt_placed[ 1 ]-label ).
-    cl_abap_unit_assert=>assert_true( xsdbool( lt_placed[ 1 ]-width <= 100 ) ).
+                                        act = <temp13>-label ).
+    temp16 = sy-tabix.
+    READ TABLE lt_placed INDEX 1 ASSIGNING <temp15>.
+    sy-tabix = temp16.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    temp1 = boolc( <temp15>-width <= 100 ).
+    cl_abap_unit_assert=>assert_true( temp1 ).
 
   ENDMETHOD.
 
   METHOD empty.
 
-    DATA(lo_legend) = zabapdoc_cl_adoc_chart_legend=>create( entries = VALUE #( )
+    DATA temp17 TYPE zabapdoc_cl_adoc_chart_legend=>ty_t_entry.
+    DATA lo_legend TYPE REF TO zabapdoc_cl_adoc_chart_legend.
+    DATA temp18 TYPE ty_pixels.
+    CLEAR temp17.
+    lo_legend = zabapdoc_cl_adoc_chart_legend=>create( entries = temp17
                                                              font    = mo_font ).
     lo_legend->fit( 600 ).
+    temp18 = lo_legend->height( ).
     cl_abap_unit_assert=>assert_equals( exp = 0
-                                        act = CONV ty_pixels( lo_legend->height( ) ) ).
+                                        act = temp18 ).
 
   ENDMETHOD.
 
   METHOD draw.
 
-    DATA(lo_svg) = NEW zabapdoc_cl_adoc_chart_svg( ).
-    DATA(lo_canvas) = CAST zabapdoc_if_adoc_chart_draw( lo_svg ).
-    DATA(lo_legend) = zabapdoc_cl_adoc_chart_legend=>create(
-                          entries = VALUE #( ( label = `ACME GmbH` color = `#004488` )
-                                             ( label = `Example AG` color = `#DDAA33` ) )
+    DATA lo_svg TYPE REF TO zabapdoc_cl_adoc_chart_svg.
+    DATA temp19 TYPE REF TO zabapdoc_if_adoc_chart_draw.
+    DATA lo_canvas LIKE temp19.
+    DATA temp20 TYPE zabapdoc_cl_adoc_chart_legend=>ty_t_entry.
+    DATA temp21 LIKE LINE OF temp20.
+    DATA lo_legend TYPE REF TO zabapdoc_cl_adoc_chart_legend.
+    DATA temp22 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_box.
+    TYPES temp2 TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+DATA lt_line TYPE temp2.
+    DATA temp23 TYPE string_table.
+    DATA temp1 TYPE string_table.
+    DATA lv_line LIKE LINE OF lt_line.
+    CREATE OBJECT lo_svg TYPE zabapdoc_cl_adoc_chart_svg.
+    temp19 ?= lo_svg.
+    lo_canvas = temp19.
+    CLEAR temp20.
+    temp21-label = `ACME GmbH`.
+    temp21-color = `#004488`.
+    INSERT temp21 INTO TABLE temp20.
+    temp21-label = `Example AG`.
+    temp21-color = `#DDAA33`.
+    INSERT temp21 INTO TABLE temp20.
+    lo_legend = zabapdoc_cl_adoc_chart_legend=>create(
+                          entries = temp20
                           font    = mo_font ).
     lo_legend->fit( 600 ).
     lo_canvas->begin( width       = 640
@@ -130,17 +235,27 @@ CLASS ltcl_legend IMPLEMENTATION.
                       title       = ``
                       description = `` ).
     " the row of 164 centred in 600 from 20: it starts at 238
+    CLEAR temp22.
+    temp22-x = 20.
+    temp22-y = 370.
+    temp22-width = 600.
+    temp22-height = '14.4'.
     lo_legend->draw( canvas = lo_canvas
-                     box    = VALUE #( x = 20 y = 370 width = 600 height = '14.4' ) ).
+                     box    = temp22 ).
     lo_canvas->end( ).
-    SPLIT lo_svg->result( ) AT |\n| INTO TABLE DATA(lt_line).
+    SPLIT lo_svg->result( ) AT |\n| INTO TABLE lt_line.
+    CLEAR temp23.
+    INSERT `<rect x="238" y="372.2" width="10" height="10" fill="#004488"/>` INTO TABLE temp23.
+    INSERT `<text x="254" y="381.51" font-size="12" fill="#444444">ACME GmbH</text>` INTO TABLE temp23.
+    INSERT `<rect x="326" y="372.2" width="10" height="10" fill="#DDAA33"/>` INTO TABLE temp23.
+    INSERT `<text x="342" y="381.51" font-size="12" fill="#444444">Example AG</text>` INTO TABLE temp23.
+    CLEAR temp1.
+    LOOP AT lt_line INTO lv_line WHERE table_line CP `<rect*` OR table_line CP `<text*`.
+      INSERT lv_line INTO TABLE temp1.
+    ENDLOOP.
     cl_abap_unit_assert=>assert_equals(
-        exp = VALUE string_table( ( `<rect x="238" y="372.2" width="10" height="10" fill="#004488"/>` )
-                                  ( `<text x="254" y="381.51" font-size="12" fill="#444444">ACME GmbH</text>` )
-                                  ( `<rect x="326" y="372.2" width="10" height="10" fill="#DDAA33"/>` )
-                                  ( `<text x="342" y="381.51" font-size="12" fill="#444444">Example AG</text>` ) )
-        act = VALUE string_table( FOR lv_line IN lt_line WHERE ( table_line CP `<rect*` OR table_line CP `<text*` )
-                                  ( lv_line ) ) ).
+        exp = temp23
+        act = temp1 ).
 
   ENDMETHOD.
 

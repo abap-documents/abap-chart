@@ -111,33 +111,53 @@ CLASS zabapdoc_cl_adoc_chart_color IMPLEMENTATION.
 
   METHOD palette.
 
-    result = VALUE #( ( `#004488` ) ( `#DDAA33` ) ( `#BB5566` )
-                      ( `#88CCEE` ) ( `#117733` ) ( `#882255` ) ( `#999933` ) ( `#AA4499` ) ).
+    DATA temp3 TYPE string_table.
+    CLEAR temp3.
+    INSERT `#004488` INTO TABLE temp3.
+    INSERT `#DDAA33` INTO TABLE temp3.
+    INSERT `#BB5566` INTO TABLE temp3.
+    INSERT `#88CCEE` INTO TABLE temp3.
+    INSERT `#117733` INTO TABLE temp3.
+    INSERT `#882255` INTO TABLE temp3.
+    INSERT `#999933` INTO TABLE temp3.
+    INSERT `#AA4499` INTO TABLE temp3.
+    result = temp3.
 
   ENDMETHOD.
 
   METHOD series.
 
-    DATA(lt_palette) = palette.
+    DATA lt_palette LIKE palette.
+    FIELD-SYMBOLS <temp5> LIKE LINE OF lt_palette.
+    DATA temp6 LIKE sy-tabix.
+    lt_palette = palette.
     IF lt_palette IS INITIAL.
       lt_palette = palette( ).
     ENDIF.
-    result = lt_palette[ ( nmax( val1 = 1
-                                 val2 = index ) - 1 ) MOD lines( lt_palette ) + 1 ].
+    temp6 = sy-tabix.
+    READ TABLE lt_palette INDEX ( nmax( val1 = 1 val2 = index ) - 1 ) MOD lines( lt_palette ) + 1 ASSIGNING <temp5>.
+    sy-tabix = temp6.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    result = <temp5>.
 
   ENDMETHOD.
 
   METHOD channel.
 
-    DATA(lv_hex) = to_upper( val ).
+    DATA lv_hex TYPE string.
+    DATA lv_high TYPE i.
+    DATA lv_low TYPE i.
+    lv_hex = to_upper( val ).
     IF strlen( lv_hex ) < 7.
       RETURN.
     ENDIF.
-    DATA(lv_high) = find( val = `0123456789ABCDEF`
+    lv_high = find( val = `0123456789ABCDEF`
                           sub = substring( val = lv_hex
                                            off = index * 2 - 1
                                            len = 1 ) ).
-    DATA(lv_low) = find( val = `0123456789ABCDEF`
+    lv_low = find( val = `0123456789ABCDEF`
                          sub = substring( val = lv_hex
                                           off = index * 2
                                           len = 1 ) ).
@@ -163,6 +183,7 @@ CLASS zabapdoc_cl_adoc_chart_color IMPLEMENTATION.
 
     DATA lv_value  TYPE f.
     DATA lv_weight TYPE f.
+      DATA temp7 TYPE f.
 
     DO 3 TIMES.
       lv_value = channel( val   = val
@@ -172,7 +193,15 @@ CLASS zabapdoc_cl_adoc_chart_color IMPLEMENTATION.
       ELSE.
         lv_value = ( ( lv_value + '0.055' ) / '1.055' ) ** '2.4'.
       ENDIF.
-      lv_weight = SWITCH #( sy-index WHEN 1 THEN '0.2126' WHEN 2 THEN '0.7152' ELSE '0.0722' ).
+      CASE sy-index.
+        WHEN 1.
+          temp7 = '0.2126'.
+        WHEN 2.
+          temp7 = '0.7152'.
+        WHEN OTHERS.
+          temp7 = '0.0722'.
+      ENDCASE.
+      lv_weight = temp7.
       result = result + lv_weight * lv_value.
     ENDDO.
 
@@ -211,7 +240,8 @@ CLASS zabapdoc_cl_adoc_chart_color IMPLEMENTATION.
 
   METHOD on.
 
-    DATA(lv_fill) = luminance( fill ).
+    DATA lv_fill TYPE f.
+    lv_fill = luminance( fill ).
     IF contrast( one   = lv_fill
                  other = luminance( ink-light ) ) >= contrast( one   = lv_fill
                                                                other = luminance( ink-dark ) ).

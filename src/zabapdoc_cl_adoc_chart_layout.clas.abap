@@ -146,7 +146,7 @@ CLASS zabapdoc_cl_adoc_chart_layout IMPLEMENTATION.
 
   METHOD create.
 
-    result = NEW #( ).
+    CREATE OBJECT result.
     result->mv_width = width.
     result->mv_height = height.
     result->mo_font = font.
@@ -219,31 +219,41 @@ CLASS zabapdoc_cl_adoc_chart_layout IMPLEMENTATION.
   METHOD legend_box.
 
     IF mo_legend IS NOT BOUND.
-      result = VALUE #( x = margin y = mv_height - margin width = mv_width - 2 * margin ).
+      CLEAR result.
+      result-x = margin.
+      result-y = mv_height - margin.
+      result-width = mv_width - 2 * margin.
       RETURN.
     ENDIF.
-    result = VALUE #( x      = margin
-                      y      = mv_height - margin - mo_legend->height( )
-                      width  = mv_width - 2 * margin
-                      height = mo_legend->height( ) ).
+    CLEAR result.
+    result-x = margin.
+    result-y = mv_height - margin - mo_legend->height( ).
+    result-width = mv_width - 2 * margin.
+    result-height = mo_legend->height( ).
 
   ENDMETHOD.
 
   METHOD area.
 
-    result = VALUE #( x      = margin
-                      y      = top( )
-                      width  = nmax( val1 = 1
-                                     val2 = mv_width - 2 * margin )
-                      height = nmax( val1 = 1
-                                     val2 = bottom( ) - top( ) ) ).
+    CLEAR result.
+    result-x = margin.
+    result-y = top( ).
+    result-width = nmax( val1 = 1
+val2 = mv_width - 2 * margin ).
+    result-height = nmax( val1 = 1
+val2 = bottom( ) - top( ) ).
 
   ENDMETHOD.
 
   METHOD box.
 
-    DATA(lv_top) = top( ).
-    DATA(lv_bottom) = bottom( ).
+    DATA lv_top TYPE f.
+    DATA lv_bottom TYPE f.
+    DATA lv_x TYPE f.
+    DATA lv_right TYPE f.
+    DATA lv_y TYPE f.
+    lv_top = top( ).
+    lv_bottom = bottom( ).
 
     IF mv_left_title IS NOT INITIAL.
       mv_left_title_y = lv_top + axis_title_size * zabapdoc_cl_adoc_chart_text=>cap_height.
@@ -256,19 +266,20 @@ CLASS zabapdoc_cl_adoc_chart_layout IMPLEMENTATION.
     ENDIF.
 
     " the labels of the axes beside the plot, and what they reach beyond it
-    DATA(lv_x) = margin + nmax( val1 = mo_left->room( )
+    lv_x = margin + nmax( val1 = mo_left->room( )
                                 val2 = mo_bottom->overhang_start( ) ).
-    DATA(lv_right) = mv_width - margin - mo_bottom->overhang_end( ).
-    DATA(lv_y) = lv_top + mo_left->overhang_start( ).
+    lv_right = mv_width - margin - mo_bottom->overhang_end( ).
+    lv_y = lv_top + mo_left->overhang_start( ).
     lv_bottom = lv_bottom - nmax( val1 = mo_bottom->room( )
                                   val2 = mo_left->overhang_end( ) ).
 
-    result = VALUE #( x      = lv_x
-                      y      = lv_y
-                      width  = nmax( val1 = 1
-                                     val2 = lv_right - lv_x )
-                      height = nmax( val1 = 1
-                                     val2 = lv_bottom - lv_y ) ).
+    CLEAR result.
+    result-x = lv_x.
+    result-y = lv_y.
+    result-width = nmax( val1 = 1
+val2 = lv_right - lv_x ).
+    result-height = nmax( val1 = 1
+val2 = lv_bottom - lv_y ).
 
   ENDMETHOD.
 
@@ -292,20 +303,30 @@ CLASS zabapdoc_cl_adoc_chart_layout IMPLEMENTATION.
 
   METHOD draw.
 
+    DATA temp14 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+      DATA temp15 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA temp16 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA ls_title LIKE temp16.
+      DATA lv_half TYPE f.
+      DATA lv_center TYPE f.
+    CLEAR temp14.
+    temp14-fill = zabapdoc_cl_adoc_chart_color=>ink-background.
     canvas->rect( x      = 0
                   y      = 0
                   width  = mv_width
                   height = mv_height
-                  style  = VALUE #( fill = zabapdoc_cl_adoc_chart_color=>ink-background ) ).
+                  style  = temp14 ).
 
     IF mv_title IS NOT INITIAL.
+      CLEAR temp15.
+      temp15-fill = zabapdoc_cl_adoc_chart_color=>ink-title.
+      temp15-font_size = title_size.
+      temp15-bold = abap_true.
+      temp15-anchor = zabapdoc_if_adoc_chart_draw=>anchor-middle.
       canvas->text( x     = mv_width / 2
                     y     = margin + title_size * zabapdoc_cl_adoc_chart_text=>cap_height
                     val   = mv_title
-                    style = VALUE #( fill      = zabapdoc_cl_adoc_chart_color=>ink-title
-                                     font_size = title_size
-                                     bold      = abap_true
-                                     anchor    = zabapdoc_if_adoc_chart_draw=>anchor-middle ) ).
+                    style = temp15 ).
     ENDIF.
 
     IF mo_legend IS BOUND.
@@ -317,9 +338,11 @@ CLASS zabapdoc_cl_adoc_chart_layout IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    DATA(ls_title) = VALUE zabapdoc_if_adoc_chart_draw=>ty_s_style( fill      = zabapdoc_cl_adoc_chart_color=>ink-text
-                                                                    font_size = axis_title_size
-                                                                    bold      = abap_true ).
+    CLEAR temp16.
+    temp16-fill = zabapdoc_cl_adoc_chart_color=>ink-text.
+    temp16-font_size = axis_title_size.
+    temp16-bold = abap_true.
+    ls_title = temp16.
     IF mv_left_title IS NOT INITIAL.
       canvas->text( x     = margin
                     y     = mv_left_title_y
@@ -329,10 +352,10 @@ CLASS zabapdoc_cl_adoc_chart_layout IMPLEMENTATION.
     IF mv_bottom_title IS NOT INITIAL.
       ls_title-anchor = zabapdoc_if_adoc_chart_draw=>anchor-middle.
       " centred under the plot, as far as the picture allows
-      DATA(lv_half) = mo_font->width( val  = mv_bottom_title
+      lv_half = mo_font->width( val  = mv_bottom_title
                                       size = axis_title_size
                                       bold = abap_true ) / 2.
-      DATA(lv_center) = nmin( val1 = mv_width - margin - lv_half
+      lv_center = nmin( val1 = mv_width - margin - lv_half
                               val2 = nmax( val1 = margin + lv_half
                                            val2 = ms_plot-x + ms_plot-width / 2 ) ).
       canvas->text( x     = lv_center

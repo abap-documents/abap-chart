@@ -21,7 +21,7 @@ CLASS zabapdoc_cl_adoc_chart DEFINITION
              label  TYPE string,
              amount TYPE p LENGTH 12 DECIMALS 2,
            END OF ty_step,
-           ty_steps TYPE STANDARD TABLE OF ty_step WITH EMPTY KEY.
+           ty_steps TYPE STANDARD TABLE OF ty_step WITH DEFAULT KEY.
     "! Draw up to 100 observations as a compact report using a shared zero axis;
     "! a sparkline runs from the smallest to the largest amount. The report has
     "! no background, so that it can stand on a coloured card.
@@ -86,7 +86,7 @@ CLASS zabapdoc_cl_adoc_chart DEFINITION
         "! its colour, #RRGGBB; empty: from the palette
         color TYPE string,
       END OF ty_s_series.
-    TYPES ty_t_series TYPE STANDARD TABLE OF ty_s_series WITH EMPTY KEY.
+    TYPES ty_t_series TYPE STANDARD TABLE OF ty_s_series WITH DEFAULT KEY.
 
     TYPES:
       "! What the chart is to show and how
@@ -128,7 +128,7 @@ CLASS zabapdoc_cl_adoc_chart DEFINITION
         hole        TYPE i,
       END OF ty_s_config.
 
-    TYPES ty_t_value TYPE STANDARD TABLE OF f WITH EMPTY KEY.
+    TYPES ty_t_value TYPE STANDARD TABLE OF f WITH DEFAULT KEY.
 
     TYPES:
       "! A series as read from the table
@@ -139,7 +139,7 @@ CLASS zabapdoc_cl_adoc_chart DEFINITION
         "! a value per category
         t_value TYPE ty_t_value,
       END OF ty_s_data_series.
-    TYPES ty_t_data_series TYPE STANDARD TABLE OF ty_s_data_series WITH EMPTY KEY.
+    TYPES ty_t_data_series TYPE STANDARD TABLE OF ty_s_data_series WITH DEFAULT KEY.
 
     TYPES:
       "! The table as a chart sees it
@@ -239,7 +239,8 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
 
   METHOD svg.
 
-    DATA(lo_svg) = NEW zabapdoc_cl_adoc_chart_svg( ).
+    DATA lo_svg TYPE REF TO zabapdoc_cl_adoc_chart_svg.
+    CREATE OBJECT lo_svg TYPE zabapdoc_cl_adoc_chart_svg.
     draw( data   = data
           config = config
           canvas = lo_svg
@@ -252,7 +253,17 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
 
     DATA lo_font TYPE REF TO zabapdoc_if_adoc_chart_font.
 
-    DATA(ls_config) = config.
+    DATA ls_config LIKE config.
+    DATA ls_data TYPE zabapdoc_cl_adoc_chart=>ty_s_data.
+    DATA temp159 TYPE f.
+    DATA temp142 TYPE f.
+    DATA temp103 TYPE string.
+      DATA temp160 TYPE f.
+      DATA temp143 TYPE f.
+      DATA lo_layout TYPE REF TO zabapdoc_cl_adoc_chart_layout.
+      DATA ls_area TYPE zabapdoc_if_adoc_chart_draw=>ty_s_box.
+      DATA temp161 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    ls_config = config.
     ls_config-type = to_upper( ls_config-type ).
     IF ls_config-width <= 0.
       ls_config-width = default_width.
@@ -273,34 +284,43 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
     ENDIF.
     lo_font = font.
     IF lo_font IS NOT BOUND.
-      lo_font = NEW zabapdoc_cl_adoc_chart_text( ).
+      CREATE OBJECT lo_font TYPE zabapdoc_cl_adoc_chart_text.
     ENDIF.
 
-    DATA(ls_data) = read( data   = data
+    ls_data = read( data   = data
                           config = ls_config ).
 
-    canvas->begin( width       = CONV f( ls_config-width )
-                   height      = CONV f( ls_config-height )
+    temp159 = ls_config-width.
+    temp142 = ls_config-height.
+    IF ls_config-description IS INITIAL.
+      temp103 = describe( data = ls_data
+config = ls_config ).
+    ELSE.
+      temp103 = ls_config-description.
+    ENDIF.
+    canvas->begin( width       = temp159
+                   height      = temp142
                    title       = ls_config-title
-                   description = COND #( WHEN ls_config-description IS INITIAL
-                                         THEN describe( data   = ls_data
-                                                        config = ls_config )
-                                         ELSE ls_config-description ) ).
+                   description = temp103 ).
 
     IF ls_data-t_category IS INITIAL.
       " a chart without data says so
-      DATA(lo_layout) = zabapdoc_cl_adoc_chart_layout=>create( width  = CONV f( ls_config-width )
-                                                               height = CONV f( ls_config-height )
+      temp160 = ls_config-width.
+      temp143 = ls_config-height.
+      lo_layout = zabapdoc_cl_adoc_chart_layout=>create( width  = temp160
+                                                               height = temp143
                                                                font   = lo_font
                                                                title  = ls_config-title ).
       lo_layout->draw( canvas ).
-      DATA(ls_area) = lo_layout->area( ).
+      ls_area = lo_layout->area( ).
+      CLEAR temp161.
+      temp161-fill = zabapdoc_cl_adoc_chart_color=>ink-text.
+      temp161-font_size = zabapdoc_cl_adoc_chart_axis=>label_size.
+      temp161-anchor = zabapdoc_if_adoc_chart_draw=>anchor-middle.
       canvas->text( x     = ls_area-x + ls_area-width / 2
                     y     = ls_area-y + ls_area-height / 2
                     val   = `No data`
-                    style = VALUE #( fill      = zabapdoc_cl_adoc_chart_color=>ink-text
-                                     font_size = zabapdoc_cl_adoc_chart_axis=>label_size
-                                     anchor    = zabapdoc_if_adoc_chart_draw=>anchor-middle ) ).
+                    style = temp161 ).
     ELSEIF ls_config-type = type-scatter.
       zabapdoc_cl_adoc_chart_point=>draw( data   = ls_data
                                           config = ls_config
@@ -334,21 +354,52 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
     DATA lv_any   TYPE abap_bool.
     DATA lt_label TYPE string_table.
 
-    result = SWITCH #( to_upper( config-type )
-                       WHEN type-bar THEN COND #( WHEN config-stacked = abap_true AND config-horizontal = abap_true
-                                                  THEN `Stacked horizontal bar chart`
-                                                  WHEN config-stacked = abap_true
-                                                  THEN `Stacked bar chart`
-                                                  WHEN config-horizontal = abap_true
-                                                  THEN `Horizontal bar chart`
-                                                  ELSE `Bar chart` )
-                       WHEN type-line THEN `Line chart`
-                       WHEN type-pie THEN `Pie chart`
-                       WHEN type-area THEN `Area chart`
-                       WHEN type-donut THEN `Donut chart`
-                       WHEN type-scatter THEN `Scatter chart`
-                       ELSE `Chart` ).
-    DATA(lv_count) = lines( data-t_category ).
+    DATA temp162 TYPE string.
+    DATA temp3 TYPE string.
+        DATA temp144 TYPE string.
+    DATA lv_count TYPE i.
+      DATA temp163 TYPE string.
+      FIELD-SYMBOLS <temp164> LIKE LINE OF data-t_category.
+      DATA temp165 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp166> LIKE LINE OF data-t_category.
+      DATA temp167 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp145> LIKE LINE OF data-t_category.
+      DATA temp146 LIKE sy-tabix.
+    DATA lv_shown TYPE i.
+    DATA ls_series LIKE LINE OF data-t_series.
+      DATA lv_value LIKE LINE OF ls_series-t_value.
+    DATA lv_label TYPE string.
+    DATA lv_low TYPE string.
+    DATA lv_high TYPE string.
+      DATA lv_decimals TYPE i.
+    temp3 = to_upper( config-type ).
+    CASE temp3.
+      WHEN type-bar.
+        IF config-stacked = abap_true AND config-horizontal = abap_true.
+          temp144 = `Stacked horizontal bar chart`.
+        ELSEIF config-stacked = abap_true.
+          temp144 = `Stacked bar chart`.
+        ELSEIF config-horizontal = abap_true.
+          temp144 = `Horizontal bar chart`.
+        ELSE.
+          temp144 = `Bar chart`.
+        ENDIF.
+        temp162 = temp144.
+      WHEN type-line.
+        temp162 = `Line chart`.
+      WHEN type-pie.
+        temp162 = `Pie chart`.
+      WHEN type-area.
+        temp162 = `Area chart`.
+      WHEN type-donut.
+        temp162 = `Donut chart`.
+      WHEN type-scatter.
+        temp162 = `Scatter chart`.
+      WHEN OTHERS.
+        temp162 = `Chart`.
+    ENDCASE.
+    result = temp162.
+    lv_count = lines( data-t_category ).
     IF lv_count = 0.
       result = |{ result } without data.|.
       RETURN.
@@ -356,21 +407,44 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
 
     IF to_upper( config-type ) = type-scatter.
       " the positions are numbers: no first and last
-      result = |{ result }: { lv_count } { COND #( WHEN lv_count = 1 THEN `point` ELSE `points` ) } per series|.
+      IF lv_count = 1.
+        temp163 = `point`.
+      ELSE.
+        temp163 = `points`.
+      ENDIF.
+      result = |{ result }: { lv_count } { temp163 } per series|.
     ELSEIF lv_count = 1.
-      result = |{ result }: 1 category ({ data-t_category[ 1 ] })|.
+      temp165 = sy-tabix.
+      READ TABLE data-t_category INDEX 1 ASSIGNING <temp164>.
+      sy-tabix = temp165.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      result = |{ result }: 1 category ({ <temp164> })|.
     ELSE.
-      result = |{ result }: { lv_count } categories from { data-t_category[ 1 ] } to { data-t_category[ lv_count ] }|.
+      temp167 = sy-tabix.
+      READ TABLE data-t_category INDEX 1 ASSIGNING <temp166>.
+      sy-tabix = temp167.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      temp146 = sy-tabix.
+      READ TABLE data-t_category INDEX lv_count ASSIGNING <temp145>.
+      sy-tabix = temp146.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      result = |{ result }: { lv_count } categories from { <temp166> } to { <temp145> }|.
     ENDIF.
 
     " the series and the range of their values; a pie shows the first series only
-    DATA(lv_shown) = lines( data-t_series ).
+    lv_shown = lines( data-t_series ).
     IF lv_shown > 1 AND ( to_upper( config-type ) = type-pie OR to_upper( config-type ) = type-donut ).
       lv_shown = 1.
     ENDIF.
-    LOOP AT data-t_series INTO DATA(ls_series) TO lv_shown.
+    LOOP AT data-t_series INTO ls_series TO lv_shown.
       INSERT ls_series-label INTO TABLE lt_label.
-      LOOP AT ls_series-t_value INTO DATA(lv_value).
+      LOOP AT ls_series-t_value INTO lv_value.
         IF lv_any = abap_false OR lv_value < lv_min.
           lv_min = lv_value.
         ENDIF.
@@ -380,18 +454,18 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
         lv_any = abap_true.
       ENDLOOP.
     ENDLOOP.
-    DATA(lv_label) = concat_lines_of( table = lt_label
+    lv_label = concat_lines_of( table = lt_label
                                       sep   = `, ` ).
     result = |{ result }, { lines( lt_label ) } series ({ lv_label })|.
 
-    DATA(lv_low) = zabapdoc_cl_adoc_chart_format=>number( val    = lv_min
+    lv_low = zabapdoc_cl_adoc_chart_format=>number( val    = lv_min
                                                           format = config-format ).
-    DATA(lv_high) = zabapdoc_cl_adoc_chart_format=>number( val    = lv_max
+    lv_high = zabapdoc_cl_adoc_chart_format=>number( val    = lv_max
                                                            format = config-format ).
     IF lv_low = lv_high AND lv_min <> lv_max AND config-format-fixed = abap_false.
       " two decimals write both alike: the decimals of a step as large as
       " their distance tell them apart
-      DATA(lv_decimals) = zabapdoc_cl_adoc_chart_format=>tick_decimals(
+      lv_decimals = zabapdoc_cl_adoc_chart_format=>tick_decimals(
                               zabapdoc_cl_adoc_chart_scale=>linear( min   = lv_min
                                                                     max   = lv_max
                                                                     count = 1 )->step( ) ).
@@ -414,6 +488,18 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
 
     DATA lv_value TYPE f.
     DATA lv_row   TYPE i.
+    DATA lv_color LIKE LINE OF config-t_color.
+    DATA ls_series LIKE LINE OF config-t_series.
+      DATA temp168 TYPE zabapdoc_cl_adoc_chart=>ty_s_data_series.
+      DATA temp147 TYPE zabapdoc_cl_adoc_chart=>ty_s_data_series-label.
+      DATA temp148 TYPE string.
+        DATA temp169 LIKE LINE OF result-t_category.
+        DATA temp170 TYPE string.
+        DATA temp171 LIKE LINE OF result-t_category.
+        DATA lv_series LIKE sy-tabix.
+        DATA temp172 TYPE string.
+            DATA lx_conversion TYPE REF TO cx_sy_conversion_error.
+        FIELD-SYMBOLS <ls_series> TYPE zabapdoc_cl_adoc_chart=>ty_s_data_series.
 
     IF config-t_series IS INITIAL.
       RAISE EXCEPTION TYPE zabapdoc_cx_adoc_chart_error
@@ -421,21 +507,30 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
           val = `Chart: no series - name at least one value component in t_series`.
     ENDIF.
 
-    LOOP AT config-t_color INTO DATA(lv_color).
+    LOOP AT config-t_color INTO lv_color.
       check_color( val = lv_color
                    of  = `the palette` ).
     ENDLOOP.
 
-    LOOP AT config-t_series INTO DATA(ls_series).
+    LOOP AT config-t_series INTO ls_series.
       IF ls_series-color IS NOT INITIAL.
         check_color( val = ls_series-color
                      of  = |the series { ls_series-field }| ).
       ENDIF.
-      INSERT VALUE #( label = COND #( WHEN ls_series-label IS INITIAL THEN ls_series-field ELSE ls_series-label )
-                      color = to_upper( COND #( WHEN ls_series-color IS INITIAL
-                                                THEN zabapdoc_cl_adoc_chart_color=>series( index   = sy-tabix
-                                                                                           palette = config-t_color )
-                                                ELSE ls_series-color ) ) ) INTO TABLE result-t_series.
+      CLEAR temp168.
+      IF ls_series-label IS INITIAL.
+        temp147 = ls_series-field.
+      ELSE.
+        temp147 = ls_series-label.
+      ENDIF.
+      temp168-label = temp147.
+      IF ls_series-color IS INITIAL.
+        temp148 = zabapdoc_cl_adoc_chart_color=>series( index = sy-tabix palette = config-t_color ).
+      ELSE.
+        temp148 = ls_series-color.
+      ENDIF.
+      temp168-color = to_upper( temp148 ).
+      INSERT temp168 INTO TABLE result-t_series.
     ENDLOOP.
 
     LOOP AT data ASSIGNING <ls_row>.
@@ -443,22 +538,26 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
       lv_row = lv_row + 1.
 
       IF config-category IS INITIAL.
-        INSERT |{ lv_row }| INTO TABLE result-t_category.
+        temp169 = |{ lv_row }|.
+        INSERT temp169 INTO TABLE result-t_category.
       ELSE.
         UNASSIGN <lv_category>.
-        ASSIGN COMPONENT to_upper( config-category ) OF STRUCTURE <ls_row> TO <lv_category>.
+        temp170 = to_upper( config-category ).
+ASSIGN COMPONENT temp170 OF STRUCTURE <ls_row> TO <lv_category>.
         IF <lv_category> IS NOT ASSIGNED.
           RAISE EXCEPTION TYPE zabapdoc_cx_adoc_chart_error
             EXPORTING
               val = |Chart: the rows have no component { config-category } for the category|.
         ENDIF.
-        INSERT |{ <lv_category> }| INTO TABLE result-t_category.
+        temp171 = |{ <lv_category> }|.
+        INSERT temp171 INTO TABLE result-t_category.
       ENDIF.
 
       LOOP AT config-t_series INTO ls_series.
-        DATA(lv_series) = sy-tabix.
+        lv_series = sy-tabix.
         UNASSIGN <lv_value>.
-        ASSIGN COMPONENT to_upper( ls_series-field ) OF STRUCTURE <ls_row> TO <lv_value>.
+        temp172 = to_upper( ls_series-field ).
+ASSIGN COMPONENT temp172 OF STRUCTURE <ls_row> TO <lv_value>.
         IF <lv_value> IS NOT ASSIGNED.
           RAISE EXCEPTION TYPE zabapdoc_cx_adoc_chart_error
             EXPORTING
@@ -466,13 +565,13 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
         ENDIF.
         TRY.
             lv_value = <lv_value>.
-          CATCH cx_sy_conversion_error INTO DATA(lx_conversion).
+          CATCH cx_sy_conversion_error INTO lx_conversion.
             RAISE EXCEPTION TYPE zabapdoc_cx_adoc_chart_error
               EXPORTING
                 val      = |Chart: the value of { ls_series-field } in row { lv_row } is no number: { <lv_value> }|
                 previous = lx_conversion.
         ENDTRY.
-        ASSIGN result-t_series[ lv_series ] TO FIELD-SYMBOL(<ls_series>).
+        READ TABLE result-t_series INDEX lv_series ASSIGNING <ls_series>.
         INSERT lv_value INTO TABLE <ls_series>-t_value.
       ENDLOOP.
     ENDLOOP.
@@ -503,30 +602,96 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
     DATA lv_x_last TYPE f.
     DATA lv_y_last TYPE f.
 
-    DATA(lv_kind) = to_upper( kind ).
+    DATA lv_kind TYPE string.
+    DATA temp173 TYPE string.
+    DATA lv_accent LIKE temp173.
+    DATA temp174 TYPE i.
+    DATA lv_height LIKE temp174.
+    DATA temp175 TYPE string.
+    DATA lv_noun LIKE temp175.
+    DATA temp176 TYPE f.
+      FIELD-SYMBOLS <temp177> LIKE LINE OF steps.
+      DATA temp178 LIKE sy-tabix.
+      FIELD-SYMBOLS <temp179> LIKE LINE OF steps.
+      DATA temp180 LIKE sy-tabix.
+    DATA ls_step LIKE LINE OF steps.
+      DATA temp181 TYPE f.
+      DATA lv_value LIKE temp181.
+    DATA lv_span TYPE f.
+      DATA temp182 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+      DATA temp183 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+        DATA lv_index TYPE i.
+        DATA temp184 TYPE f.
+        DATA lv_amount LIKE temp184.
+          DATA temp185 TYPE f.
+          DATA lv_x TYPE f.
+          DATA lv_y TYPE f.
+            DATA temp186 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+            DATA temp187 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+          DATA lv_left TYPE f.
+          DATA lv_width TYPE f.
+          DATA temp188 TYPE f.
+          DATA lv_top LIKE temp188.
+          DATA temp189 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+          DATA temp190 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+          DATA temp149 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style-fill.
+    lv_kind = to_upper( kind ).
     IF steps IS INITIAL OR lines( steps ) > 100 OR
        ( lv_kind <> `HORIZONTAL` AND lv_kind <> `WATERFALL` AND lv_kind <> `KPI` AND lv_kind <> `SPARKLINE` ).
       RETURN.
     ENDIF.
 
-    lo_svg = NEW #( ).
+    CREATE OBJECT lo_svg.
     lo_canvas = lo_svg.
-    DATA(lv_accent) = COND string( WHEN to_upper( theme ) = `WINE` THEN `#963742` ELSE `#176657` ).
-    DATA(lv_height) = COND i( WHEN lv_kind = `KPI` OR lv_kind = `SPARKLINE` THEN 120 ELSE lines( steps ) * 32 + 20 ).
-    DATA(lv_noun) = COND string( WHEN lines( steps ) = 1 THEN `observation` ELSE `observations` ).
+    IF to_upper( theme ) = `WINE`.
+      temp173 = `#963742`.
+    ELSE.
+      temp173 = `#176657`.
+    ENDIF.
+    lv_accent = temp173.
+    IF lv_kind = `KPI` OR lv_kind = `SPARKLINE`.
+      temp174 = 120.
+    ELSE.
+      temp174 = lines( steps ) * 32 + 20.
+    ENDIF.
+    lv_height = temp174.
+    IF lines( steps ) = 1.
+      temp175 = `observation`.
+    ELSE.
+      temp175 = `observations`.
+    ENDIF.
+    lv_noun = temp175.
+    temp176 = lv_height.
     lo_canvas->begin( width       = 640
-                      height      = CONV #( lv_height )
+                      height      = temp176
                       title       = lv_kind
                       description = |{ lines( steps ) } { lv_noun }| ).
 
     " the range, zero included but for the course of a sparkline
     IF lv_kind = `SPARKLINE`.
-      lv_low = steps[ 1 ]-amount.
-      lv_high = steps[ 1 ]-amount.
+      temp178 = sy-tabix.
+      READ TABLE steps INDEX 1 ASSIGNING <temp177>.
+      sy-tabix = temp178.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      lv_low = <temp177>-amount.
+      temp180 = sy-tabix.
+      READ TABLE steps INDEX 1 ASSIGNING <temp179>.
+      sy-tabix = temp180.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      lv_high = <temp179>-amount.
     ENDIF.
-    LOOP AT steps INTO DATA(ls_step).
+    LOOP AT steps INTO ls_step.
       lv_total = lv_total + ls_step-amount.
-      DATA(lv_value) = COND f( WHEN lv_kind = `WATERFALL` THEN lv_total ELSE ls_step-amount ).
+      IF lv_kind = `WATERFALL`.
+        temp181 = lv_total.
+      ELSE.
+        temp181 = ls_step-amount.
+      ENDIF.
+      lv_value = temp181.
       IF lv_value < lv_low.
         lv_low = lv_value.
       ENDIF.
@@ -541,64 +706,89 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
       lv_high = nmax( val1 = lv_high
                       val2 = 0 ).
     ENDIF.
-    DATA(lv_span) = lv_high - lv_low.
+    lv_span = lv_high - lv_low.
     IF lv_span = 0.
       lv_span = 1.
     ENDIF.
 
     IF lv_kind = `KPI`.
+      CLEAR temp182.
+      temp182-fill = lv_accent.
+      temp182-font_size = 16.
       lo_canvas->text( x     = 24
                        y     = 34
                        val   = `Total`
-                       style = VALUE #( fill = lv_accent font_size = 16 ) ).
+                       style = temp182 ).
+      CLEAR temp183.
+      temp183-fill = lv_accent.
+      temp183-font_size = 30.
+      temp183-bold = abap_true.
       lo_canvas->text( x     = 24
                        y     = 86
                        val   = |{ lv_total NUMBER = RAW }|
-                       style = VALUE #( fill = lv_accent font_size = 30 bold = abap_true ) ).
+                       style = temp183 ).
     ELSE.
-      lo_font = NEW zabapdoc_cl_adoc_chart_text( ).
+      CREATE OBJECT lo_font TYPE zabapdoc_cl_adoc_chart_text.
       LOOP AT steps INTO ls_step.
-        DATA(lv_index) = sy-tabix - 1.
-        DATA(lv_amount) = CONV f( ls_step-amount ).
+        lv_index = sy-tabix - 1.
+        temp184 = ls_step-amount.
+        lv_amount = temp184.
         IF lv_kind = `SPARKLINE`.
-          DATA(lv_x) = 10 + 620 * CONV f( lv_index ) / nmax( val1 = 1
+          temp185 = lv_index.
+          lv_x = 10 + 620 * temp185 / nmax( val1 = 1
                                                              val2 = lines( steps ) - 1 ).
-          DATA(lv_y) = 110 - 100 * ( lv_amount - lv_low ) / lv_span.
+          lv_y = 110 - 100 * ( lv_amount - lv_low ) / lv_span.
           IF lv_index > 0.
+            CLEAR temp186.
+            temp186-stroke = lv_accent.
+            temp186-stroke_width = 2.
             lo_canvas->line( x1    = lv_x_last
                              x2    = lv_x
                              y1    = lv_y_last
                              y2    = lv_y
-                             style = VALUE #( stroke = lv_accent stroke_width = 2 ) ).
+                             style = temp186 ).
           ELSE.
+            CLEAR temp187.
+            temp187-fill = lv_accent.
             lo_canvas->rect( x      = lv_x
                              y      = lv_y
                              width  = 3
                              height = 3
-                             style  = VALUE #( fill = lv_accent ) ).
+                             style  = temp187 ).
           ENDIF.
           lv_x_last = lv_x.
           lv_y_last = lv_y.
         ELSE.
-          DATA(lv_left) = 164 + ( lv_offset - lv_low ) * 456 / lv_span.
-          DATA(lv_width) = abs( lv_amount ) * 456 / lv_span.
+          lv_left = 164 + ( lv_offset - lv_low ) * 456 / lv_span.
+          lv_width = abs( lv_amount ) * 456 / lv_span.
           IF lv_amount < 0.
             lv_left = lv_left - lv_width.
           ENDIF.
-          DATA(lv_top) = CONV f( 10 + lv_index * 32 ).
+          temp188 = 10 + lv_index * 32.
+          lv_top = temp188.
           " the label shortened to the room before the bars
+          CLEAR temp189.
+          temp189-fill = `#253447`.
+          temp189-font_size = 12.
           lo_canvas->text( x     = 4
                            y     = lv_top + 16
                            val   = zabapdoc_cl_adoc_chart_text=>fit( font  = lo_font
                                                                      val   = ls_step-label
                                                                      width = 156
                                                                      size  = 12 )
-                           style = VALUE #( fill = `#253447` font_size = 12 ) ).
+                           style = temp189 ).
+          CLEAR temp190.
+          IF lv_amount < 0.
+            temp149 = `#B86018`.
+          ELSE.
+            temp149 = lv_accent.
+          ENDIF.
+          temp190-fill = temp149.
           lo_canvas->rect( x      = lv_left
                            y      = lv_top
                            width  = lv_width
                            height = 22
-                           style  = VALUE #( fill = COND #( WHEN lv_amount < 0 THEN `#B86018` ELSE lv_accent ) ) ).
+                           style  = temp190 ).
           IF lv_kind = `WATERFALL`.
             lv_offset = lv_offset + lv_amount.
           ENDIF.

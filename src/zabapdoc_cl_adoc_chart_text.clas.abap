@@ -78,7 +78,7 @@ CLASS zabapdoc_cl_adoc_chart_text DEFINITION
     CONSTANTS other_regular TYPE i VALUE 556.
     CONSTANTS other_bold TYPE i VALUE 611.
 
-    TYPES ty_t_width TYPE STANDARD TABLE OF i WITH EMPTY KEY.
+    TYPES ty_t_width TYPE STANDARD TABLE OF i WITH DEFAULT KEY.
 
     CLASS-DATA gt_regular TYPE ty_t_width.
     CLASS-DATA gt_bold    TYPE ty_t_width.
@@ -113,9 +113,13 @@ CLASS zabapdoc_cl_adoc_chart_text IMPLEMENTATION.
 
   METHOD widths.
 
-    SPLIT val AT ` ` INTO TABLE DATA(lt_part).
-    LOOP AT lt_part INTO DATA(lv_part).
-      INSERT CONV i( lv_part ) INTO TABLE result.
+    DATA lt_part TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+    DATA lv_part LIKE LINE OF lt_part.
+      DATA temp12 LIKE LINE OF result.
+    SPLIT val AT ` ` INTO TABLE lt_part.
+    LOOP AT lt_part INTO lv_part.
+      temp12 = lv_part.
+      INSERT temp12 INTO TABLE result.
     ENDLOOP.
 
   ENDMETHOD.
@@ -124,19 +128,44 @@ CLASS zabapdoc_cl_adoc_chart_text IMPLEMENTATION.
 
     DATA lv_sum TYPE i.
 
-    DATA(lv_length) = strlen( val ).
-    DATA(lv_index) = 0.
+    DATA lv_length TYPE i.
+    DATA lv_index TYPE i.
+      DATA lv_at TYPE i.
+        DATA temp13 TYPE i.
+        FIELD-SYMBOLS <temp14> LIKE LINE OF gt_bold.
+        DATA temp15 LIKE sy-tabix.
+        FIELD-SYMBOLS <temp16> LIKE LINE OF gt_regular.
+        DATA temp17 LIKE sy-tabix.
+    lv_length = strlen( val ).
+    lv_index = 0.
     WHILE lv_index < lv_length.
-      DATA(lv_at) = find( val = ascii
+      lv_at = find( val = ascii
                           sub = substring( val = val
                                            off = lv_index
                                            len = 1 ) ).
       IF lv_at < 0.
-        lv_sum = lv_sum + COND i( WHEN bold = abap_true THEN other_bold ELSE other_regular ).
+        IF bold = abap_true.
+          temp13 = other_bold.
+        ELSE.
+          temp13 = other_regular.
+        ENDIF.
+        lv_sum = lv_sum + temp13.
       ELSEIF bold = abap_true.
-        lv_sum = lv_sum + gt_bold[ lv_at + 1 ].
+        temp15 = sy-tabix.
+        READ TABLE gt_bold INDEX lv_at + 1 ASSIGNING <temp14>.
+        sy-tabix = temp15.
+        IF sy-subrc <> 0.
+          ASSERT 1 = 0.
+        ENDIF.
+        lv_sum = lv_sum + <temp14>.
       ELSE.
-        lv_sum = lv_sum + gt_regular[ lv_at + 1 ].
+        temp17 = sy-tabix.
+        READ TABLE gt_regular INDEX lv_at + 1 ASSIGNING <temp16>.
+        sy-tabix = temp17.
+        IF sy-subrc <> 0.
+          ASSERT 1 = 0.
+        ENDIF.
+        lv_sum = lv_sum + <temp16>.
       ENDIF.
       lv_index = lv_index + 1.
     ENDWHILE.
@@ -151,6 +180,8 @@ CLASS zabapdoc_cl_adoc_chart_text IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD fit.
+    DATA lv_length TYPE i.
+      DATA lv_start TYPE string.
 
     IF font->width( val  = val
                     size = size
@@ -160,9 +191,9 @@ CLASS zabapdoc_cl_adoc_chart_text IMPLEMENTATION.
     ENDIF.
 
     " the longest start of the text that fits with the ellipsis
-    DATA(lv_length) = strlen( val ) - 1.
+    lv_length = strlen( val ) - 1.
     WHILE lv_length > 0.
-      DATA(lv_start) = condense( substring( val = val
+      lv_start = condense( substring( val = val
                                             len = lv_length ) ).
       IF lv_start IS NOT INITIAL AND font->width( val  = lv_start && ellipsis
                                                   size = size
@@ -183,6 +214,10 @@ CLASS zabapdoc_cl_adoc_chart_text IMPLEMENTATION.
   METHOD wrap.
 
     DATA lv_line TYPE string.
+    DATA lt_word TYPE STANDARD TABLE OF string WITH DEFAULT KEY.
+    DATA lv_word LIKE LINE OF lt_word.
+      DATA lv_index LIKE sy-tabix.
+          DATA lv_rest LIKE LINE OF lt_word.
 
     IF lines <= 1.
       INSERT fit( font  = font
@@ -193,9 +228,9 @@ CLASS zabapdoc_cl_adoc_chart_text IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    SPLIT condense( val ) AT ` ` INTO TABLE DATA(lt_word).
-    LOOP AT lt_word INTO DATA(lv_word).
-      DATA(lv_index) = sy-tabix.
+    SPLIT condense( val ) AT ` ` INTO TABLE lt_word.
+    LOOP AT lt_word INTO lv_word.
+      lv_index = sy-tabix.
       IF lv_line IS INITIAL.
         lv_line = lv_word.
       ELSEIF font->width( val  = |{ lv_line } { lv_word }|
@@ -211,7 +246,7 @@ CLASS zabapdoc_cl_adoc_chart_text IMPLEMENTATION.
                     bold  = bold ) INTO TABLE result.
         IF lines( result ) = lines - 1.
           CLEAR lv_line.
-          LOOP AT lt_word INTO DATA(lv_rest) FROM lv_index.
+          LOOP AT lt_word INTO lv_rest FROM lv_index.
             lv_line = condense( |{ lv_line } { lv_rest }| ).
           ENDLOOP.
           EXIT.

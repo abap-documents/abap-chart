@@ -9,7 +9,7 @@ CLASS zabapdoc_cl_adoc_chart_trend DEFINITION PUBLIC FINAL CREATE PUBLIC.
         volume_gap TYPE abap_bool,
         rate_gap   TYPE abap_bool,
       END OF ty_s_point.
-    TYPES ty_t_points TYPE STANDARD TABLE OF ty_s_point WITH EMPTY KEY.
+    TYPES ty_t_points TYPE STANDARD TABLE OF ty_s_point WITH DEFAULT KEY.
 
     "! Two or more dates in increasing order. The left axis measures volume.
     "! @parameter points      | a row per date; volume_gap and rate_gap mark a
@@ -44,14 +44,23 @@ ENDCLASS.
 
 CLASS zabapdoc_cl_adoc_chart_trend IMPLEMENTATION.
   METHOD axis.
+    DATA lv_decimals TYPE i.
+    DATA temp13 TYPE zabapdoc_cl_adoc_chart_scale=>ty_t_tick.
+    DATA lv_tick LIKE LINE OF temp13.
+      DATA temp14 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
     scale->set_range( from = 326
                       to   = 82 ).
-    DATA(lv_decimals) = zabapdoc_cl_adoc_chart_format=>tick_decimals( scale->step( ) ).
-    LOOP AT scale->ticks( ) INTO DATA(lv_tick).
+    lv_decimals = zabapdoc_cl_adoc_chart_format=>tick_decimals( scale->step( ) ).
+    temp13 = scale->ticks( ).
+    LOOP AT temp13 INTO lv_tick.
+      CLEAR temp14.
+      temp14-fill = color.
+      temp14-font_size = 12.
+      temp14-anchor = anchor.
       canvas->text( x     = x
                     y     = scale->position( lv_tick ) + 4
                     val   = zabapdoc_cl_adoc_chart_format=>number( val = lv_tick decimals = lv_decimals )
-                    style = VALUE #( fill = color font_size = 12 anchor = anchor ) ).
+                    style = temp14 ).
     ENDLOOP.
   ENDMETHOD.
 
@@ -68,13 +77,59 @@ CLASS zabapdoc_cl_adoc_chart_trend IMPLEMENTATION.
     DATA lv_connected TYPE abap_bool.
     DATA lv_last_label TYPE f VALUE -100.
     DATA lv_width TYPE f VALUE 28.
+    DATA lv_start TYPE zabapdoc_cl_adoc_chart_trend=>ty_s_point-day.
+    FIELD-SYMBOLS <temp1> LIKE LINE OF points.
+    DATA temp2 LIKE sy-tabix.
+    DATA lv_end TYPE zabapdoc_cl_adoc_chart_trend=>ty_s_point-day.
+    FIELD-SYMBOLS <temp3> LIKE LINE OF points.
+    DATA temp4 LIKE sy-tabix.
+    DATA temp15 TYPE i.
+    DATA lv_days LIKE temp15.
+    DATA ls_point LIKE LINE OF points.
+        DATA temp16 TYPE i.
+        DATA lv_gap LIKE temp16.
+        DATA temp17 TYPE f.
+    DATA lo_left TYPE REF TO zabapdoc_cl_adoc_chart_scale.
+    DATA lo_right TYPE REF TO zabapdoc_cl_adoc_chart_scale.
+    DATA lo_svg TYPE REF TO zabapdoc_cl_adoc_chart_svg.
+    DATA lo_canvas TYPE REF TO zabapdoc_if_adoc_chart_draw.
+    DATA temp18 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA lo_font TYPE REF TO zabapdoc_if_adoc_chart_font.
+    DATA temp19 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA temp20 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA temp21 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA lv_base TYPE f.
+    DATA temp22 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+      DATA temp23 TYPE i.
+      DATA lv_offset LIKE temp23.
+      DATA temp24 TYPE f.
+      DATA lv_x TYPE f.
+        DATA lv_y TYPE f.
+        DATA temp25 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+        DATA temp26 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+      DATA temp27 TYPE f.
+        DATA temp28 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+      DATA temp29 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
     IF lines( points ) < 2.
       RAISE EXCEPTION TYPE zabapdoc_cx_adoc_chart_error EXPORTING val = `Trend needs at least two dates`.
     ENDIF.
-    DATA(lv_start) = points[ 1 ]-day.
-    DATA(lv_end) = points[ lines( points ) ]-day.
-    DATA(lv_days) = CONV i( lv_end - lv_start ).
-    LOOP AT points INTO DATA(ls_point).
+    temp2 = sy-tabix.
+    READ TABLE points INDEX 1 ASSIGNING <temp1>.
+    sy-tabix = temp2.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    lv_start = <temp1>-day.
+    temp4 = sy-tabix.
+    READ TABLE points INDEX lines( points ) ASSIGNING <temp3>.
+    sy-tabix = temp4.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    lv_end = <temp3>-day.
+    temp15 = lv_end - lv_start.
+    lv_days = temp15.
+    LOOP AT points INTO ls_point.
       " text such as 20260230 sorts between two dates, but has no place on the axis
       lv_number = ls_point-day.
       lv_day = lv_number.
@@ -85,9 +140,11 @@ CLASS zabapdoc_cl_adoc_chart_trend IMPLEMENTATION.
         RAISE EXCEPTION TYPE zabapdoc_cx_adoc_chart_error EXPORTING val = `Trend dates must increase`.
       ENDIF.
       IF lv_previous IS NOT INITIAL.
-        DATA(lv_gap) = CONV i( ls_point-day - lv_previous ).
+        temp16 = ls_point-day - lv_previous.
+        lv_gap = temp16.
+        temp17 = lv_gap.
         lv_width = nmin( val1 = lv_width
-                         val2 = 400 * CONV f( lv_gap ) / lv_days ).
+                         val2 = 400 * temp17 / lv_days ).
       ENDIF.
       lv_previous = ls_point-day.
       IF ls_point-volume_gap = abap_false.
@@ -103,41 +160,52 @@ CLASS zabapdoc_cl_adoc_chart_trend IMPLEMENTATION.
                             val2 = ls_point-rate ).
       ENDIF.
     ENDLOOP.
-    DATA(lo_left) = zabapdoc_cl_adoc_chart_scale=>linear( min  = lv_volume_min
+    lo_left = zabapdoc_cl_adoc_chart_scale=>linear( min  = lv_volume_min
                                                           max  = lv_volume_max
                                                           zero = abap_true ).
-    DATA(lo_right) = zabapdoc_cl_adoc_chart_scale=>linear( min  = lv_rate_min
+    lo_right = zabapdoc_cl_adoc_chart_scale=>linear( min  = lv_rate_min
                                                            max  = lv_rate_max
                                                            zero = abap_true ).
-    DATA(lo_svg) = NEW zabapdoc_cl_adoc_chart_svg( ).
-    DATA lo_canvas TYPE REF TO zabapdoc_if_adoc_chart_draw.
+    CREATE OBJECT lo_svg TYPE zabapdoc_cl_adoc_chart_svg.
     lo_canvas = lo_svg.
     lo_canvas->begin( width       = 800
                       height      = 380
                       title       = title
                       description = |{ left_title } in columns, { right_title } as a line by date| ).
+    CLEAR temp18.
+    temp18-fill = zabapdoc_cl_adoc_chart_color=>ink-background.
     lo_canvas->rect( x      = 0
                      y      = 0
                      width  = 800
                      height = 380
-                     style  = VALUE #( fill = zabapdoc_cl_adoc_chart_color=>ink-background ) ).
+                     style  = temp18 ).
     " the titles shortened to their room: the title to the width of the picture, the titles of the
     " scales to half of it each, with a gap between them
-    DATA lo_font TYPE REF TO zabapdoc_if_adoc_chart_font.
-    lo_font = NEW zabapdoc_cl_adoc_chart_text( ).
+    CREATE OBJECT lo_font TYPE zabapdoc_cl_adoc_chart_text.
+    CLEAR temp19.
+    temp19-fill = `#202936`.
+    temp19-font_size = 18.
+    temp19-bold = abap_true.
     lo_canvas->text( x     = 20
                      y     = 28
                      val   = zabapdoc_cl_adoc_chart_text=>fit( font = lo_font val = title width = 760 size = 18
                                                              bold = abap_true )
-                     style = VALUE #( fill = `#202936` font_size = 18 bold = abap_true ) ).
+                     style = temp19 ).
+    CLEAR temp20.
+    temp20-fill = blue.
+    temp20-font_size = 14.
     lo_canvas->text( x     = 20
                      y     = 56
                      val   = zabapdoc_cl_adoc_chart_text=>fit( font = lo_font val = left_title width = 370 size = 14 )
-                     style = VALUE #( fill = blue font_size = 14 ) ).
+                     style = temp20 ).
+    CLEAR temp21.
+    temp21-fill = red.
+    temp21-font_size = 14.
+    temp21-anchor = `end`.
     lo_canvas->text( x     = 780
                      y     = 56
                      val   = zabapdoc_cl_adoc_chart_text=>fit( font = lo_font val = right_title width = 370 size = 14 )
-                     style = VALUE #( fill = red font_size = 14 anchor = `end` ) ).
+                     style = temp21 ).
     axis( canvas = lo_canvas
           scale  = lo_left
           x      = 76
@@ -148,28 +216,38 @@ CLASS zabapdoc_cl_adoc_chart_trend IMPLEMENTATION.
           x      = 724
           color  = red
           anchor = `start` ).
-    DATA(lv_base) = lo_left->position( 0 ).
+    lv_base = lo_left->position( 0 ).
+    CLEAR temp22.
+    temp22-stroke = `#A5B6C5`.
     lo_canvas->line( x1    = 80
                      x2    = 720
                      y1    = lv_base
                      y2    = lv_base
-                     style = VALUE #( stroke = `#A5B6C5` ) ).
+                     style = temp22 ).
     LOOP AT points INTO ls_point.
-      DATA(lv_offset) = CONV i( ls_point-day - lv_start ).
-      DATA(lv_x) = 100 + 600 * CONV f( lv_offset ) / lv_days.
+      temp23 = ls_point-day - lv_start.
+      lv_offset = temp23.
+      temp24 = lv_offset.
+      lv_x = 100 + 600 * temp24 / lv_days.
       IF ls_point-volume_gap = abap_false.
-        DATA(lv_y) = lo_left->position( ls_point-volume ).
+        lv_y = lo_left->position( ls_point-volume ).
+        CLEAR temp25.
+        temp25-fill = blue.
         lo_canvas->rect( x      = lv_x - lv_width / 2
                          y      = nmin( val1 = lv_y val2 = lv_base )
                          width  = lv_width
                          height = abs( lv_y - lv_base )
-                         style  = VALUE #( fill = blue ) ).
+                         style  = temp25 ).
       ENDIF.
       IF ls_point-day = lv_end OR ( lv_x - lv_last_label >= 86 AND lv_x <= 614 ).
+        CLEAR temp26.
+        temp26-fill = `#202936`.
+        temp26-font_size = 12.
+        temp26-anchor = `middle`.
         lo_canvas->text( x     = lv_x
                          y     = 356
                          val   = |{ ls_point-day DATE = ISO }|
-                         style = VALUE #( fill = `#202936` font_size = 12 anchor = `middle` ) ).
+                         style = temp26 ).
         lv_last_label = lv_x.
       ENDIF.
     ENDLOOP.
@@ -179,20 +257,26 @@ CLASS zabapdoc_cl_adoc_chart_trend IMPLEMENTATION.
         CONTINUE.
       ENDIF.
       lv_offset = ls_point-day - lv_start.
-      lv_x = 100 + 600 * CONV f( lv_offset ) / lv_days.
+      temp27 = lv_offset.
+      lv_x = 100 + 600 * temp27 / lv_days.
       lv_y = lo_right->position( ls_point-rate ).
       IF lv_connected = abap_true.
+        CLEAR temp28.
+        temp28-stroke = red.
+        temp28-stroke_width = 2.
         lo_canvas->line( x1    = lv_previous_x
                          y1    = lv_previous_y
                          x2    = lv_x
                          y2    = lv_y
-                         style = VALUE #( stroke = red stroke_width = 2 ) ).
+                         style = temp28 ).
       ENDIF.
+      CLEAR temp29.
+      temp29-fill = red.
       lo_canvas->rect( x      = lv_x - 3
                        y      = lv_y - 3
                        width  = 6
                        height = 6
-                       style  = VALUE #( fill = red ) ).
+                       style  = temp29 ).
       lv_previous_x = lv_x.
       lv_previous_y = lv_y.
       lv_connected = abap_true.
