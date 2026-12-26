@@ -3230,6 +3230,8 @@ CLASS ltcl_compact DEFINITION FINAL FOR TESTING DURATION SHORT RISK LEVEL HARMLE
     METHODS refused FOR TESTING.
     METHODS long_label FOR TESTING.
     METHODS all_zero FOR TESTING.
+    METHODS lower_case FOR TESTING.
+    METHODS sparkline_range FOR TESTING.
 ENDCLASS.
 
 CLASS ltcl_compact IMPLEMENTATION.
@@ -3283,6 +3285,36 @@ CLASS ltcl_compact IMPLEMENTATION.
                                          act = lv_svg ).
     cl_abap_unit_assert=>assert_char_cp( exp = `*>little fill, still ok</text>*`
                                          act = lv_svg ).
+
+  ENDMETHOD.
+
+  METHOD lower_case.
+
+    " as the type of a chart
+    DATA(lt_step) = VALUE zabapdoc_cl_adoc_chart=>ty_steps( ( label = `A` amount = 2 ) ( label = `B` amount = 1 ) ).
+    cl_abap_unit_assert=>assert_equals( exp = zabapdoc_cl_adoc_chart=>compact( steps = lt_step
+                                                                               kind  = `KPI`
+                                                                               theme = `WINE` )
+                                        act = zabapdoc_cl_adoc_chart=>compact( steps = lt_step
+                                                                               kind  = `kpi`
+                                                                               theme = `Wine` ) ).
+
+  ENDMETHOD.
+
+  METHOD sparkline_range.
+
+    " it shows the course of the amounts, without an axis: 100 to 102 fills
+    " the height, where from zero on it was a flat line
+    DATA(lt_step) = VALUE zabapdoc_cl_adoc_chart=>ty_steps(
+        ( label = `A` amount = 100 ) ( label = `B` amount = 102 ) ( label = `C` amount = 101 ) ).
+    cl_abap_unit_assert=>assert_char_cp( exp = `*x1="10" y1="110" x2="320" y2="10"*x1="320" y1="10" x2="630" y2="60"*`
+                                         act = zabapdoc_cl_adoc_chart=>compact( steps = lt_step
+                                                                                kind  = `SPARKLINE` ) ).
+    " below zero alike
+    lt_step = VALUE #( ( label = `A` amount = -100 ) ( label = `B` amount = -102 ) ).
+    cl_abap_unit_assert=>assert_char_cp( exp = `*x1="10" y1="10" x2="630" y2="110"*`
+                                         act = zabapdoc_cl_adoc_chart=>compact( steps = lt_step
+                                                                                kind  = `SPARKLINE` ) ).
 
   ENDMETHOD.
 

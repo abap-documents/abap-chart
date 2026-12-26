@@ -22,10 +22,12 @@ CLASS zabapdoc_cl_adoc_chart DEFINITION
              amount TYPE p LENGTH 12 DECIMALS 2,
            END OF ty_step,
            ty_steps TYPE STANDARD TABLE OF ty_step WITH EMPTY KEY.
-    "! Draw up to 100 observations as a compact report using a shared zero axis.
+    "! Draw up to 100 observations as a compact report using a shared zero axis;
+    "! a sparkline runs from the smallest to the largest amount. The report has
+    "! no background, so that it can stand on a coloured card.
     "! @parameter steps  | the observations, 1 to 100
-    "! @parameter kind   | HORIZONTAL, WATERFALL, KPI or SPARKLINE
-    "! @parameter theme  | OCEAN or WINE
+    "! @parameter kind   | HORIZONTAL, WATERFALL, KPI or SPARKLINE; case does not matter
+    "! @parameter theme  | OCEAN or WINE; case does not matter
     "! @parameter result | the SVG; empty for another kind, no observation
     "!                     or more than 100
     CLASS-METHODS compact
@@ -501,25 +503,30 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
     DATA lv_x_last TYPE f.
     DATA lv_y_last TYPE f.
 
+    DATA(lv_kind) = to_upper( kind ).
     IF steps IS INITIAL OR lines( steps ) > 100 OR
-       ( kind <> `HORIZONTAL` AND kind <> `WATERFALL` AND kind <> `KPI` AND kind <> `SPARKLINE` ).
+       ( lv_kind <> `HORIZONTAL` AND lv_kind <> `WATERFALL` AND lv_kind <> `KPI` AND lv_kind <> `SPARKLINE` ).
       RETURN.
     ENDIF.
 
     lo_svg = NEW #( ).
     lo_canvas = lo_svg.
-    DATA(lv_accent) = COND string( WHEN theme = `WINE` THEN `#963742` ELSE `#176657` ).
-    DATA(lv_height) = COND i( WHEN kind = `KPI` OR kind = `SPARKLINE` THEN 120 ELSE lines( steps ) * 32 + 20 ).
+    DATA(lv_accent) = COND string( WHEN to_upper( theme ) = `WINE` THEN `#963742` ELSE `#176657` ).
+    DATA(lv_height) = COND i( WHEN lv_kind = `KPI` OR lv_kind = `SPARKLINE` THEN 120 ELSE lines( steps ) * 32 + 20 ).
     DATA(lv_noun) = COND string( WHEN lines( steps ) = 1 THEN `observation` ELSE `observations` ).
     lo_canvas->begin( width       = 640
                       height      = CONV #( lv_height )
-                      title       = kind
+                      title       = lv_kind
                       description = |{ lines( steps ) } { lv_noun }| ).
 
-    " the range, zero included
+    " the range, zero included but for the course of a sparkline
+    IF lv_kind = `SPARKLINE`.
+      lv_low = steps[ 1 ]-amount.
+      lv_high = steps[ 1 ]-amount.
+    ENDIF.
     LOOP AT steps INTO DATA(ls_step).
       lv_total = lv_total + ls_step-amount.
-      DATA(lv_value) = COND f( WHEN kind = `WATERFALL` THEN lv_total ELSE ls_step-amount ).
+      DATA(lv_value) = COND f( WHEN lv_kind = `WATERFALL` THEN lv_total ELSE ls_step-amount ).
       IF lv_value < lv_low.
         lv_low = lv_value.
       ENDIF.
@@ -527,12 +534,19 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
         lv_high = lv_value.
       ENDIF.
     ENDLOOP.
+    IF lv_low = lv_high.
+      " amounts all alike: a line at the top, at zero or below it at the foot
+      lv_low = nmin( val1 = lv_low
+                     val2 = 0 ).
+      lv_high = nmax( val1 = lv_high
+                      val2 = 0 ).
+    ENDIF.
     DATA(lv_span) = lv_high - lv_low.
     IF lv_span = 0.
       lv_span = 1.
     ENDIF.
 
-    IF kind = `KPI`.
+    IF lv_kind = `KPI`.
       lo_canvas->text( x     = 24
                        y     = 34
                        val   = `Total`
@@ -546,7 +560,7 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
       LOOP AT steps INTO ls_step.
         DATA(lv_index) = sy-tabix - 1.
         DATA(lv_amount) = CONV f( ls_step-amount ).
-        IF kind = `SPARKLINE`.
+        IF lv_kind = `SPARKLINE`.
           DATA(lv_x) = 10 + 620 * CONV f( lv_index ) / nmax( val1 = 1
                                                              val2 = lines( steps ) - 1 ).
           DATA(lv_y) = 110 - 100 * ( lv_amount - lv_low ) / lv_span.
@@ -585,7 +599,7 @@ CLASS zabapdoc_cl_adoc_chart IMPLEMENTATION.
                            width  = lv_width
                            height = 22
                            style  = VALUE #( fill = COND #( WHEN lv_amount < 0 THEN `#B86018` ELSE lv_accent ) ) ).
-          IF kind = `WATERFALL`.
+          IF lv_kind = `WATERFALL`.
             lv_offset = lv_offset + lv_amount.
           ENDIF.
         ENDIF.

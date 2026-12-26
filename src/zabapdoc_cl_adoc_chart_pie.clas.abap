@@ -112,7 +112,9 @@ CLASS zabapdoc_cl_adoc_chart_pie DEFINITION
         y      TYPE f.
 
     "! A percentage as text, without decimals: 42 %; above zero and
-    "! below a half, which would round to 0 %: <1 %
+    "! below a half, which would round to 0 %: <1 %; below 100 and rounded
+    "! to it: >99 %. Each is rounded on its own, so that equal slices show
+    "! the same number; their sum can be 99 or 101 %
     CLASS-METHODS percent
       IMPORTING
         val           TYPE f
@@ -331,6 +333,10 @@ CLASS zabapdoc_cl_adoc_chart_pie IMPLEMENTATION.
 
     IF val > 0 AND val < half.
       result = `<1 %`.
+      RETURN.
+    ENDIF.
+    IF val < 100 AND val >= 100 - half.
+      result = `>99 %`.
       RETURN.
     ENDIF.
     result = zabapdoc_cl_adoc_chart_format=>number( val      = val
