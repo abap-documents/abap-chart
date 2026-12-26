@@ -60,7 +60,7 @@ needs no change in the core.
 
 The SVG writer writes only what `zabapdoc_cl_adoc_pdf_svg` of
 [abap-pdf](https://github.com/abap-documents/abap-pdf) reads, so that every chart can be placed in a
-PDF as it is. Checked against abap-pdf at `f759d2a5da5d991dc06522f063ae2de7c6318c90`; the
+PDF as it is. Checked against abap-pdf at `71680a371b078e2f4ae4a3965694b867db82a0ba`; the
 method named is the one of `zabapdoc_cl_adoc_pdf_svg` that reads it.
 
 | Element | Attributes | Where abap-pdf reads it |
@@ -83,8 +83,8 @@ How the values are written, so that `attribute( )` and `numbers( )` of abap-pdf 
 - Numbers have at most 2 decimals, a dot, a minus sign in front and no exponent.
 - Colours are `#RRGGBB` in upper case, or `none`. A shape without `fill` would be filled black,
   so `fill="none"` is written where nothing is filled.
-- Text content is escaped with the five entities `&lt;` `&gt;` `&amp;` `&quot;` `&apos;` - the
-  only ones `scan( )` decodes; no numeric character references. A line break or another control
+- Text content is escaped with the five entities `&lt;` `&gt;` `&amp;` `&quot;` `&apos;`,
+  which `scan( )` decodes; no numeric character references. A line break or another control
   character becomes a blank (`scan( )` would make it one anyway).
 - Every element stands on a line of its own, `<title>` and `<desc>` first, then the shapes in the
   order they were drawn. No `<g>`, no `style` attribute, no CSS, no `<defs>`.
@@ -372,7 +372,7 @@ Choices TODO.md left open, and what was taken.
 - **Every sample in a PDF (8.1)**: a step of `chart_render`, not a workflow of its own, so
   the PDFs and their pictures land in the same artifact as the pictures of the render check.
   abap-pdf is pinned to the commit the SVG subset was checked against
-  (`f759d2a5da5d991dc06522f063ae2de7c6318c90`). A page is A4 landscape, the chart 770 pt wide
+  (`71680a371b078e2f4ae4a3965694b867db82a0ba`). A page is A4 landscape, the chart 770 pt wide
   at 36 pt from the top left. The case "broken on purpose" is a gradient - an element that
   `skipped( )` names; an element abap-pdf does not know at all it ignores without a word, so
   the subset check of the render check stays the first guard.

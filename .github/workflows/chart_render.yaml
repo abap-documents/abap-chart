@@ -35,7 +35,7 @@ env:
   # The commit of abap-documents/abap-pdf the charts are placed in a PDF with -
   # the one AGENTS.md checked the SVG subset against. To move it, check the
   # subset against zabapdoc_cl_adoc_pdf_svg of the new commit first.
-  ABAP_PDF_COMMIT: 'f759d2a5da5d991dc06522f063ae2de7c6318c90'
+  ABAP_PDF_COMMIT: '71680a371b078e2f4ae4a3965694b867db82a0ba'
 
 jobs:
   chart_render:
