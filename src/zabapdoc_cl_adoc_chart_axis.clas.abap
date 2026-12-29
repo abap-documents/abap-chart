@@ -352,8 +352,11 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
 
   METHOD fit_value.
 
+    DATA lv_first TYPE i.
+
     " as many steps as the length has room for, at least two, fewer while
-    " labels overlap
+    " labels overlap - or while the decimals fixed by the caller write a tick
+    " as another number (0.5 as 1)
     DATA(lv_count) = nmax( val1 = 2
                            val2 = CONV i( trunc( mv_length / step_length ) ) ).
     WHILE lv_count >= 1.
@@ -363,10 +366,34 @@ CLASS zabapdoc_cl_adoc_chart_axis IMPLEMENTATION.
                                                        zero  = mv_zero ).
       mt_label = tick_labels( mo_scale ).
       IF overlap( mt_label ) = abap_false.
-        RETURN.
+        IF ms_format-fixed = abap_false OR ms_format-decimals >=
+            zabapdoc_cl_adoc_chart_format=>tick_decimals( mo_scale->step( ) ).
+          RETURN.
+        ELSEIF lv_first = 0.
+          lv_first = lv_count.
+        ENDIF.
       ENDIF.
       lv_count = lv_count - 1.
     ENDWHILE.
+    " no step the decimals can write: the most steps that fit
+    IF lv_first > 0.
+      mo_scale = zabapdoc_cl_adoc_chart_scale=>linear( min   = mv_min
+                                                       max   = mv_max
+                                                       count = lv_first
+                                                       zero  = mv_zero ).
+      mt_label = tick_labels( mo_scale ).
+      RETURN.
+    ENDIF.
+    " numbers too wide even for a single step: a label that overlaps the one
+    " before it is left out, its grid line stays
+    DATA(lt_label) = mt_label.
+    CLEAR mt_label.
+    LOOP AT lt_label INTO DATA(ls_label).
+      INSERT ls_label INTO TABLE mt_label.
+      IF overlap( mt_label ) = abap_true.
+        DELETE mt_label INDEX lines( mt_label ).
+      ENDIF.
+    ENDLOOP.
 
   ENDMETHOD.
 

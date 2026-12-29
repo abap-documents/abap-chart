@@ -237,8 +237,10 @@ with `...`. Another `kind`, no row or more than 100 rows return an empty string.
 - **Raster output** (PNG, JPEG): the SVG is the output; a browser or a PDF draws it.
 - The generic chart configuration has one value axis and treats initial values as zero. Use the dedicated trend report above for dated columns, a line and gaps.
 - Labels on individual marks, reference lines and notes remain open.
-- **Scripts without Latin letters** are measured with the width of a digit per character - give
-  real metrics for them.
+- **Scripts without Latin letters** are measured with the width of a digit per character, Chinese,
+  Japanese and Korean ones with a full square - give real metrics for exact widths.
+- **A long legend**: at most half of the room below the title; the entries beyond it are counted at
+  its end (`+12`).
 
 ## Checked without an SAP system
 

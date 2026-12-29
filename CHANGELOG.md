@@ -17,6 +17,13 @@ Fixes.
 - A sparkline of `compact( )` runs from its smallest to its largest amount. It started at zero, so 100 to 102 was a flat line at the top. `kind` and `theme` may be written in lower case; a `kpi` gave an empty string.
 - The trend report has a white background, as the charts of `svg( )` have. Its dark texts were unreadable on a dark page.
 - A slice of a pie or donut that is nearly the whole circle shows `>99 %`. It showed `100 %` next to a slice of `<1 %`.
+- A legend takes at most half of the room below the title. Entries beyond it are counted at the end of its last row (`+12`). The legend of a pie with some dozens of categories left no room for the pie and ran out of the picture.
+- Chinese, Japanese and Korean characters and full-width letters are measured as a full square each. They were measured as wide as a digit, so labels overlapped and ran into the bars of `compact( )`.
+- A shortened text is not cut inside a character of two halves, such as an emoji. The half left over made the SVG invalid UTF-8.
+- An axis whose decimals are fixed takes steps these decimals can write. 0 to 2 without decimals had the labels `0`, `1`, `1`, `2`, `2`. Where no step can be written, the decimals of the caller stay.
+- Numbers of a horizontal value axis that are too wide even for a single step are no longer written over each other: every label that would overlap the one before it is left out.
+- The trend report writes the numbers of a scale smaller when they are wider than the room beside the plot. They were cut at the edge of the picture from about 12 digits on.
+- Shortening a very long text is much faster.
 
 ## 0.6.0
 

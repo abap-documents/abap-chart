@@ -21,6 +21,8 @@ CLASS ltcl_text DEFINITION FINAL
     METHODS width_bold FOR TESTING.
     METHODS width_other FOR TESTING.
     METHODS width_empty FOR TESTING.
+    METHODS width_wide FOR TESTING.
+    METHODS fit_pair FOR TESTING.
     METHODS height FOR TESTING.
     METHODS fit_unchanged FOR TESTING.
     METHODS fit_edge FOR TESTING.
@@ -88,6 +90,37 @@ CLASS ltcl_text IMPLEMENTATION.
                                         act = width( val  = |ä|
                                                      size = 10
                                                      bold = abap_true ) ).
+
+  ENDMETHOD.
+
+  METHOD width_wide.
+
+    " an ideograph, a kana, a Hangul syllable and a full-width letter are a
+    " square each
+    cl_abap_unit_assert=>assert_equals( exp = 40
+                                        act = width( val  = |東カ한Ａ|
+                                                     size = 10 ) ).
+    cl_abap_unit_assert=>assert_equals( exp = 10
+                                        act = width( val  = |東|
+                                                     size = 10
+                                                     bold = abap_true ) ).
+
+  ENDMETHOD.
+
+  METHOD fit_pair.
+
+    " A 6.67, a pair 11.12, ... 8.34: the room for half of the second pair
+    " does not cut it in two
+    cl_abap_unit_assert=>assert_equals( exp = |A😀...|
+                                        act = zabapdoc_cl_adoc_chart_text=>fit( font  = mo_font
+                                                                                val   = |A😀😀😀|
+                                                                                width = 32
+                                                                                size  = 10 ) ).
+    cl_abap_unit_assert=>assert_equals( exp = |A...|
+                                        act = zabapdoc_cl_adoc_chart_text=>fit( font  = mo_font
+                                                                                val   = |A😀😀😀|
+                                                                                width = 21
+                                                                                size  = 10 ) ).
 
   ENDMETHOD.
 

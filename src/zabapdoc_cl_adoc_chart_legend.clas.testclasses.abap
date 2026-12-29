@@ -40,6 +40,7 @@ CLASS ltcl_legend DEFINITION FINAL
     METHODS one_row FOR TESTING.
     METHODS two_rows FOR TESTING.
     METHODS wider_than_chart FOR TESTING.
+    METHODS higher_than_room FOR TESTING.
     METHODS empty FOR TESTING.
     METHODS draw FOR TESTING.
 
@@ -103,6 +104,36 @@ CLASS ltcl_legend IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( exp = `Internation...`
                                         act = lt_placed[ 1 ]-label ).
     cl_abap_unit_assert=>assert_true( xsdbool( lt_placed[ 1 ]-width <= 100 ) ).
+
+  ENDMETHOD.
+
+  METHOD higher_than_room.
+
+    " 40 entries of 28 and 34, 5 in a row of 200; three rows of 14.4 fit in 50:
+    " the last one ends with the number of the others in place of an entry
+    DATA lt_entry TYPE zabapdoc_cl_adoc_chart_legend=>ty_t_entry.
+    DO 40 TIMES.
+      INSERT VALUE #( label = |A{ sy-index }|
+                      color = `#004488` ) INTO TABLE lt_entry.
+    ENDDO.
+    DATA(lo_legend) = zabapdoc_cl_adoc_chart_legend=>create( entries = lt_entry
+                                                             font    = mo_font ).
+    lo_legend->fit( width  = 200
+                    height = 50 ).
+    DATA(lt_placed) = lo_legend->placed( ).
+    DATA(ls_last) = lt_placed[ lines( lt_placed ) ].
+    cl_abap_unit_assert=>assert_equals( exp = 3
+                                        act = ls_last-row ).
+    cl_abap_unit_assert=>assert_equals( exp = |+{ 40 - lines( lt_placed ) + 1 }|
+                                        act = ls_last-label ).
+    cl_abap_unit_assert=>assert_true( xsdbool( ls_last-index = 0 AND ls_last-x + ls_last-width <= 200 ) ).
+    cl_abap_unit_assert=>assert_equals( exp = '43.2'
+                                        act = CONV ty_pixels( lo_legend->height( ) ) ).
+    " a room below a row still has a row
+    lo_legend->fit( width  = 200
+                    height = 5 ).
+    cl_abap_unit_assert=>assert_equals( exp = '14.4'
+                                        act = CONV ty_pixels( lo_legend->height( ) ) ).
 
   ENDMETHOD.
 

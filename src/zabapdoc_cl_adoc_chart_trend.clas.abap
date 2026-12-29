@@ -33,9 +33,13 @@ CLASS zabapdoc_cl_adoc_chart_trend DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PRIVATE SECTION.
     CONSTANTS blue TYPE string VALUE `#236490`.
     CONSTANTS red TYPE string VALUE `#A53445`.
+    "! The room of the numbers of a scale: from the plot to the edge of the
+    "! picture, a little less
+    CONSTANTS label_room TYPE f VALUE 72.
     CLASS-METHODS axis
       IMPORTING
         canvas TYPE REF TO zabapdoc_if_adoc_chart_draw
+        font   TYPE REF TO zabapdoc_if_adoc_chart_font
         scale  TYPE REF TO zabapdoc_cl_adoc_chart_scale
         x      TYPE f
         color  TYPE string
@@ -44,14 +48,25 @@ ENDCLASS.
 
 CLASS zabapdoc_cl_adoc_chart_trend IMPLEMENTATION.
   METHOD axis.
+    DATA lv_widest TYPE f.
     scale->set_range( from = 326
                       to   = 82 ).
     DATA(lv_decimals) = zabapdoc_cl_adoc_chart_format=>tick_decimals( scale->step( ) ).
+    " numbers too long for the room beside the plot are written smaller
     LOOP AT scale->ticks( ) INTO DATA(lv_tick).
+      lv_widest = nmax( val1 = lv_widest
+                        val2 = font->width( val  = zabapdoc_cl_adoc_chart_format=>number( val = lv_tick decimals = lv_decimals )
+                                            size = 12 ) ).
+    ENDLOOP.
+    DATA(lv_size) = CONV f( 12 ).
+    IF lv_widest > label_room.
+      lv_size = 12 * label_room / lv_widest.
+    ENDIF.
+    LOOP AT scale->ticks( ) INTO lv_tick.
       canvas->text( x     = x
                     y     = scale->position( lv_tick ) + 4
                     val   = zabapdoc_cl_adoc_chart_format=>number( val = lv_tick decimals = lv_decimals )
-                    style = VALUE #( fill = color font_size = 12 anchor = anchor ) ).
+                    style = VALUE #( fill = color font_size = lv_size anchor = anchor ) ).
     ENDLOOP.
   ENDMETHOD.
 
@@ -139,11 +154,13 @@ CLASS zabapdoc_cl_adoc_chart_trend IMPLEMENTATION.
                      val   = zabapdoc_cl_adoc_chart_text=>fit( font = lo_font val = right_title width = 370 size = 14 )
                      style = VALUE #( fill = red font_size = 14 anchor = `end` ) ).
     axis( canvas = lo_canvas
+          font   = lo_font
           scale  = lo_left
           x      = 76
           color  = blue
           anchor = `end` ).
     axis( canvas = lo_canvas
+          font   = lo_font
           scale  = lo_right
           x      = 724
           color  = red

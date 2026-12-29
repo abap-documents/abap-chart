@@ -164,7 +164,11 @@ CLASS zabapdoc_cl_adoc_chart_layout IMPLEMENTATION.
 
     mo_legend = legend.
     IF mo_legend IS BOUND.
-      mo_legend->fit( mv_width - 2 * margin ).
+      " at most half of the room below the title, so that the plot keeps the
+      " other half
+      mo_legend->fit( width  = mv_width - 2 * margin
+                      height = nmax( val1 = 1
+                                     val2 = ( mv_height - margin - gap - top( ) ) / 2 ) ).
     ENDIF.
 
   ENDMETHOD.

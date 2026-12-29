@@ -44,7 +44,7 @@ CLASS zabapdoc_cl_adoc_chart_legend DEFINITION
     TYPES:
       "! An entry as it is placed
       BEGIN OF ty_s_placed,
-        "! the entry, from 1
+        "! the entry, from 1; 0 for the number of entries left out
         index TYPE i,
         "! the row, from 1
         row   TYPE i,
@@ -67,10 +67,14 @@ CLASS zabapdoc_cl_adoc_chart_legend DEFINITION
       RETURNING
         VALUE(result) TYPE REF TO zabapdoc_cl_adoc_chart_legend.
 
-    "! Places the entries in rows of a width
+    "! Places the entries in rows of a width. Entries beyond the height are
+    "! counted at the end of the last row: +12
+    "! @parameter width  | the width of a row
+    "! @parameter height | the height the rows may take, a row at least; 0: any
     METHODS fit
       IMPORTING
-        width TYPE f.
+        width  TYPE f
+        height TYPE f DEFAULT 0.
 
     "! The height the rows take; 0 without entries
     METHODS height
@@ -95,6 +99,13 @@ CLASS zabapdoc_cl_adoc_chart_legend DEFINITION
     DATA mt_entry  TYPE ty_t_entry.
     DATA mo_font   TYPE REF TO zabapdoc_if_adoc_chart_font.
     DATA mt_placed TYPE ty_t_placed.
+
+    "! Leaves out the entries behind a number of rows and writes how many
+    "! they are at the end of the last one
+    METHODS shorten
+      IMPORTING
+        width TYPE f
+        !rows TYPE i.
 
     "! The width of the swatch of an entry
     CLASS-METHODS swatch_width
@@ -153,6 +164,41 @@ CLASS zabapdoc_cl_adoc_chart_legend IMPLEMENTATION.
       INSERT ls_placed INTO TABLE mt_placed.
     ENDLOOP.
 
+    IF height > 0.
+      DATA(lv_rows) = nmax( val1 = 1
+                            val2 = CONV i( floor( height / mo_font->height( label_size ) ) ) ).
+      IF lv_row > lv_rows.
+        shorten( width = width
+                 rows  = lv_rows ).
+      ENDIF.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD shorten.
+
+    DATA ls_rest TYPE ty_s_placed.
+
+    DELETE mt_placed WHERE row > rows.
+    " the number of the others takes the place of as many entries of the last
+    " row as it needs
+    DO.
+      DATA(lv_left) = lines( mt_placed ).
+      ls_rest-label = |+{ lines( mt_entry ) - lv_left }|.
+      ls_rest-width = mo_font->width( val  = ls_rest-label
+                                      size = label_size ).
+      ls_rest-row = rows.
+      ls_rest-x = row_width( rows ).
+      IF ls_rest-x > 0.
+        ls_rest-x = ls_rest-x + gap.
+      ENDIF.
+      IF ls_rest-x = 0 OR ls_rest-x + ls_rest-width <= width.
+        EXIT.
+      ENDIF.
+      DELETE mt_placed INDEX lv_left.
+    ENDDO.
+    INSERT ls_rest INTO TABLE mt_placed.
+
   ENDMETHOD.
 
   METHOD swatch_width.
@@ -192,6 +238,13 @@ CLASS zabapdoc_cl_adoc_chart_legend IMPLEMENTATION.
     LOOP AT mt_placed INTO DATA(ls_placed).
       DATA(lv_left) = box-x + ( box-width - row_width( ls_placed-row ) ) / 2 + ls_placed-x.
       DATA(lv_middle) = box-y + ( ls_placed-row - 1 ) * lv_line + lv_line / 2.
+      IF ls_placed-index = 0.
+        canvas->text( x     = lv_left
+                      y     = lv_middle + label_size * zabapdoc_cl_adoc_chart_text=>cap_height / 2
+                      val   = ls_placed-label
+                      style = ls_text ).
+        CONTINUE.
+      ENDIF.
       DATA(ls_entry) = mt_entry[ ls_placed-index ].
       IF ls_entry-marker > 0 AND ls_entry-points = abap_true.
         canvas->path( segments = zabapdoc_cl_adoc_chart_line=>marker( x      = lv_left + swatch / 2
