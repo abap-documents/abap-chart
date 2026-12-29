@@ -13,10 +13,12 @@ CLASS ltcl_demo IMPLEMENTATION.
 
   METHOD every_type.
 
-    DATA(lt_chart) = zabapdoc_cl_adoc_chart_demo=>charts( ).
+    DATA lt_chart TYPE zabapdoc_cl_adoc_chart_demo=>ty_t_chart.
+    DATA ls_chart LIKE LINE OF lt_chart.
+    lt_chart = zabapdoc_cl_adoc_chart_demo=>charts( ).
     cl_abap_unit_assert=>assert_equals( exp = 6
                                         act = lines( lt_chart ) ).
-    LOOP AT lt_chart INTO DATA(ls_chart).
+    LOOP AT lt_chart INTO ls_chart.
       cl_abap_unit_assert=>assert_char_cp( exp = `<svg *<title>*</title>*</svg>*`
                                            act = ls_chart-svg
                                            msg = ls_chart-type ).
@@ -43,11 +45,12 @@ CLASS ltcl_demo IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD unknown_type.
+        DATA lx_error TYPE REF TO zabapdoc_cx_adoc_chart_error.
 
     TRY.
         zabapdoc_cl_adoc_chart_demo=>chart( `RADAR` ).
         cl_abap_unit_assert=>fail( `no exception` ).
-      CATCH zabapdoc_cx_adoc_chart_error INTO DATA(lx_error).
+      CATCH zabapdoc_cx_adoc_chart_error INTO lx_error.
         cl_abap_unit_assert=>assert_equals( exp = `Chart: the demo has no chart of the type RADAR`
                                             act = lx_error->get_text( ) ).
     ENDTRY.

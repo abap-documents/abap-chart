@@ -59,8 +59,13 @@ CLASS zabapdoc_cl_adoc_chart_format IMPLEMENTATION.
     DATA lv_scaled TYPE p LENGTH 16 DECIMALS 0.
     DATA lv_part   TYPE string.
 
-    DATA(lv_trim) = abap_false.
-    DATA(lv_decimals) = 2.
+    DATA lv_trim LIKE abap_false.
+    DATA lv_decimals TYPE i.
+    DATA lv_digits TYPE string.
+      DATA lv_grouped TYPE string.
+      DATA temp16 TYPE string.
+    lv_trim = abap_false.
+    lv_decimals = 2.
     IF format-fixed = abap_true.
       lv_decimals = format-decimals.
     ELSEIF decimals >= 0.
@@ -93,7 +98,7 @@ CLASS zabapdoc_cl_adoc_chart_format IMPLEMENTATION.
       lv_scaled = 0.
     ENDIF.
 
-    DATA(lv_digits) = |{ lv_whole }|.
+    lv_digits = |{ lv_whole }|.
     IF lv_decimals > 0.
       lv_part = |{ lv_scaled }|.
       WHILE strlen( lv_part ) < lv_decimals.
@@ -110,7 +115,7 @@ CLASS zabapdoc_cl_adoc_chart_format IMPLEMENTATION.
 
     " the groups of thousands, from the right
     IF format-group IS NOT INITIAL.
-      DATA(lv_grouped) = ``.
+      lv_grouped = ``.
       WHILE strlen( lv_digits ) > 3.
         lv_grouped = format-group && substring( val = lv_digits
                                                 off = strlen( lv_digits ) - 3 ) && lv_grouped.
@@ -122,7 +127,12 @@ CLASS zabapdoc_cl_adoc_chart_format IMPLEMENTATION.
 
     result = format-prefix && lv_digits.
     IF lv_part IS NOT INITIAL.
-      result = result && COND string( WHEN format-decimal IS INITIAL THEN `.` ELSE format-decimal ) && lv_part.
+      IF format-decimal IS INITIAL.
+        temp16 = `.`.
+      ELSE.
+        temp16 = format-decimal.
+      ENDIF.
+      result = result && temp16 && lv_part.
     ENDIF.
     result = result && format-suffix.
     IF val < 0 AND ( lv_whole > 0 OR lv_scaled > 0 ).

@@ -39,7 +39,7 @@ CLASS zabapdoc_cl_adoc_chart_legend DEFINITION
         "! the marker alone, without the line - points of a scatter chart
         points TYPE abap_bool,
       END OF ty_s_entry.
-    TYPES ty_t_entry TYPE STANDARD TABLE OF ty_s_entry WITH EMPTY KEY.
+    TYPES ty_t_entry TYPE STANDARD TABLE OF ty_s_entry WITH DEFAULT KEY.
 
     TYPES:
       "! An entry as it is placed
@@ -55,7 +55,7 @@ CLASS zabapdoc_cl_adoc_chart_legend DEFINITION
         "! swatch, spacing and label
         width TYPE f,
       END OF ty_s_placed.
-    TYPES ty_t_placed TYPE STANDARD TABLE OF ty_s_placed WITH EMPTY KEY.
+    TYPES ty_t_placed TYPE STANDARD TABLE OF ty_s_placed WITH DEFAULT KEY.
 
     "! A legend
     "! @parameter entries | the entries, in their order
@@ -129,7 +129,7 @@ CLASS zabapdoc_cl_adoc_chart_legend IMPLEMENTATION.
 
   METHOD create.
 
-    result = NEW #( ).
+    CREATE OBJECT result.
     result->mt_entry = entries.
     result->mo_font = font.
 
@@ -139,15 +139,18 @@ CLASS zabapdoc_cl_adoc_chart_legend IMPLEMENTATION.
 
     DATA lv_x   TYPE f.
     DATA lv_row TYPE i VALUE 1.
+    DATA ls_entry LIKE LINE OF mt_entry.
+      DATA temp28 TYPE ty_s_placed.
+      DATA ls_placed LIKE temp28.
+      DATA temp29 TYPE i.
+      DATA lv_rows TYPE i.
 
     CLEAR mt_placed.
-    LOOP AT mt_entry INTO DATA(ls_entry).
-      DATA(ls_placed) = VALUE ty_s_placed( index = sy-tabix
-                                           label = zabapdoc_cl_adoc_chart_text=>fit(
-                                                       font  = mo_font
-                                                       val   = ls_entry-label
-                                                       width = width - swatch_width( ls_entry ) - spacing
-                                                       size  = label_size ) ).
+    LOOP AT mt_entry INTO ls_entry.
+      CLEAR temp28.
+      temp28-index = sy-tabix.
+      temp28-label = zabapdoc_cl_adoc_chart_text=>fit( font = mo_font val = ls_entry-label width = width - swatch_width( ls_entry ) - spacing size = label_size ).
+      ls_placed = temp28.
       ls_placed-width = swatch_width( ls_entry ) + spacing + mo_font->width( val  = ls_placed-label
                                                                              size = label_size ).
       " a new row when the entry does not fit behind the last one
@@ -165,8 +168,9 @@ CLASS zabapdoc_cl_adoc_chart_legend IMPLEMENTATION.
     ENDLOOP.
 
     IF height > 0.
-      DATA(lv_rows) = nmax( val1 = 1
-                            val2 = CONV i( floor( height / mo_font->height( label_size ) ) ) ).
+      temp29 = floor( height / mo_font->height( label_size ) ).
+      lv_rows = nmax( val1 = 1
+                            val2 = temp29 ).
       IF lv_row > lv_rows.
         shorten( width = width
                  rows  = lv_rows ).
@@ -178,12 +182,13 @@ CLASS zabapdoc_cl_adoc_chart_legend IMPLEMENTATION.
   METHOD shorten.
 
     DATA ls_rest TYPE ty_s_placed.
+      DATA lv_left TYPE i.
 
     DELETE mt_placed WHERE row > rows.
     " the number of the others takes the place of as many entries of the last
     " row as it needs
     DO.
-      DATA(lv_left) = lines( mt_placed ).
+      lv_left = lines( mt_placed ).
       ls_rest-label = |+{ lines( mt_entry ) - lv_left }|.
       ls_rest-width = mo_font->width( val  = ls_rest-label
                                       size = label_size ).
@@ -203,16 +208,30 @@ CLASS zabapdoc_cl_adoc_chart_legend IMPLEMENTATION.
 
   METHOD swatch_width.
 
-    result = COND #( WHEN entry-marker > 0 AND entry-points = abap_false THEN line_swatch ELSE swatch ).
+    DATA temp30 TYPE f.
+    IF entry-marker > 0 AND entry-points = abap_false.
+      temp30 = line_swatch.
+    ELSE.
+      temp30 = swatch.
+    ENDIF.
+    result = temp30.
 
   ENDMETHOD.
 
   METHOD height.
+    FIELD-SYMBOLS <temp31> LIKE LINE OF mt_placed.
+    DATA temp32 LIKE sy-tabix.
 
     IF mt_placed IS INITIAL.
       RETURN.
     ENDIF.
-    result = mt_placed[ lines( mt_placed ) ]-row * mo_font->height( label_size ).
+    temp32 = sy-tabix.
+    READ TABLE mt_placed INDEX lines( mt_placed ) ASSIGNING <temp31>.
+    sy-tabix = temp32.
+    IF sy-subrc <> 0.
+      ASSERT 1 = 0.
+    ENDIF.
+    result = <temp31>-row * mo_font->height( label_size ).
 
   ENDMETHOD.
 
@@ -224,7 +243,8 @@ CLASS zabapdoc_cl_adoc_chart_legend IMPLEMENTATION.
 
   METHOD row_width.
 
-    LOOP AT mt_placed INTO DATA(ls_placed) WHERE row = row.
+    DATA ls_placed LIKE LINE OF mt_placed.
+    LOOP AT mt_placed INTO ls_placed WHERE row = row.
       result = ls_placed-x + ls_placed-width.
     ENDLOOP.
 
@@ -232,12 +252,27 @@ CLASS zabapdoc_cl_adoc_chart_legend IMPLEMENTATION.
 
   METHOD draw.
 
-    DATA(lv_line) = mo_font->height( label_size ).
-    DATA(ls_text) = VALUE zabapdoc_if_adoc_chart_draw=>ty_s_style( fill      = zabapdoc_cl_adoc_chart_color=>ink-text
-                                                                   font_size = label_size ).
-    LOOP AT mt_placed INTO DATA(ls_placed).
-      DATA(lv_left) = box-x + ( box-width - row_width( ls_placed-row ) ) / 2 + ls_placed-x.
-      DATA(lv_middle) = box-y + ( ls_placed-row - 1 ) * lv_line + lv_line / 2.
+    DATA lv_line TYPE f.
+    DATA temp33 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    DATA ls_text LIKE temp33.
+    DATA ls_placed LIKE LINE OF mt_placed.
+      DATA lv_left TYPE zabapdoc_if_adoc_chart_draw=>ty_s_box-x.
+      DATA lv_middle TYPE zabapdoc_if_adoc_chart_draw=>ty_s_box-y.
+      DATA ls_entry LIKE LINE OF mt_entry.
+      FIELD-SYMBOLS <temp5> LIKE LINE OF mt_entry.
+      DATA temp6 LIKE sy-tabix.
+        DATA temp34 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+        DATA temp35 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+        DATA temp36 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+        DATA temp37 TYPE zabapdoc_if_adoc_chart_draw=>ty_s_style.
+    lv_line = mo_font->height( label_size ).
+    CLEAR temp33.
+    temp33-fill = zabapdoc_cl_adoc_chart_color=>ink-text.
+    temp33-font_size = label_size.
+    ls_text = temp33.
+    LOOP AT mt_placed INTO ls_placed.
+      lv_left = box-x + ( box-width - row_width( ls_placed-row ) ) / 2 + ls_placed-x.
+      lv_middle = box-y + ( ls_placed-row - 1 ) * lv_line + lv_line / 2.
       IF ls_placed-index = 0.
         canvas->text( x     = lv_left
                       y     = lv_middle + label_size * zabapdoc_cl_adoc_chart_text=>cap_height / 2
@@ -245,31 +280,45 @@ CLASS zabapdoc_cl_adoc_chart_legend IMPLEMENTATION.
                       style = ls_text ).
         CONTINUE.
       ENDIF.
-      DATA(ls_entry) = mt_entry[ ls_placed-index ].
+      temp6 = sy-tabix.
+      READ TABLE mt_entry INDEX ls_placed-index ASSIGNING <temp5>.
+      sy-tabix = temp6.
+      IF sy-subrc <> 0.
+        ASSERT 1 = 0.
+      ENDIF.
+      ls_entry = <temp5>.
       IF ls_entry-marker > 0 AND ls_entry-points = abap_true.
+        CLEAR temp34.
+        temp34-fill = ls_entry-color.
+        temp34-stroke = zabapdoc_cl_adoc_chart_color=>ink-background.
         canvas->path( segments = zabapdoc_cl_adoc_chart_line=>marker( x      = lv_left + swatch / 2
                                                                       y      = lv_middle
                                                                       series = ls_entry-marker )
-                      style    = VALUE #( fill   = ls_entry-color
-                                          stroke = zabapdoc_cl_adoc_chart_color=>ink-background ) ).
+                      style    = temp34 ).
       ELSEIF ls_entry-marker > 0.
+        CLEAR temp35.
+        temp35-stroke = ls_entry-color.
+        temp35-stroke_width = zabapdoc_cl_adoc_chart_line=>line_width.
         canvas->line( x1    = lv_left
                       y1    = lv_middle
                       x2    = lv_left + line_swatch
                       y2    = lv_middle
-                      style = VALUE #( stroke       = ls_entry-color
-                                       stroke_width = zabapdoc_cl_adoc_chart_line=>line_width ) ).
+                      style = temp35 ).
+        CLEAR temp36.
+        temp36-fill = ls_entry-color.
+        temp36-stroke = zabapdoc_cl_adoc_chart_color=>ink-background.
         canvas->path( segments = zabapdoc_cl_adoc_chart_line=>marker( x      = lv_left + line_swatch / 2
                                                                       y      = lv_middle
                                                                       series = ls_entry-marker )
-                      style    = VALUE #( fill   = ls_entry-color
-                                          stroke = zabapdoc_cl_adoc_chart_color=>ink-background ) ).
+                      style    = temp36 ).
       ELSE.
+        CLEAR temp37.
+        temp37-fill = ls_entry-color.
         canvas->rect( x      = lv_left
                       y      = lv_middle - swatch / 2
                       width  = swatch
                       height = swatch
-                      style  = VALUE #( fill = ls_entry-color ) ).
+                      style  = temp37 ).
       ENDIF.
       canvas->text( x     = lv_left + swatch_width( ls_entry ) + spacing
                     y     = lv_middle + label_size * zabapdoc_cl_adoc_chart_text=>cap_height / 2
