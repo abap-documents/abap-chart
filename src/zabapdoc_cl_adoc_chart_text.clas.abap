@@ -78,12 +78,31 @@ CLASS zabapdoc_cl_adoc_chart_text DEFINITION
     CONSTANTS other_regular TYPE i VALUE 556.
     CONSTANTS other_bold TYPE i VALUE 611.
 
+    "! The width of a character of an East Asian script, a full square
+    CONSTANTS wide TYPE i VALUE 1000.
+
     TYPES ty_t_width TYPE STANDARD TABLE OF i WITH EMPTY KEY.
 
     CLASS-DATA gt_regular TYPE ty_t_width.
     CLASS-DATA gt_bold    TYPE ty_t_width.
 
     "! The widths of a font: a list of numbers, per 1000 of the size
+    "! A character of an East Asian script, or a full-width form
+    CLASS-METHODS is_wide
+      IMPORTING
+        val           TYPE string
+      RETURNING
+        VALUE(result) TYPE abap_bool.
+
+    "! The start of a text without blanks at its ends; a character of two
+    "! halves (a surrogate pair) is not cut between them
+    CLASS-METHODS start_of
+      IMPORTING
+        val           TYPE string
+        len           TYPE i
+      RETURNING
+        VALUE(result) TYPE string.
+
     CLASS-METHODS widths
       IMPORTING
         val           TYPE string
@@ -127,11 +146,14 @@ CLASS zabapdoc_cl_adoc_chart_text IMPLEMENTATION.
     DATA(lv_length) = strlen( val ).
     DATA(lv_index) = 0.
     WHILE lv_index < lv_length.
+      DATA(lv_char) = substring( val = val
+                                 off = lv_index
+                                 len = 1 ).
       DATA(lv_at) = find( val = ascii
-                          sub = substring( val = val
-                                           off = lv_index
-                                           len = 1 ) ).
-      IF lv_at < 0.
+                          sub = lv_char ).
+      IF lv_at < 0 AND is_wide( lv_char ) = abap_true.
+        lv_sum = lv_sum + wide.
+      ELSEIF lv_at < 0.
         lv_sum = lv_sum + COND i( WHEN bold = abap_true THEN other_bold ELSE other_regular ).
       ELSEIF bold = abap_true.
         lv_sum = lv_sum + gt_bold[ lv_at + 1 ].
@@ -150,6 +172,34 @@ CLASS zabapdoc_cl_adoc_chart_text IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD is_wide.
+
+    " by the ranges of the code units: radicals to Hangul syllables (kana and
+    " the ideographs between them), compatibility forms, full-width letters
+    result = xsdbool( ( val >= `⺀` AND val <= `힣` ) OR ( val >= `︰` AND val <= `﹫` ) OR ( val >= `！` AND val <= `｠` ) ).
+
+  ENDMETHOD.
+
+  METHOD start_of.
+
+    DATA(lv_length) = len.
+    " the halves of a pair lie between the Hangul syllables and the ligatures
+    IF lv_length > 0 AND lv_length < strlen( val ).
+      DATA(lv_last) = substring( val = val
+                                 off = lv_length - 1
+                                 len = 1 ).
+      DATA(lv_next) = substring( val = val
+                                 off = lv_length
+                                 len = 1 ).
+      IF lv_last > `힣` AND lv_last < `ﬀ` AND lv_next > `힣` AND lv_next < `ﬀ` AND lv_last < lv_next.
+        lv_length = lv_length - 1.
+      ENDIF.
+    ENDIF.
+    result = condense( substring( val = val
+                                  len = lv_length ) ).
+
+  ENDMETHOD.
+
   METHOD fit.
 
     IF font->width( val  = val
@@ -159,19 +209,27 @@ CLASS zabapdoc_cl_adoc_chart_text IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    " the longest start of the text that fits with the ellipsis
-    DATA(lv_length) = strlen( val ) - 1.
-    WHILE lv_length > 0.
-      DATA(lv_start) = condense( substring( val = val
-                                            len = lv_length ) ).
-      IF lv_start IS NOT INITIAL AND font->width( val  = lv_start && ellipsis
-                                                  size = size
-                                                  bold = bold ) <= width.
-        result = lv_start && ellipsis.
-        RETURN.
+    " the longest start of the text that fits with the ellipsis, found by
+    " halving: a start is not wider than a longer one
+    DATA(lv_fits) = 0.
+    DATA(lv_over) = strlen( val ).
+    WHILE lv_over - lv_fits > 1.
+      DATA(lv_length) = ( lv_fits + lv_over ) DIV 2.
+      IF font->width( val  = start_of( val = val
+                                       len = lv_length ) && ellipsis
+                      size = size
+                      bold = bold ) <= width.
+        lv_fits = lv_length.
+      ELSE.
+        lv_over = lv_length.
       ENDIF.
-      lv_length = lv_length - 1.
     ENDWHILE.
+    DATA(lv_start) = start_of( val = val
+                               len = lv_fits ).
+    IF lv_start IS NOT INITIAL.
+      result = lv_start && ellipsis.
+      RETURN.
+    ENDIF.
     IF font->width( val  = ellipsis
                     size = size
                     bold = bold ) <= width.

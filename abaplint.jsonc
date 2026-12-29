@@ -324,7 +324,7 @@
     // the expected SVG of every sample is one generated method
     "method_length": { "ignoreTestClasses": true },
     // the test of a character without a width of its own needs one
-    "7bit_ascii": { "exclude": ["_chart_text\\.clas\\.testclasses"] },
+    "7bit_ascii": { "exclude": ["_chart_text\\.clas"] },
     // the generated block joins the pieces of a line with &&
     "prefer_string_template": { "exclude": ["_chart\\.clas\\.testclasses"] },
     "final_newline": true,

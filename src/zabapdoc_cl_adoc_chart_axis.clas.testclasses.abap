@@ -53,6 +53,8 @@ CLASS ltcl_axis DEFINITION FINAL
     METHODS value_short_and_long FOR TESTING.
     METHODS value_fewer_ticks FOR TESTING.
     METHODS value_short_axis FOR TESTING.
+    METHODS value_fixed_decimals FOR TESTING.
+    METHODS value_too_wide FOR TESTING.
     METHODS value_position FOR TESTING.
     METHODS value_negative_base FOR TESTING.
     METHODS category_three FOR TESTING.
@@ -163,6 +165,35 @@ CLASS ltcl_axis IMPLEMENTATION.
     lo_axis->fit( 20 ).
     cl_abap_unit_assert=>assert_equals( exp = 2
                                         act = lines( lo_axis->ticks( ) ) ).
+
+  ENDMETHOD.
+
+  METHOD value_too_wide.
+
+    " 13 characters of 6 are 78 wide, the ticks 70 apart
+    DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>value( min  = 0
+                                                        max  = 1300000000000
+                                                        side = zabapdoc_cl_adoc_chart_axis=>side-bottom
+                                                        font = mo_font ).
+    lo_axis->fit( 140 ).
+    cl_abap_unit_assert=>assert_equals( exp = 3
+                                        act = lines( lo_axis->ticks( ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `0` ) ( `1000000000000` ) )
+                                        act = texts( lo_axis ) ).
+
+  ENDMETHOD.
+
+  METHOD value_fixed_decimals.
+
+    " 0 to 2 in steps of 0.5 would be written 0, 1, 1, 2, 2 without decimals
+    DATA(lo_axis) = zabapdoc_cl_adoc_chart_axis=>value( min    = 0
+                                                        max    = 2
+                                                        side   = zabapdoc_cl_adoc_chart_axis=>side-left
+                                                        font   = mo_font
+                                                        format = VALUE #( fixed = abap_true ) ).
+    lo_axis->fit( 200 ).
+    cl_abap_unit_assert=>assert_equals( exp = VALUE string_table( ( `0` ) ( `1` ) ( `2` ) )
+                                        act = texts( lo_axis ) ).
 
   ENDMETHOD.
 

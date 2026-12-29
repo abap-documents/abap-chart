@@ -1,6 +1,7 @@
 CLASS ltcl_trend DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHORT.
   PRIVATE SECTION.
     METHODS dates FOR TESTING.
+    METHODS large_numbers FOR TESTING.
     METHODS duplicate FOR TESTING.
     METHODS no_date FOR TESTING.
     METHODS one_date FOR TESTING.
@@ -9,6 +10,14 @@ CLASS ltcl_trend DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATION SHORT
 ENDCLASS.
 
 CLASS ltcl_trend IMPLEMENTATION.
+
+  METHOD large_numbers.
+    " 5000000000000 is 86.74 wide at 12, the room beside the plot is 72
+    DATA(lv_svg) = zabapdoc_cl_adoc_chart_trend=>svg( VALUE #(
+        ( day = '20260101' volume = 5000000000000 rate = 1 )
+        ( day = '20260102' volume = 2000 rate = 2 ) ) ).
+    cl_abap_unit_assert=>assert_true( xsdbool( lv_svg CS `font-size="9.96" text-anchor="end" fill="#236490">5000000000000<` ) ).
+  ENDMETHOD.
 
   METHOD dates.
     DATA(lv_svg) = zabapdoc_cl_adoc_chart_trend=>svg( VALUE #(

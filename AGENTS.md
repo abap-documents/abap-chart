@@ -283,9 +283,12 @@ Choices TODO.md left open, and what was taken.
   zero), so `0.125` is `0.13`.
 - **Text widths (1.3)**: only the printable ASCII characters (32 to 126) have their own
   width; every other character counts 556 (bold 611) per 1000 of the size - the width of a
-  digit, near the average of Latin letters. A character is found in a constant string of the
+  digit, near the average of Latin letters -, those of East Asian scripts and full-width forms
+  1000 (`is_wide( )` compares the code unit with the ends of the ranges, characters of the
+  source that keep their code when a tool normalises it). A character is found in a constant string of the
   95 characters, so no code page conversion (a system call) is needed. `fit( )` cuts at a
-  character and drops blanks before `...`; `wrap( )` breaks at blanks only. The height of a
+  character, not between the halves of a surrogate pair, and drops blanks before `...`; it finds
+  the length by halving, which takes for granted that a start is not wider than a longer one; `wrap( )` breaks at blanks only. The height of a
   line is 1.2 times the size, the height of a capital `cap_height` (0.718, the CapHeight of
   the AFM) - what labels are centred on.
 - **Numbers (1.4)**: `ty_s_format` has `decimals` with a flag `fixed` - an initial format
@@ -306,7 +309,8 @@ Choices TODO.md left open, and what was taken.
   `#666666`, grid `#DDDDDD`. A caller's palette replaces the default as a whole; it is used
   as given, in its order, and repeated.
 - **Layout (1.9)**: a margin of 12 all round; the title bold in 16 pixels, centred, a line
-  and a gap of 10 below it; the legend at the bottom with a gap of 10 above; the title of the
+  and a gap of 10 below it; the legend at the bottom with a gap of 10 above, at most half
+  of the room below the title (the rest of the entries is counted: `+12`); the title of the
   left axis bold in 12 at the left margin above the plot, that of the bottom axis centred
   under the plot below the labels - both shortened to the width. The plot leaves room for the
   labels of both axes and for what they reach beyond its ends (the top label of a value axis,
